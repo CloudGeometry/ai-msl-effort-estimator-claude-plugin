@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-msl-effort-estimator"
+version = "0.1.0"
+description = "Estimate AI-MSL effort (agent hours, calendar days) for a change from a repo or description."
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+msl-estimate = "cli.msl_estimate:main"
+
+[tool.setuptools]
+packages = ["core", "cli"]
+
+# Runs the estimator in place; relative data paths (data/coefficients.json) resolve
+# against the source tree, so install editable: `pip install -e .`
