@@ -18,7 +18,7 @@ Direction is back-estimate: the code already exists, so the size is known. No mo
 - `web/report.html` - paste a public GitHub repository and a date range; it reads the merged changes in that window live from the GitHub API and estimates each. Real changes, computed in the browser.
 - `web/calculator.html` - pick a change size and see the AI-MSL run time next to the human-team time. Fully static.
 
-Host either as a static page (any static host) to share by one link.
+Host either as a static page (any static host) to share by one link. The repo is ready for GitHub Pages: `index.html` at the root redirects to the report, so once Pages is enabled (source: `main` / root) the tool is served at `https://cloudgeometry.github.io/ai-msl-effort-estimator/`.
 
 ## Quickstart (command line)
 
