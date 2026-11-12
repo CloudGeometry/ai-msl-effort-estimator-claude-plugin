@@ -302,9 +302,8 @@ $("form").addEventListener("submit", function(e){
     var partial = total>cap;
     var take = list.slice(0, Math.min(list.length, cap));
     setStatus("work",
-      "Found <b>"+total+"</b> pull requests. Sizing "+take.length+
-      (partial?(" of "+total+" (without a token the no-token limit is ~60/hour, add one above for the full window)"):"")+
-      ' ...<div class="bar"><i id="pbar"></i></div>');
+      "Found <b>"+total+"</b> pull requests."+
+      '<div class="bar"><i id="pbar"></i></div>');
 
     var rows=[], i=0;
     function next(){
