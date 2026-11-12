@@ -75,9 +75,6 @@
   button.run:disabled{opacity:.55;cursor:default}
   button.run:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .hint{font-size:12.5px;color:var(--muted)}
-  details.token{margin-top:2px}
-  details.token summary{cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:600}
-  details.token .field{margin-top:10px}
 
   .status{margin-top:4px;font-size:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2)}
   .status.work{border-left:3px solid var(--accent-solid)}
@@ -149,10 +146,10 @@
           <button type="button" data-vis="private" aria-pressed="false">Private</button>
         </div>
       </div>
-      <div class="field" id="tokField" hidden>
-        <label for="tok">Read-only GitHub token</label>
+      <div class="field" id="tokField">
+        <label for="tok" id="tokLabel">Read-only GitHub token (optional)</label>
         <input id="tok" type="password" placeholder="github_pat_... or ghp_..." autocomplete="off" spellcheck="false">
-        <span class="hint">Needed only for a private repo. Create a fine-grained token with read-only access to Contents and Pull requests. Used only for api.github.com from your browser, never stored.</span>
+        <span class="hint" id="tokHint">Optional for a public repo: without a token GitHub allows ~60 lookups/hour (about 55 PRs). Paste a read-only token to lift the limit and load thousands of PRs fast via GraphQL. Used only for api.github.com from your browser, never stored.</span>
       </div>
       <div class="actions">
         <button class="run" id="run" type="submit">Run estimate</button>
@@ -192,11 +189,13 @@ var BANDS = { XS:[1.9,5.5], S:[2.0,6.2], M:[2.7,8.7], L:[3.7,12.7] };
 var NAMES = { XS:"Tiny tweak", S:"Small feature", M:"Medium", L:"Large change" };
 function tshirt(loc){ if(loc<=30) return "XS"; if(loc<=150) return "S"; if(loc<=1000) return "M"; return "L"; }
 
+// Safety ceiling for the GraphQL path (keeps a pathological pull bounded; a demo window is far below this).
+var GQL_CAP = 2000;
+
 // ---- tiny DOM helpers ----
 var $ = function(id){ return document.getElementById(id); };
 function setStatus(kind, html){ var s=$("status"); s.hidden=false; s.className="status "+kind; s.innerHTML=html; }
 function fmtBand(b){ return b[0].toFixed(1)+" to "+b[1].toFixed(1); }
-function hoursBetween(a,b){ return Math.round((new Date(b)-new Date(a))/36e5); }
 
 // ---- defaults: last 14 days ----
 (function(){
@@ -205,13 +204,19 @@ function hoursBetween(a,b){ return Math.round((new Date(b)-new Date(a))/36e5); }
   $("from").value = from.toISOString().slice(0,10);
 })();
 
-// ---- public / private choice: token field shows only for private ----
+// ---- public / private choice: token required for private, optional for public ----
 var mode="public";
 $("vis").addEventListener("click", function(e){
   var b=e.target.closest("button"); if(!b) return;
   mode=b.dataset.vis;
   Array.prototype.forEach.call($("vis").children, function(x){ x.setAttribute("aria-pressed", x===b); });
-  $("tokField").hidden = (mode!=="private");
+  if(mode==="private"){
+    $("tokLabel").textContent="Read-only GitHub token (required)";
+    $("tokHint").textContent="Private repo: a read-only token is required. Give it read access to Contents and Pull requests. Used only for api.github.com from your browser, never stored.";
+  } else {
+    $("tokLabel").textContent="Read-only GitHub token (optional)";
+    $("tokHint").textContent="Optional for a public repo: without a token GitHub allows ~60 lookups/hour (about 55 PRs). Paste a read-only token to lift the limit and load thousands of PRs fast via GraphQL. Used only for api.github.com from your browser, never stored.";
+  }
 });
 
 function parseRepo(v){
@@ -220,14 +225,7 @@ function parseRepo(v){
   return m ? { owner:m[1], repo:m[2] } : null;
 }
 
-// Follow GitHub's redirect so a renamed/moved repo (e.g. an acquisition) resolves to its canonical owner/name.
-function resolveRepo(owner, repo, token){
-  return gh("https://api.github.com/repos/"+owner+"/"+repo, token).then(function(res){
-    var j=res.json;
-    return { owner:(j.owner&&j.owner.login)||owner, repo:j.name||repo };
-  });
-}
-
+// ---- REST helpers (no-token path) ----
 function gh(url, token){
   var h={ "Accept":"application/vnd.github+json" };
   if(token) h["Authorization"]="Bearer "+token;
@@ -241,6 +239,14 @@ function gh(url, token){
     if(r.status===404){ var e=new Error("Repository not found or not public."); e.status=404; throw e; }
     if(!r.ok){ var e2=new Error("GitHub returned "+r.status); e2.status=r.status; throw e2; }
     return r.json().then(function(j){ return { json:j, remaining:rem }; });
+  });
+}
+
+// Follow GitHub's redirect so a renamed/moved repo (e.g. an acquisition) resolves to its canonical owner/name.
+function resolveRepo(owner, repo, token){
+  return gh("https://api.github.com/repos/"+owner+"/"+repo, token).then(function(res){
+    var j=res.json;
+    return { owner:(j.owner&&j.owner.login)||owner, repo:j.name||repo };
   });
 }
 
@@ -262,13 +268,96 @@ function searchMergedPRs(owner, repo, from, to, token){
 function sizePR(owner, repo, n, token){
   return gh("https://api.github.com/repos/"+owner+"/"+repo+"/pulls/"+n, token).then(function(res){
     var p=res.json;
-    // PR date = when accepted (merged), else last updated.
-    var d = p.merged_at || p.updated_at || "";
-    return {
-      pr:n, title:p.title, url:p.html_url, loc:p.additions||0,
-      date:d.slice(0,10),
-      remaining:res.remaining
-    };
+    var d = p.merged_at || p.updated_at || "";   // PR date = accepted (merged), else last updated
+    return { pr:n, title:p.title, url:p.html_url, loc:p.additions||0, date:d.slice(0,10) };
+  });
+}
+
+// ---- GraphQL path (token present): 100 PRs with sizes per request ----
+var GQL_QUERY =
+  "query($q:String!,$cursor:String){"+
+  "  rateLimit{ remaining }"+
+  "  search(query:$q, type:ISSUE, first:100, after:$cursor){"+
+  "    issueCount pageInfo{ hasNextPage endCursor }"+
+  "    nodes{ ... on PullRequest{ number title url additions mergedAt updatedAt } }"+
+  "  }"+
+  "}";
+
+function ghGraphQL(q, cursor, token){
+  return fetch("https://api.github.com/graphql",{
+    method:"POST",
+    headers:{ "Authorization":"Bearer "+token, "Content-Type":"application/json", "Accept":"application/vnd.github+json" },
+    body: JSON.stringify({ query:GQL_QUERY, variables:{ q:q, cursor:cursor||null } })
+  }).then(function(r){
+    if(r.status===401){ var e=new Error("GitHub rejected the token (401). Give it read access to Contents and Pull requests."); e.status=401; throw e; }
+    if(!r.ok){ var e2=new Error("GitHub GraphQL returned "+r.status); e2.status=r.status; throw e2; }
+    return r.json();
+  }).then(function(j){
+    if(j.errors && j.errors.length){
+      var m=j.errors[0].message||"GraphQL error";
+      var e=new Error(m); if(/rate limit/i.test(m)) e.rate=true; throw e;
+    }
+    return j.data;
+  });
+}
+
+// date helpers over "YYYY-MM-DD" (UTC)
+function midDate(f,t){
+  var a=Date.parse(f+"T00:00:00Z"), b=Date.parse(t+"T00:00:00Z");
+  if(!(b>a)) return null;
+  return new Date(a+Math.floor((b-a)/2)).toISOString().slice(0,10);
+}
+function addDay(d){ return new Date(Date.parse(d+"T00:00:00Z")+864e5).toISOString().slice(0,10); }
+
+// Fetch every merged PR in [from,to]; split the date range when a slice exceeds GitHub's 1000-result search cap.
+function graphqlRun(owner, repo, from, to, token){
+  var base="repo:"+owner+"/"+repo+" is:pr is:merged";
+  var rows=[], grandTotal=0, capped=false;
+
+  function push(nodes){
+    for(var i=0;i<nodes.length;i++){
+      if(rows.length>=GQL_CAP){ capped=true; return; }
+      var n=nodes[i]; if(!n || n.number==null) continue;
+      rows.push({ pr:n.number, title:n.title, url:n.url, loc:n.additions||0,
+        date:(n.mergedAt||n.updatedAt||"").slice(0,10) });
+    }
+  }
+  function progress(){
+    setStatus("work","Loading pull requests via GraphQL &mdash; <b>"+rows.length+"</b> so far"+
+      (grandTotal?(" of "+grandTotal):"")+' ...<div class="bar"><i id="pbar"></i></div>');
+    var pb=$("pbar"); if(pb && grandTotal) pb.style.width=Math.min(100,Math.round(rows.length/grandTotal*100))+"%";
+  }
+
+  function pageAll(q, firstData){
+    push(firstData.search.nodes); progress();
+    function step(data){
+      push(data.search.nodes); progress();
+      if(!capped && data.search.pageInfo.hasNextPage)
+        return ghGraphQL(q, data.search.pageInfo.endCursor, token).then(step);
+    }
+    if(!capped && firstData.search.pageInfo.hasNextPage)
+      return ghGraphQL(q, firstData.search.pageInfo.endCursor, token).then(step);
+    return Promise.resolve();
+  }
+
+  function range(f,t,isRoot){
+    if(capped) return Promise.resolve();
+    var q=base+" merged:"+f+".."+t;
+    return ghGraphQL(q, null, token).then(function(data){
+      if(isRoot){ grandTotal=data.search.issueCount; progress(); }
+      if(data.search.issueCount>1000){
+        var mid=midDate(f,t);
+        if(mid==null || mid===t) return pageAll(q, data);   // single-day slice >1000: take the first 1000
+        return range(f,mid,false).then(function(){ return range(addDay(mid),t,false); });
+      }
+      return pageAll(q, data);
+    });
+  }
+
+  return range(from,to,true).then(function(){
+    var seen={}, out=[];
+    rows.forEach(function(r){ if(!seen[r.pr]){ seen[r.pr]=1; out.push(r); } });
+    return { rows:out, total:Math.max(grandTotal,out.length), partial:(capped || out.length<grandTotal) };
   });
 }
 
@@ -282,7 +371,7 @@ $("form").addEventListener("submit", function(e){
   var rp=parseRepo($("repo").value);
   if(!rp){ setStatus("err","Enter a repository as <b>owner/repo</b> or a github.com link."); return; }
   var from=$("from").value, to=$("to").value;
-  var token = (mode==="private") ? $("tok").value.trim() : "";
+  var token = $("tok").value.trim();
   if(mode==="private" && !token){ setStatus("err","A private repository needs a read-only GitHub token. Paste one above, or switch to Public."); return; }
   if(!from||!to){ setStatus("err","Pick both dates."); return; }
   if(from>to){ setStatus("err","The From date is after the To date."); return; }
@@ -293,32 +382,38 @@ $("form").addEventListener("submit", function(e){
   resolveRepo(rp.owner, rp.repo, token).then(function(canon){
     var renamed = (canon.owner.toLowerCase()!==rp.owner.toLowerCase() || canon.repo.toLowerCase()!==rp.repo.toLowerCase());
     rp = canon;
-    setStatus("work","Looking up pull requests in "+canon.owner+"/"+canon.repo+(renamed?" (redirected from the name you entered)":"")+" ...");
-    return searchMergedPRs(canon.owner, canon.repo, from, to, token);
-  }).then(function(found){
-    var list=found.items, total=found.total;
-    if(total===0){ setStatus("warn","No merged pull requests in that window for "+rp.owner+"/"+rp.repo+"."); throw "done"; }
-    var cap = token ? 1000 : 55;
-    var partial = total>cap;
-    var take = list.slice(0, Math.min(list.length, cap));
-    setStatus("work",
-      "Found <b>"+total+"</b> pull requests."+
-      '<div class="bar"><i id="pbar"></i></div>');
 
-    var rows=[], i=0;
-    function next(){
-      if(i>=take.length) return finish(rows, total, partial, false, rp, from, to);
-      var it=take[i];
-      return sizePR(rp.owner, rp.repo, it.number, token).then(function(row){
-        rows.push(row); i++;
-        var pb=$("pbar"); if(pb) pb.style.width=Math.round(i/take.length*100)+"%";
-        return next();
-      }).catch(function(err){
-        if(err && err.rate) return finish(rows, total, true, true, rp, from, to);
-        throw err;
+    // With a token: GraphQL (fast, pages of 100). Without: REST (no-token, ~55 cap).
+    if(token){
+      setStatus("work","Looking up pull requests in "+canon.owner+"/"+canon.repo+(renamed?" (redirected from the name you entered)":"")+" via GraphQL ...");
+      return graphqlRun(canon.owner, canon.repo, from, to, token).then(function(r){
+        if(!r.rows.length){ setStatus("warn","No merged pull requests in that window for "+canon.owner+"/"+canon.repo+"."); throw "done"; }
+        finish(r.rows, r.total, r.partial, false, canon, from, to);
       });
     }
-    return next();
+
+    setStatus("work","Looking up pull requests in "+canon.owner+"/"+canon.repo+(renamed?" (redirected from the name you entered)":"")+" ...");
+    return searchMergedPRs(canon.owner, canon.repo, from, to, token).then(function(found){
+      var list=found.items, total=found.total;
+      if(total===0){ setStatus("warn","No merged pull requests in that window for "+rp.owner+"/"+rp.repo+"."); throw "done"; }
+      var cap=55, partial=total>cap;
+      var take=list.slice(0, Math.min(list.length, cap));
+      setStatus("work","Found <b>"+total+"</b> pull requests."+'<div class="bar"><i id="pbar"></i></div>');
+      var rows=[], i=0;
+      function nextPR(){
+        if(i>=take.length) return finish(rows, total, partial, false, rp, from, to);
+        var it=take[i];
+        return sizePR(rp.owner, rp.repo, it.number, token).then(function(row){
+          rows.push(row); i++;
+          var pb=$("pbar"); if(pb) pb.style.width=Math.round(i/take.length*100)+"%";
+          return nextPR();
+        }).catch(function(err){
+          if(err && err.rate) return finish(rows, total, true, true, rp, from, to);
+          throw err;
+        });
+      }
+      return nextPR();
+    });
   }).catch(function(err){
     if(err==="done"){ busy=false; $("run").disabled=false; return; }
     var msg = err && err.message ? err.message : "Something went wrong talking to GitHub.";
