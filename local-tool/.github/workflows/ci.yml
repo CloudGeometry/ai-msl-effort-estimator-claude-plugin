@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: ./setup.sh
+      - run: npm test
+
+  with-analysis-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: |
+          go install github.com/boyter/scc/v3@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          pipx install lizard
+          npm install -g jscpd
+      - run: ./setup.sh
+      - run: npm test
+      - run: node bin/msl-estimate.js report . --since "1 year ago" --out /tmp/self-report -q
+
+  no-network:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: tests and a full report with networking disabled
+        run: |
+          docker run --rm --network none -v "$PWD:/src:ro" node:20-bookworm bash -c '
+            cp -r /src /t && cd /t && git config --global --add safe.directory /t &&
+            bash setup.sh && node --test test/*.test.js &&
+            node bin/msl-estimate.js report . --since "1 year ago" --out /tmp/out -q > /dev/null &&
+            ls /tmp/out'
+
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash scripts/check-content.sh && bash scripts/check-content.sh --history
