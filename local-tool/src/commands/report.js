@@ -10,8 +10,11 @@ import { adjustPeriod, adjustSingle } from "../adjust.js";
 import { healthSection, periodSection, fullReport } from "../report.js";
 import { renderChange } from "../render.js";
 import { buildProfile, profileMarkdown } from "../profile.js";
+import { mainline, isShallow, SHALLOW_WARNING } from "../git.js";
 
 export function runReport(repo, { since, until = null, ref = null, range = null, coeff, useTools = true, now = null, log = () => {}, toolVersion = "0", name = null }) {
+  const warnings = isShallow(repo) ? [SHALLOW_WARNING] : [];
+  for (const w of warnings) log(`WARNING: ${w}`);
   log("analyzing code health");
   const health = analyzeHealth(repo, { useTools, now, log });
   let estimateJson, periodMd;
@@ -27,15 +30,17 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
       `Adjusted full MSL run: ${adj.adjusted_full_run_h ? adj.adjusted_full_run_h.join(" to ") : "n/a"} h; implementation ${adj.adjusted_agent_compute_h.join(" to ")} h. Calendar days are not adjusted.`,
       adj.note, ""].join("\n");
   } else {
-    log("estimating every change in the window");
-    const period = estimatePeriod(repo, since, until, coeff, ref, { keepFiles: true });
+    const line = ref || mainline(repo);
+    log(`estimating every change in the window on ${line}`);
+    const period = estimatePeriod(repo, since, until, coeff, line, { keepFiles: true });
     const adj = adjustPeriod(period, health, coeff);
-    estimateJson = { mode: "window", since, until, ...adj };
-    periodMd = periodSection(adj, since, until);
+    estimateJson = { mode: "window", since, until, ref: line, ...adj };
+    periodMd = periodSection(adj, since, until, line);
   }
-  const md = fullReport({ title: "AI-MSL effort estimate and code health", periodMd, healthMd: healthSection(health) });
+  const warnMd = warnings.map((w) => `> WARNING: ${w}\n\n`).join("");
+  const md = fullReport({ title: "AI-MSL effort estimate and code health", periodMd: warnMd + periodMd, healthMd: healthSection(health) });
   const profile = buildProfile({ health, estimate: estimateJson, toolVersion, name });
-  return { estimate: estimateJson, health, md, profile };
+  return { estimate: estimateJson, health, md, profile, warnings };
 }
 
 export function writeReport(outDir, result, extra = {}) {
