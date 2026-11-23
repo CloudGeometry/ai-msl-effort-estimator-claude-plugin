@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs the content gate on staged files.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+gate="$root/local-tool/scripts/check-content.sh"
+[ -f "$gate" ] || gate="$root/scripts/check-content.sh"
+mapfile -t staged < <(git diff --cached --name-only --diff-filter=ACM)
+[ "${#staged[@]}" -eq 0 ] && exit 0
+cd "$root"
+bash "$gate" "${staged[@]}"

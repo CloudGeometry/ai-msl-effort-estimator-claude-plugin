@@ -1,0 +1,45 @@
+// Parity: this tool must give the same numbers as the reference implementation.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { buildFixture, RECIPE } from "./parity/build-fixture.js";
+import { probe, tshirt } from "../src/size.js";
+import { estimate, loadCoefficients } from "../src/estimate.js";
+import { estimatePeriod } from "../src/period.js";
+
+const EXPECTED = JSON.parse(fs.readFileSync(new URL("./parity/expected.json", import.meta.url), "utf8"));
+const coeff = loadCoefficients();
+let repo;
+
+before(() => { repo = buildFixture(); });
+after(() => { if (repo) fs.rmSync(repo, { recursive: true, force: true }); });
+
+test("size thresholds", () => {
+  for (const [loc, size] of Object.entries(EXPECTED.tshirt_by_loc)) {
+    assert.equal(tshirt(Number(loc), coeff), size, `loc ${loc}`);
+  }
+});
+
+test("estimate per size", () => {
+  for (const [size, exp] of Object.entries(EXPECTED.estimate_by_size)) {
+    const { disclaimer, ...got } = estimate(size, null, coeff);
+    assert.ok(disclaimer);
+    assert.deepEqual(got, exp, size);
+  }
+});
+
+test("probe on fixture ranges", () => {
+  for (const range of RECIPE.probes) {
+    const { repo: _r, sizing_warning, ...got } = probe(repo, range, { coeff });
+    got.has_warning = Boolean(sizing_warning);
+    assert.deepEqual(got, EXPECTED.probes[range], range);
+  }
+});
+
+test("period totals and per-change rows", () => {
+  for (const per of EXPECTED.periods) {
+    const res = estimatePeriod(repo, per.since, per.until, coeff);
+    for (const c of res.changes) delete c.commit;
+    assert.deepEqual(res, per.result, `since ${per.since}`);
+  }
+});

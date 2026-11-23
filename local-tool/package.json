@@ -1,0 +1,17 @@
+{
+  "name": "ai-msl-estimator",
+  "version": "0.1.0",
+  "description": "Model-free AI-MSL effort estimator that runs on your own machine. Reads a local git repository, sends nothing over the network.",
+  "type": "module",
+  "bin": {
+    "msl-estimate": "bin/msl-estimate.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "license": "Apache-2.0",
+  "private": true
+}
