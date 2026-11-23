@@ -59,7 +59,17 @@ Four files in the output directory:
 
 Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and mapped to a size: XS (under 30 lines), S (30 to 150), M (150 to 1000), L (1000 or more). Each size maps to a range of hours for a clean AI-MSL run, agent compute hours and calendar days. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
 
-The health adjustment raises or lowers each change's range by the debt score of the code it touches. The debt score uses absolute thresholds for function complexity, duplication, temporal coupling, ownership and file size. The multipliers are provisional and not yet calibrated; the unadjusted estimate is always shown next to the adjusted one.
+The health adjustment scales the implementation hours of each change by the debt score of the code it touches. The debt score uses absolute thresholds for function complexity, duplication, temporal coupling, ownership and file size. The fixed pipeline hours and calendar days are not adjusted. The unadjusted estimate is always shown next to the adjusted one.
+
+### How the numbers were derived
+
+All coefficients live in [`data/coefficients.json`](data/coefficients.json), in the open, with a note on where each comes from. Nothing is hidden: you can read every number the estimate uses and recompute it by hand.
+
+- **Full run hours** = fixed pipeline hours (requirements, specs, QA: 1.7 to 4.7 h) + implementation hours for the size: XS 0.2 to 0.8, S 0.3 to 1.5, M 1 to 4, L 2 to 8. This gives XS 1.9 to 5.5, S 2.0 to 6.2, M 2.7 to 8.7, L 3.7 to 12.7 hours. The hours are active agent time of successful attempts, measured on finished AI-MSL runs. Failed retries and waits for human approval are excluded.
+- **Implementation hours by size** follow the number of tasks a change splits into (XS 1 to 3, S 2 to 4, M 5 to 10, L 15 to 25) times the measured time per task (about 9 to 14 minutes). The M band has the fewest measurements and the lowest confidence.
+- **Health multipliers**: low 0.97, moderate 0.99, elevated 1.01, high 1.03, critical 1.05, applied to implementation hours and moved toward 1.0 when the analysis confidence is medium (by a quarter) or low (by half). They come from 74 implementation tasks with measured agent time. Time per task barely depends on task size (correlation 0.09) and moderately on the task's risk level (median 8.5 minutes low, 10.5 medium, 14 high). Code health is one of the inputs to task risk, with weight 0.15, so worse code raises the share of high-risk tasks a little and the expected time per task by a few percent. On a full run the effect is at most about 2 to 3 percent.
+
+What this means in practice: the size of the change history drives the estimate; code health mostly tells you where risk and review effort sit, not how many hours a change takes. Where unhealthy code probably does cost time, in stalled tasks and extra review, we do not have enough measurements yet, so the tool does not guess.
 
 ### The health scores
 

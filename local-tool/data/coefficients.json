@@ -152,13 +152,17 @@
     "note": "Provisional; firms up as more runs are measured."
   },
   "health_adjustment": {
-    "_about": "Multiplier on the hour and day ranges of a change, from the debt score of the directories it touches (absolute thresholds, weighted by lines added). PROVISIONAL and not yet calibrated against measured runs: shown separately next to the unadjusted estimate.",
+    "_about": "Multiplier on the implementation hours of a change (agent compute), from the debt score of the directories it touches (absolute thresholds, weighted by lines added). The fixed pipeline hours and calendar days are not adjusted.",
+    "derivation": "Calibrated on 74 implementation tasks with measured agent time. Minutes per task barely depend on task size (r = 0.09) and moderately on the task's risk level (median 8.5 low, 10.5 medium, 14 high). Code health enters the task risk score with weight 0.15. Shifting code health across its bands moves the expected share of high-risk tasks, and with it the expected minutes per task, by -3% to +5% around a moderate codebase. Effect on a full run: at most about 2 to 3 percent.",
+    "calibration_sample": {
+      "tasks_with_actual": 74
+    },
     "multiplier_by_band": {
-      "low": 0.9,
-      "moderate": 1.0,
-      "elevated": 1.1,
-      "high": 1.25,
-      "critical": 1.4,
+      "low": 0.97,
+      "moderate": 0.99,
+      "elevated": 1.01,
+      "high": 1.03,
+      "critical": 1.05,
       "unknown": 1.0
     },
     "confidence_shrink": {

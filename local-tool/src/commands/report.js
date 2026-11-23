@@ -24,7 +24,8 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     estimateJson = { mode: "range", range, size: sizeSummary, estimate: est, adjusted: adj };
     periodMd = ["## Estimate: one change", "", "```", renderChange(size, est), "```", "",
       `Debt score of the touched code: ${adj.touched_debt == null ? "n/a" : `${adj.touched_debt} (${adj.touched_debt_band})`}, multiplier ${adj.health_multiplier}.`,
-      `Adjusted full MSL run: ${adj.adjusted_full_run_h ? adj.adjusted_full_run_h.join(" to ") : "n/a"} h; calendar ${adj.adjusted_calendar_days.join(" to ")} days.`, ""].join("\n");
+      `Adjusted full MSL run: ${adj.adjusted_full_run_h ? adj.adjusted_full_run_h.join(" to ") : "n/a"} h; implementation ${adj.adjusted_agent_compute_h.join(" to ")} h. Calendar days are not adjusted.`,
+      adj.note, ""].join("\n");
   } else {
     log("estimating every change in the window");
     const period = estimatePeriod(repo, since, until, coeff, ref, { keepFiles: true });

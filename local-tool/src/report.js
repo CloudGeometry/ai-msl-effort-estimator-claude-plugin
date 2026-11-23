@@ -58,8 +58,8 @@ export function periodSection(adj, since, until) {
     "| | Unadjusted | Adjusted for code health |",
     "|---|---|---|",
     `| Full MSL run, clean (h) | ${rng(t.full_run_h)} | ${rng(t.adjusted_full_run_h)} |`,
-    `| Agent compute (h) | ${rng(t.agent_compute_h)} | ${rng(t.adjusted_agent_compute_h)} |`,
-    `| Calendar days, sequential | ${rng(t.calendar_days_sequential)} | ${rng(t.adjusted_calendar_days_sequential)} |`,
+    `| Implementation, agent compute (h) | ${rng(t.agent_compute_h)} | ${rng(t.adjusted_agent_compute_h)} |`,
+    `| Calendar days, sequential | ${rng(t.calendar_days_sequential)} | not adjusted |`,
     "",
     `${adj.adjustment.note} Analysis confidence: ${adj.adjustment.confidence}.`,
     "",
@@ -79,7 +79,7 @@ export function fullReport({ title, periodMd, healthMd }) {
     periodMd, healthMd,
     "## How to read this", "",
     "- The estimate is model-free: change size from git, mapped to calibrated ranges of measured AI-MSL runs. Ranges are provisional.",
-    "- The code-health adjustment raises or lowers a change's range by the debt score of the code it touches (absolute thresholds for complexity, duplication, coupling, ownership and file size, 0-100).",
+    "- The code-health adjustment scales the implementation hours of a change by the debt score of the code it touches (absolute thresholds for complexity, duplication, coupling, ownership and file size, 0-100). Calibrated on measured task times, it is small: -3% to +5% of implementation hours, at most about 2 to 3 percent of a full run. Read the health scores as a map of where risk sits, not as a source of hours.",
     "- Scores use the same 0-100 scales as the AI-MSL assessment. A term that was not measured is left out and the weights of the others are spread; it is never counted as zero.",
     ""].join("\n");
 }
