@@ -1,0 +1,536 @@
+{
+  "_about": "Reference results. Generated, do not edit by hand.",
+  "tshirt_by_loc": {
+    "0": "XS",
+    "1": "XS",
+    "29": "XS",
+    "30": "S",
+    "31": "S",
+    "149": "S",
+    "150": "M",
+    "151": "M",
+    "999": "M",
+    "1000": "L",
+    "1001": "L",
+    "50000": "L"
+  },
+  "estimate_by_size": {
+    "XS": {
+      "tshirt": "XS",
+      "code_loc": null,
+      "ai_msl_full_run_hours_clean": [
+        1.9,
+        5.5
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.2,
+        0.8
+      ],
+      "ai_msl_calendar_days": [
+        0.5,
+        1
+      ],
+      "typical_tasks": [
+        1,
+        3
+      ],
+      "human_team_days_with_ai": [
+        1,
+        3
+      ],
+      "confidence": "provisional"
+    },
+    "S": {
+      "tshirt": "S",
+      "code_loc": null,
+      "ai_msl_full_run_hours_clean": [
+        2.0,
+        6.2
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.3,
+        1.5
+      ],
+      "ai_msl_calendar_days": [
+        1,
+        3
+      ],
+      "typical_tasks": [
+        2,
+        4
+      ],
+      "human_team_days_with_ai": [
+        3,
+        7
+      ],
+      "confidence": "provisional"
+    },
+    "M": {
+      "tshirt": "M",
+      "code_loc": null,
+      "ai_msl_full_run_hours_clean": [
+        2.7,
+        8.7
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1,
+        4
+      ],
+      "ai_msl_calendar_days": [
+        3,
+        7
+      ],
+      "typical_tasks": [
+        5,
+        10
+      ],
+      "human_team_days_with_ai": [
+        7,
+        20
+      ],
+      "confidence": "low"
+    },
+    "L": {
+      "tshirt": "L",
+      "code_loc": null,
+      "ai_msl_full_run_hours_clean": [
+        3.7,
+        12.7
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        2,
+        8
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional"
+    }
+  },
+  "probes": {
+    "HEAD~1..HEAD": {
+      "range": "HEAD~1..HEAD",
+      "code_loc": 0,
+      "test_loc": 60,
+      "other_loc": 0,
+      "files_changed": 1,
+      "tshirt": "XS",
+      "by_file": [
+        {
+          "path": "tests/test_engine.py",
+          "added": 60,
+          "class": "test"
+        }
+      ],
+      "has_warning": true
+    },
+    "HEAD~3..HEAD~2": {
+      "range": "HEAD~3..HEAD~2",
+      "code_loc": 6300,
+      "test_loc": 0,
+      "other_loc": 0,
+      "files_changed": 3,
+      "tshirt": "L",
+      "by_file": [
+        {
+          "path": "dist/bundle.js",
+          "added": 5000,
+          "class": "code"
+        },
+        {
+          "path": "src/engine.rs",
+          "added": 900,
+          "class": "code"
+        },
+        {
+          "path": "src/engine2.rs",
+          "added": 400,
+          "class": "code"
+        }
+      ],
+      "has_warning": false
+    },
+    "HEAD~4..HEAD~3": {
+      "range": "HEAD~4..HEAD~3",
+      "code_loc": 450,
+      "test_loc": 120,
+      "other_loc": 50,
+      "files_changed": 4,
+      "tshirt": "M",
+      "by_file": [
+        {
+          "path": "docs/notes.md",
+          "added": 50,
+          "class": "other"
+        },
+        {
+          "path": "src/handler.go",
+          "added": 250,
+          "class": "code"
+        },
+        {
+          "path": "src/handler_test.go",
+          "added": 120,
+          "class": "test"
+        },
+        {
+          "path": "src/service.go",
+          "added": 200,
+          "class": "code"
+        }
+      ],
+      "has_warning": true
+    },
+    "main~5..main": {
+      "range": "main~5..main",
+      "code_loc": 6830,
+      "test_loc": 220,
+      "other_loc": 80,
+      "files_changed": 12,
+      "tshirt": "L",
+      "by_file": [
+        {
+          "path": "dist/bundle.js",
+          "added": 5000,
+          "class": "code"
+        },
+        {
+          "path": "docs/guide.md",
+          "added": 30,
+          "class": "other"
+        },
+        {
+          "path": "docs/notes.md",
+          "added": 50,
+          "class": "other"
+        },
+        {
+          "path": "package-lock.json",
+          "added": 300,
+          "class": "skip"
+        },
+        {
+          "path": "src/engine.rs",
+          "added": 900,
+          "class": "code"
+        },
+        {
+          "path": "src/engine2.rs",
+          "added": 400,
+          "class": "code"
+        },
+        {
+          "path": "src/feature.test.ts",
+          "added": 40,
+          "class": "test"
+        },
+        {
+          "path": "src/feature.ts",
+          "added": 80,
+          "class": "code"
+        },
+        {
+          "path": "src/handler.go",
+          "added": 250,
+          "class": "code"
+        },
+        {
+          "path": "src/handler_test.go",
+          "added": 120,
+          "class": "test"
+        },
+        {
+          "path": "src/service.go",
+          "added": 200,
+          "class": "code"
+        },
+        {
+          "path": "tests/test_engine.py",
+          "added": 60,
+          "class": "test"
+        }
+      ],
+      "has_warning": true
+    },
+    "HEAD~6..HEAD": {
+      "range": "HEAD~6..HEAD",
+      "code_loc": 6840,
+      "test_loc": 220,
+      "other_loc": 80,
+      "files_changed": 13,
+      "tshirt": "L",
+      "by_file": [
+        {
+          "path": "dist/bundle.js",
+          "added": 5000,
+          "class": "code"
+        },
+        {
+          "path": "docs/guide.md",
+          "added": 30,
+          "class": "other"
+        },
+        {
+          "path": "docs/notes.md",
+          "added": 50,
+          "class": "other"
+        },
+        {
+          "path": "package-lock.json",
+          "added": 300,
+          "class": "skip"
+        },
+        {
+          "path": "src/app.py",
+          "added": 10,
+          "class": "code"
+        },
+        {
+          "path": "src/engine.rs",
+          "added": 900,
+          "class": "code"
+        },
+        {
+          "path": "src/engine2.rs",
+          "added": 400,
+          "class": "code"
+        },
+        {
+          "path": "src/feature.test.ts",
+          "added": 40,
+          "class": "test"
+        },
+        {
+          "path": "src/feature.ts",
+          "added": 80,
+          "class": "code"
+        },
+        {
+          "path": "src/handler.go",
+          "added": 250,
+          "class": "code"
+        },
+        {
+          "path": "src/handler_test.go",
+          "added": 120,
+          "class": "test"
+        },
+        {
+          "path": "src/service.go",
+          "added": 200,
+          "class": "code"
+        },
+        {
+          "path": "tests/test_engine.py",
+          "added": 60,
+          "class": "test"
+        }
+      ],
+      "has_warning": true
+    }
+  },
+  "periods": [
+    {
+      "since": "2026-01-01",
+      "until": null,
+      "result": {
+        "changes": [
+          {
+            "subject": "tests only",
+            "tshirt": "XS",
+            "code_loc": 0,
+            "full_run_h": [
+              1.9,
+              5.5
+            ],
+            "agent_compute_h": [
+              0.2,
+              0.8
+            ],
+            "calendar_days": [
+              0.5,
+              1
+            ]
+          },
+          {
+            "subject": "large change",
+            "tshirt": "L",
+            "code_loc": 6300,
+            "full_run_h": [
+              3.7,
+              12.7
+            ],
+            "agent_compute_h": [
+              2,
+              8
+            ],
+            "calendar_days": [
+              7,
+              21
+            ]
+          },
+          {
+            "subject": "merge topic",
+            "tshirt": "M",
+            "code_loc": 450,
+            "full_run_h": [
+              2.7,
+              8.7
+            ],
+            "agent_compute_h": [
+              1,
+              4
+            ],
+            "calendar_days": [
+              3,
+              7
+            ]
+          },
+          {
+            "subject": "small feature",
+            "tshirt": "S",
+            "code_loc": 80,
+            "full_run_h": [
+              2.0,
+              6.2
+            ],
+            "agent_compute_h": [
+              0.3,
+              1.5
+            ],
+            "calendar_days": [
+              1,
+              3
+            ]
+          },
+          {
+            "subject": "tiny fix",
+            "tshirt": "XS",
+            "code_loc": 10,
+            "full_run_h": [
+              1.9,
+              5.5
+            ],
+            "agent_compute_h": [
+              0.2,
+              0.8
+            ],
+            "calendar_days": [
+              0.5,
+              1
+            ]
+          }
+        ],
+        "totals": {
+          "changes": 5,
+          "by_size": {
+            "XS": 2,
+            "L": 1,
+            "M": 1,
+            "S": 1
+          },
+          "full_run_h": [
+            12.2,
+            38.6
+          ],
+          "agent_compute_h": [
+            3.7,
+            15.1
+          ],
+          "calendar_days_sequential": [
+            12.0,
+            33
+          ]
+        }
+      }
+    },
+    {
+      "since": "2026-01-12",
+      "until": "2026-02-02",
+      "result": {
+        "changes": [
+          {
+            "subject": "large change",
+            "tshirt": "L",
+            "code_loc": 6300,
+            "full_run_h": [
+              3.7,
+              12.7
+            ],
+            "agent_compute_h": [
+              2,
+              8
+            ],
+            "calendar_days": [
+              7,
+              21
+            ]
+          },
+          {
+            "subject": "merge topic",
+            "tshirt": "M",
+            "code_loc": 450,
+            "full_run_h": [
+              2.7,
+              8.7
+            ],
+            "agent_compute_h": [
+              1,
+              4
+            ],
+            "calendar_days": [
+              3,
+              7
+            ]
+          },
+          {
+            "subject": "small feature",
+            "tshirt": "S",
+            "code_loc": 80,
+            "full_run_h": [
+              2.0,
+              6.2
+            ],
+            "agent_compute_h": [
+              0.3,
+              1.5
+            ],
+            "calendar_days": [
+              1,
+              3
+            ]
+          }
+        ],
+        "totals": {
+          "changes": 3,
+          "by_size": {
+            "L": 1,
+            "M": 1,
+            "S": 1
+          },
+          "full_run_h": [
+            8.4,
+            27.6
+          ],
+          "agent_compute_h": [
+            3.3,
+            13.5
+          ],
+          "calendar_days_sequential": [
+            11,
+            31
+          ]
+        }
+      }
+    }
+  ]
+}
