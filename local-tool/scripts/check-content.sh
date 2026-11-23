@@ -9,7 +9,7 @@
 # Usage:
 #   scripts/check-content.sh [files...]     check files (default: all tracked files here)
 #   scripts/check-content.sh --msg FILE     check a commit message file
-#   scripts/check-content.sh --history      check every commit message and added line in history
+#   scripts/check-content.sh --history [path]  check commit messages and added lines in history
 set -euo pipefail
 
 fail=0
@@ -48,8 +48,10 @@ case "${1:-}" in
     check_stream "commit message" < "$2"
     ;;
   --history)
-    git log --format=%B | check_stream "commit messages"
-    git log -p --format= --no-color | grep '^+' | grep -v '^+++' | check_stream "history"
+    # Optional path limits the scan, e.g. --history local-tool
+    shift
+    check_stream "commit messages" < <(git log --format=%B -- "$@")
+    check_stream "history" < <(git log -p --format= --no-color -- "$@" | grep '^+' | grep -v '^+++' || true)
     ;;
   *)
     if [ "$#" -eq 0 ]; then
