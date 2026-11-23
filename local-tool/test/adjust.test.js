@@ -23,22 +23,31 @@ test("touched-code score is weighted by lines added", () => {
 });
 
 test("multiplier by band, shrunk by confidence", () => {
-  assert.deepEqual(multiplierFor(90, "high", coeff), { band: "critical", multiplier: 1.4 });
-  assert.deepEqual(multiplierFor(90, "low", coeff), { band: "critical", multiplier: 1.2 });
-  assert.deepEqual(multiplierFor(10, "high", coeff), { band: "low", multiplier: 0.9 });
+  assert.deepEqual(multiplierFor(90, "high", coeff), { band: "critical", multiplier: 1.05 });
+  assert.deepEqual(multiplierFor(90, "low", coeff), { band: "critical", multiplier: 1.025 });
+  assert.deepEqual(multiplierFor(10, "high", coeff), { band: "low", multiplier: 0.97 });
   assert.deepEqual(multiplierFor(null, "high", coeff), { band: "unknown", multiplier: 1 });
 });
 
-test("period adjustment scales each change and the totals", () => {
+test("calibrated multipliers stay within the measured effect", () => {
+  for (const [band, m] of Object.entries(coeff.health_adjustment.multiplier_by_band)) {
+    assert.ok(m >= 0.95 && m <= 1.06, `${band} multiplier ${m} outside the measured range`);
+  }
+});
+
+test("period adjustment scales implementation hours only", () => {
   const period = {
     changes: [{ commit: "x", subject: "s", tshirt: "S", code_loc: 50, full_run_h: [2, 6.2], agent_compute_h: [0.3, 1.5], calendar_days: [1, 3], files: [["a/x.py", 50]] }],
     totals: { changes: 1, by_size: { S: 1 }, full_run_h: [2, 6.2], agent_compute_h: [0.3, 1.5], calendar_days_sequential: [1, 3] },
   };
   const health = { confidence: { level: "high" }, directories: [{ path: "a", debt_score: 90 }] };
   const adj = adjustPeriod(period, health, coeff);
-  assert.deepEqual(adj.changes[0].adjusted_full_run_h, [2.8, 8.7]);
+  // critical, high confidence: 1.05 on implementation [0.3, 1.5]; fixed part unchanged
+  assert.deepEqual(adj.changes[0].adjusted_agent_compute_h, [0.3, 1.6]);
+  assert.deepEqual(adj.changes[0].adjusted_full_run_h, [2, 6.3]);
+  assert.equal(adj.changes[0].adjusted_calendar_days, undefined, "calendar days are not adjusted");
   assert.equal(adj.changes[0].files, undefined, "file paths are not carried into the result");
-  assert.deepEqual(adj.totals.adjusted_full_run_h, [2.8, 8.7]);
+  assert.deepEqual(adj.totals.adjusted_full_run_h, [2, 6.3]);
 });
 
 test("report command writes the report files", () => {
