@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// msl-estimate: model-free AI-MSL effort estimate, run on your own machine.
+// Reads a local git repository. Sends nothing over the network.
+import fs from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+import { probe } from "../src/size.js";
+import { estimate, loadCoefficients } from "../src/estimate.js";
+import { estimatePeriod } from "../src/period.js";
+import { renderChange, renderPeriod } from "../src/render.js";
+import { doctorText } from "../src/tools.js";
+
+const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+
+const HELP = `msl-estimate ${VERSION}: model-free AI-MSL effort estimate.
+Reads a local git repository. No AI model, no API key, no network.
+
+Usage:
+  msl-estimate <repo> [--range base..head]      size one change from its diff
+  msl-estimate <repo> --since "3 months ago"    every change landed in a window
+  msl-estimate --tshirt S                       look up one size directly
+  msl-estimate doctor                           check which tools are installed
+
+Options:
+  --range <base..head>   commit range (default: working tree against HEAD)
+  --since <date>         start of the window, any git date ("2026-01-01", "1 month ago")
+  --until <date>         end of the window (optional)
+  --ref <ref>            line of history to walk for --since (default HEAD)
+  --tshirt <XS|S|M|L>    skip sizing and estimate this size
+  --coefficients <file>  use another coefficients file
+  --json                 machine-readable output on stdout
+  --out <dir>            also write estimate.json and estimate.md to this directory
+  --version, --help
+`;
+
+function fail(msg, code = 1) {
+  process.stderr.write(`error: ${msg}\n`);
+  process.exit(code);
+}
+
+function writeOut(dir, json, text) {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "estimate.json"), JSON.stringify(json, null, 2) + "\n");
+  fs.writeFileSync(path.join(dir, "estimate.md"), "```\n" + text + "\n```\n");
+  process.stderr.write(`wrote ${path.join(dir, "estimate.json")} and estimate.md\n`);
+}
+
+function main(argv) {
+  let a;
+  try {
+    a = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        range: { type: "string" }, since: { type: "string" }, until: { type: "string" },
+        ref: { type: "string" }, tshirt: { type: "string" }, coefficients: { type: "string" },
+        json: { type: "boolean" }, out: { type: "string" },
+        version: { type: "boolean" }, help: { type: "boolean", short: "h" },
+      },
+    });
+  } catch (e) {
+    fail(`${e.message}\n\n${HELP}`, 2);
+  }
+  const o = a.values;
+  const [first] = a.positionals;
+
+  if (o.help) return process.stdout.write(HELP);
+  if (o.version) return process.stdout.write(VERSION + "\n");
+  if (first === "doctor") {
+    const d = doctorText();
+    process.stdout.write(d.text + "\n");
+    return process.exit(d.ok ? 0 : 1);
+  }
+  if (o.tshirt && !["XS", "S", "M", "L"].includes(o.tshirt)) fail("--tshirt must be XS, S, M or L", 2);
+
+  const coeff = o.coefficients ? loadCoefficients(o.coefficients) : loadCoefficients();
+  const repo = first;
+  let json, text;
+
+  if (o.since) {
+    if (!repo) fail("--since needs a <repo> path", 2);
+    const res = estimatePeriod(repo, o.since, o.until || null, coeff, o.ref || null);
+    json = res;
+    text = renderPeriod(res, o.since, o.until);
+  } else if (repo) {
+    const size = probe(repo, o.range || null, { coeff });
+    if (size.sizing_warning) process.stderr.write(`WARNING: ${size.sizing_warning}\n`);
+    const est = estimate(size.tshirt, size.code_loc, coeff);
+    json = { size, estimate: est };
+    text = renderChange(size, est);
+  } else if (o.tshirt) {
+    const est = estimate(o.tshirt, null, coeff);
+    json = { size: null, estimate: est };
+    text = renderChange(null, est);
+  } else {
+    process.stdout.write(HELP);
+    return process.exit(2);
+  }
+
+  process.stdout.write((o.json ? JSON.stringify(json, null, 2) : text) + "\n");
+  if (o.out) writeOut(o.out, json, text);
+}
+
+try {
+  main(process.argv.slice(2));
+} catch (e) {
+  fail(e.message);
+}
