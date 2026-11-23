@@ -32,7 +32,7 @@ By default this looks at the changes landed in the last 6 months. Options:
 |---|---|
 | `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago") |
 | `--range base..head` | estimate one change instead of a window |
-| `--ref <ref>` | the line of history to walk, for example `origin/main` |
+| `--ref <ref>` | the line of history to walk, for example `origin/main`. Default: the remote default branch, else `main` or `master`, else `HEAD`, so a checked-out feature branch does not change the result |
 | `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
 | `--name <text>` | add a repository name to the shareable profile (left out by default) |
@@ -56,6 +56,8 @@ Four files in the output directory:
 | `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
 
 ### The estimate
+
+Run it on a full clone. On a shallow clone the tool warns: history is cut off, so the window may miss changes and churn, ownership and coupling come out too low.
 
 Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and mapped to a size: XS (under 30 lines), S (30 to 150), M (150 to 1000), L (1000 or more). Each size maps to a range of hours for a clean AI-MSL run, agent compute hours and calendar days. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
 

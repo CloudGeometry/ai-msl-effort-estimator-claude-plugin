@@ -135,7 +135,7 @@
     },
     "HEAD~3..HEAD~2": {
       "range": "HEAD~3..HEAD~2",
-      "code_loc": 6300,
+      "code_loc": 1300,
       "test_loc": 0,
       "other_loc": 0,
       "files_changed": 3,
@@ -144,7 +144,7 @@
         {
           "path": "dist/bundle.js",
           "added": 5000,
-          "class": "code"
+          "class": "skip"
         },
         {
           "path": "src/engine.rs",
@@ -192,7 +192,7 @@
     },
     "main~5..main": {
       "range": "main~5..main",
-      "code_loc": 6830,
+      "code_loc": 1830,
       "test_loc": 220,
       "other_loc": 80,
       "files_changed": 12,
@@ -201,7 +201,7 @@
         {
           "path": "dist/bundle.js",
           "added": 5000,
-          "class": "code"
+          "class": "skip"
         },
         {
           "path": "docs/guide.md",
@@ -263,7 +263,7 @@
     },
     "HEAD~6..HEAD": {
       "range": "HEAD~6..HEAD",
-      "code_loc": 6840,
+      "code_loc": 1840,
       "test_loc": 220,
       "other_loc": 80,
       "files_changed": 13,
@@ -272,7 +272,7 @@
         {
           "path": "dist/bundle.js",
           "added": 5000,
-          "class": "code"
+          "class": "skip"
         },
         {
           "path": "docs/guide.md",
@@ -364,7 +364,7 @@
           {
             "subject": "large change",
             "tshirt": "L",
-            "code_loc": 6300,
+            "code_loc": 1300,
             "full_run_h": [
               3.7,
               12.7
@@ -461,7 +461,7 @@
           {
             "subject": "large change",
             "tshirt": "L",
-            "code_loc": 6300,
+            "code_loc": 1300,
             "full_run_h": [
               3.7,
               12.7

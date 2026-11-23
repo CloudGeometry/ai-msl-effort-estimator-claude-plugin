@@ -48,11 +48,12 @@ export function healthSection(h) {
   return lines.join("\n");
 }
 
-export function periodSection(adj, since, until) {
+export function periodSection(adj, since, until, line = null) {
   const t = adj.totals;
   const lines = [
     `## Estimate: changes landed since ${since}${until ? ` until ${until}` : ""}`,
     "",
+    ...(line ? [`Line of history: ${line} (first-parent commits).`, ""] : []),
     `${t.changes} changes (by size: ${Object.keys(t.by_size).sort().map((k) => `${k} ${t.by_size[k]}`).join(", ")}).`,
     "",
     "| | Unadjusted | Adjusted for code health |",

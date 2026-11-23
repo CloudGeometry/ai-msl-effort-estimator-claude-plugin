@@ -10,6 +10,7 @@ import { estimatePeriod } from "../src/period.js";
 import { renderChange, renderPeriod } from "../src/render.js";
 import { doctorText } from "../src/tools.js";
 import { runReport, writeReport } from "../src/commands/report.js";
+import { mainline, isShallow, SHALLOW_WARNING } from "../src/git.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -29,7 +30,8 @@ Options:
   --range <base..head>   commit range (default: working tree against HEAD)
   --since <date>         start of the window, any git date ("2026-01-01", "1 month ago")
   --until <date>         end of the window (optional)
-  --ref <ref>            line of history to walk for --since (default HEAD)
+  --ref <ref>            line of history to walk for --since (default: the main
+                         branch, origin default, else main or master, else HEAD)
   --tshirt <XS|S|M|L>    skip sizing and estimate this size
   --coefficients <file>  use another coefficients file
   --json                 machine-readable output on stdout
@@ -104,7 +106,8 @@ function main(argv) {
 
   if (o.since) {
     if (!repo) fail("--since needs a <repo> path", 2);
-    const res = estimatePeriod(repo, o.since, o.until || null, coeff, o.ref || null);
+    if (isShallow(repo)) process.stderr.write(`WARNING: ${SHALLOW_WARNING}\n`);
+    const res = estimatePeriod(repo, o.since, o.until || null, coeff, o.ref || mainline(repo));
     json = res;
     text = renderPeriod(res, o.since, o.until);
   } else if (repo) {

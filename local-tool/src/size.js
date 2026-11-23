@@ -15,8 +15,10 @@ export const SKIP_MARKERS = ["lock", ".min.", "/dist/", "/build/", "/vendor/", "
 
 const FALLBACK_BANDS = [["XS", 0, 30], ["S", 30, 150], ["M", 150, 1000], ["L", 1000, Infinity]];
 
-export const isTest = (p) => TEST_MARKERS.some((m) => p.toLowerCase().includes(m));
-export const isSkip = (p) => SKIP_MARKERS.some((m) => p.toLowerCase().includes(m));
+// A leading "/" lets directory markers match at the repository root too (tests/x.py, dist/app.js).
+const norm = (p) => "/" + p.toLowerCase();
+export const isTest = (p) => TEST_MARKERS.some((m) => norm(p).includes(m));
+export const isSkip = (p) => SKIP_MARKERS.some((m) => norm(p).includes(m));
 export const isCode = (p) => CODE_EXT.has(path.extname(p).toLowerCase());
 
 export function classify(p) {
