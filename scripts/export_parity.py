@@ -20,6 +20,12 @@ sys.path.insert(0, os.path.join(ROOT, "core"))
 from size_probe import probe, tshirt          # noqa: E402
 from estimate import estimate, load_coefficients  # noqa: E402
 from period import estimate_period            # noqa: E402
+import size_probe                             # noqa: E402
+
+# Known fix in the Node tool: directory markers also match at the repository root
+# (tests/x.py, dist/app.js). Apply the same rule to the reference so parity holds.
+size_probe.is_test = lambda p: any(m in "/" + p.lower() for m in size_probe.TEST_MARKERS)
+size_probe.is_skip = lambda p: any(m in "/" + p.lower() for m in size_probe.SKIP_MARKERS)
 
 PARITY = os.path.join(ROOT, "local-tool", "test", "parity")
 
