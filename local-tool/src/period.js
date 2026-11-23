@@ -20,7 +20,9 @@ export function listLandedChanges(repo, since, until = null, ref = null) {
 
 const sum = (arr, key, i) => round1(arr.reduce((a, c) => a + c[key][i], 0));
 
-export function estimatePeriod(repo, since, until = null, coeff = loadCoefficients(), ref = null) {
+// keepFiles: also return the code files each change touched (lines added per file),
+// for the health adjustment. Off by default so the output matches the reference.
+export function estimatePeriod(repo, since, until = null, coeff = loadCoefficients(), ref = null, { keepFiles = false } = {}) {
   const changes = [];
   for (const [h, subj] of listLandedChanges(repo, since, until, ref)) {
     let size;
@@ -40,6 +42,7 @@ export function estimatePeriod(repo, since, until = null, coeff = loadCoefficien
       full_run_h: est.ai_msl_full_run_hours_clean,
       agent_compute_h: est.ai_msl_actual_agent_compute_hours,
       calendar_days: est.ai_msl_calendar_days,
+      ...(keepFiles ? { files: size.by_file.filter((f) => f.class === "code").map((f) => [f.path, f.added]) } : {}),
     });
   }
   const bySize = {};
