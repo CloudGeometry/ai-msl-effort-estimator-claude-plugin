@@ -9,6 +9,7 @@ import { estimate, loadCoefficients } from "../src/estimate.js";
 import { estimatePeriod } from "../src/period.js";
 import { renderChange, renderPeriod } from "../src/render.js";
 import { doctorText } from "../src/tools.js";
+import { runReport, writeReport } from "../src/commands/report.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -16,6 +17,9 @@ const HELP = `msl-estimate ${VERSION}: model-free AI-MSL effort estimate.
 Reads a local git repository. No AI model, no API key, no network.
 
 Usage:
+  msl-estimate report <repo> [--since "6 months ago"] [--out dir]
+                                                full run: estimate for a window, code health,
+                                                health-adjusted estimate, written to local files
   msl-estimate <repo> [--range base..head]      size one change from its diff
   msl-estimate <repo> --since "3 months ago"    every change landed in a window
   msl-estimate --tshirt S                       look up one size directly
@@ -29,7 +33,8 @@ Options:
   --tshirt <XS|S|M|L>    skip sizing and estimate this size
   --coefficients <file>  use another coefficients file
   --json                 machine-readable output on stdout
-  --out <dir>            also write estimate.json and estimate.md to this directory
+  --out <dir>            write results to this directory (report default: ./msl-estimate-out)
+  --no-tools             report: skip scc, lizard and jscpd even when installed (git only)
   --version, --help
 `;
 
@@ -54,7 +59,8 @@ function main(argv) {
       options: {
         range: { type: "string" }, since: { type: "string" }, until: { type: "string" },
         ref: { type: "string" }, tshirt: { type: "string" }, coefficients: { type: "string" },
-        json: { type: "boolean" }, out: { type: "string" },
+        json: { type: "boolean" }, out: { type: "string" }, "no-tools": { type: "boolean" },
+        quiet: { type: "boolean", short: "q" },
         version: { type: "boolean" }, help: { type: "boolean", short: "h" },
       },
     });
@@ -72,6 +78,20 @@ function main(argv) {
     return process.exit(d.ok ? 0 : 1);
   }
   if (o.tshirt && !["XS", "S", "M", "L"].includes(o.tshirt)) fail("--tshirt must be XS, S, M or L", 2);
+
+  if (first === "report") {
+    const repo = a.positionals[1];
+    if (!repo) fail("report needs a <repo> path", 2);
+    const coeff = o.coefficients ? loadCoefficients(o.coefficients) : loadCoefficients();
+    const since = o.since || "6 months ago";
+    const log = o.quiet ? () => {} : (m) => process.stderr.write(`.. ${m}\n`);
+    const result = runReport(repo, { since, until: o.until || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log });
+    const written = writeReport(o.out || "msl-estimate-out", result);
+    if (o.json) process.stdout.write(JSON.stringify({ estimate: result.estimate, health: result.health }, null, 2) + "\n");
+    else process.stdout.write(result.md + "\n");
+    process.stderr.write(`wrote ${written.join(", ")}\n`);
+    return;
+  }
 
   const coeff = o.coefficients ? loadCoefficients(o.coefficients) : loadCoefficients();
   const repo = first;
