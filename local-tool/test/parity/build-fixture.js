@@ -13,6 +13,8 @@ function content(p, n) {
   return s;
 }
 
+// recipe.ops[].files values: a line count, "binary", or literal file text.
+// recipe.ops[].author: optional author name for that commit.
 export function buildFixture(recipe = RECIPE) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "est-fixture-"));
   // Isolate from the user's git config: an empty file works on every OS.
@@ -31,11 +33,13 @@ export function buildFixture(recipe = RECIPE) {
   fs.writeFileSync(path.join(dir, ".git", "info", "exclude"), ".git-empty-config\n");
   for (const op of recipe.ops) {
     const dates = op.date ? { GIT_AUTHOR_DATE: op.date, GIT_COMMITTER_DATE: op.date } : {};
+    if (op.author) Object.assign(dates, { GIT_AUTHOR_NAME: op.author, GIT_AUTHOR_EMAIL: `${op.author}@example.com` });
     if (op.op === "commit") {
       for (const [p, n] of Object.entries(op.files)) {
         const full = path.join(dir, p);
         fs.mkdirSync(path.dirname(full), { recursive: true });
         if (n === "binary") fs.writeFileSync(full, Buffer.from([0, 1, 2, 3, 0, 255]));
+        else if (typeof n === "string") fs.writeFileSync(full, n);
         else fs.writeFileSync(full, content(p, n));
       }
       g(["add", "-A"]);
