@@ -1,0 +1,21 @@
+{
+  "_about": "Recipe for a small synthetic git repository. Both the reference implementation and this tool build it the same way, then compare results.",
+  "ops": [
+    { "op": "commit", "date": "2026-01-05T10:00:00Z", "msg": "init", "files": { "README.md": 5, "src/app.py": 10 } },
+    { "op": "commit", "date": "2026-01-10T10:00:00Z", "msg": "tiny fix", "files": { "src/app.py": 20 } },
+    { "op": "commit", "date": "2026-01-15T10:00:00Z", "msg": "small feature", "files": { "src/feature.ts": 80, "src/feature.test.ts": 40, "package-lock.json": 300 } },
+    { "op": "branch", "name": "topic" },
+    { "op": "commit", "date": "2026-01-20T10:00:00Z", "msg": "medium change part 1", "files": { "src/service.go": 200, "docs/notes.md": 50 } },
+    { "op": "commit", "date": "2026-01-21T10:00:00Z", "msg": "medium change part 2", "files": { "src/handler.go": 250, "src/handler_test.go": 120 } },
+    { "op": "checkout", "name": "main" },
+    { "op": "merge", "date": "2026-01-22T10:00:00Z", "name": "topic", "msg": "merge topic" },
+    { "op": "commit", "date": "2026-02-01T10:00:00Z", "msg": "large change", "files": { "src/engine.rs": 900, "src/engine2.rs": 400, "dist/bundle.js": 5000, "assets/logo.png": "binary" } },
+    { "op": "commit", "date": "2026-02-05T10:00:00Z", "msg": "docs only", "files": { "docs/guide.md": 30 } },
+    { "op": "commit", "date": "2026-02-10T10:00:00Z", "msg": "tests only", "files": { "tests/test_engine.py": 60 } }
+  ],
+  "probes": ["HEAD~1..HEAD", "HEAD~3..HEAD~2", "HEAD~4..HEAD~3", "main~5..main", "HEAD~6..HEAD"],
+  "periods": [
+    { "since": "2026-01-01", "until": null },
+    { "since": "2026-01-12", "until": "2026-02-02" }
+  ]
+}

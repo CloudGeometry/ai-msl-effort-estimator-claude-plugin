@@ -1,0 +1,57 @@
+// Period mode: estimate every change landed in a time window.
+// A month of commits is many changes, each with its own fixed pipeline cost,
+// so we walk first-parent history (one first-parent commit = one landed change).
+import { git, GitError } from "./git.js";
+import { probe } from "./size.js";
+import { estimate, loadCoefficients, round1 } from "./estimate.js";
+
+export function listLandedChanges(repo, since, until = null, ref = null) {
+  const args = ["log", "--first-parent", `--since=${since}`, "--pretty=%H%x09%s"];
+  if (until) args.push(`--until=${until}`);
+  if (ref) args.push(ref);
+  const changes = [];
+  for (const line of git(repo, args).split("\n")) {
+    const i = line.indexOf("\t");
+    if (i < 0) continue;
+    changes.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]);
+  }
+  return changes;
+}
+
+const sum = (arr, key, i) => round1(arr.reduce((a, c) => a + c[key][i], 0));
+
+export function estimatePeriod(repo, since, until = null, coeff = loadCoefficients(), ref = null) {
+  const changes = [];
+  for (const [h, subj] of listLandedChanges(repo, since, until, ref)) {
+    let size;
+    try {
+      size = probe(repo, `${h}^1..${h}`, { warn: false, coeff });
+    } catch (e) {
+      if (e instanceof GitError) continue; // root commit
+      throw e;
+    }
+    if (size.code_loc === 0 && size.test_loc === 0) continue;
+    const est = estimate(size.tshirt, size.code_loc, coeff);
+    changes.push({
+      commit: h.slice(0, 10),
+      subject: subj.slice(0, 70),
+      tshirt: size.tshirt,
+      code_loc: size.code_loc,
+      full_run_h: est.ai_msl_full_run_hours_clean,
+      agent_compute_h: est.ai_msl_actual_agent_compute_hours,
+      calendar_days: est.ai_msl_calendar_days,
+    });
+  }
+  const bySize = {};
+  for (const c of changes) bySize[c.tshirt] = (bySize[c.tshirt] || 0) + 1;
+  return {
+    changes,
+    totals: {
+      changes: changes.length,
+      by_size: bySize,
+      full_run_h: [sum(changes, "full_run_h", 0), sum(changes, "full_run_h", 1)],
+      agent_compute_h: [sum(changes, "agent_compute_h", 0), sum(changes, "agent_compute_h", 1)],
+      calendar_days_sequential: [sum(changes, "calendar_days", 0), sum(changes, "calendar_days", 1)],
+    },
+  };
+}

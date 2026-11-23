@@ -1,0 +1,154 @@
+{
+  "_about": "Calibrated parameters for the model-free estimator. PROVISIONAL: derived from a small set of measured AI-MSL runs, reviewed by hand. Numbers only; no source data is included.",
+  "version": "0.2-provisional",
+  "generated": "2026-11-12",
+  "sample_size": {
+    "changes": 6,
+    "tasks_with_actual": 25
+  },
+  "loc_to_tshirt": {
+    "_unit": "code LOC added+modified in the change diff, tests excluded",
+    "XS": {
+      "max": 30
+    },
+    "S": {
+      "min": 30,
+      "max": 150
+    },
+    "M": {
+      "min": 150,
+      "max": 1000
+    },
+    "L": {
+      "min": 1000
+    }
+  },
+  "bands_by_tshirt": {
+    "_note": "actual_agent_compute_h is the clean per-task agent compute we measured (hours), excluding failed attempts. calendar_days and tasks are per change.",
+    "XS": {
+      "actual_agent_compute_h": [
+        0.2,
+        0.8
+      ],
+      "calendar_days": [
+        0.5,
+        1
+      ],
+      "tasks": [
+        1,
+        3
+      ]
+    },
+    "S": {
+      "actual_agent_compute_h": [
+        0.3,
+        1.5
+      ],
+      "calendar_days": [
+        1,
+        3
+      ],
+      "tasks": [
+        2,
+        4
+      ]
+    },
+    "M": {
+      "actual_agent_compute_h": [
+        1,
+        4
+      ],
+      "calendar_days": [
+        3,
+        7
+      ],
+      "tasks": [
+        5,
+        10
+      ]
+    },
+    "L": {
+      "actual_agent_compute_h": [
+        2,
+        8
+      ],
+      "calendar_days": [
+        7,
+        21
+      ],
+      "tasks": [
+        15,
+        25
+      ]
+    }
+  },
+  "full_run_model": {
+    "_about": "Clean full MSL run (requirements -> code-complete), ACTIVE agent time, calibrated on SUCCESSFUL phase attempts only. full_run_hours = fixed_pipeline_hours + impl_compute(size).",
+    "fixed_pipeline_hours": [
+      1.7,
+      4.7
+    ],
+    "fixed_pipeline_note": "requirements + specs + QA, successful attempts only. Provisional (small sample).",
+    "impl_compute_hours_by_tshirt": {
+      "XS": [
+        0.2,
+        0.8
+      ],
+      "S": [
+        0.3,
+        1.5
+      ],
+      "M": [
+        1,
+        4
+      ],
+      "L": [
+        2,
+        8
+      ]
+    },
+    "full_run_hours_by_tshirt": {
+      "XS": [
+        1.9,
+        5.5
+      ],
+      "S": [
+        2.0,
+        6.2
+      ],
+      "M": [
+        2.7,
+        8.7
+      ],
+      "L": [
+        3.7,
+        12.7
+      ]
+    },
+    "excludes": "failed-retry time (a fixable platform-reliability bug) and human approval-gate waits (calendar time, not agent effort)"
+  },
+  "human_team_reference_days": {
+    "_note": "Human team working with AI, rough, for the comparison framing.",
+    "XS": [
+      1,
+      3
+    ],
+    "S": [
+      3,
+      7
+    ],
+    "M": [
+      7,
+      20
+    ],
+    "L": [
+      20,
+      60
+    ]
+  },
+  "confidence": {
+    "basis": "25 measured task actuals across finished runs; every risk level represented",
+    "M_band": "interpolated, lowest confidence",
+    "note": "Provisional; firms up as more runs are measured."
+  }
+}
