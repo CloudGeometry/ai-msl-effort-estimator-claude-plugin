@@ -1,0 +1,30 @@
+// The plugin is a thin wrapper: it must call the same CLI, so results match.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const pkg = JSON.parse(read("package.json"));
+const plugin = JSON.parse(read(".claude-plugin/plugin.json"));
+const market = JSON.parse(read(".claude-plugin/marketplace.json"));
+
+test("manifests agree on name and version", () => {
+  assert.equal(plugin.version, pkg.version);
+  assert.equal(market.plugins[0].name, plugin.name);
+  assert.equal(market.plugins[0].version, pkg.version);
+  assert.equal(market.plugins[0].source, "./", "the repository itself is the plugin, so the engine ships with it");
+});
+
+test("the plugin declares no network hosts", () => {
+  assert.deepEqual(plugin.network, { hosts: [] });
+});
+
+test("command and skill call the bundled CLI, nothing else", () => {
+  for (const f of ["commands/estimate.md", "skills/effort-estimate/SKILL.md"]) {
+    const text = read(f);
+    assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/bin\/msl-estimate\.js/);
+    assert.doesNotMatch(text, /curl|wget|https?:\/\//, `${f} must not fetch anything`);
+  }
+  assert.match(read("commands/estimate.md"), /allowed-tools: Bash\(node:\*\)/);
+  assert.ok(fs.existsSync(new URL("../bin/msl-estimate.js", import.meta.url)));
+});
