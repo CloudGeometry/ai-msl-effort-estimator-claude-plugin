@@ -9,8 +9,9 @@ import { analyzeHealth } from "../health/analyze.js";
 import { adjustPeriod, adjustSingle } from "../adjust.js";
 import { healthSection, periodSection, fullReport } from "../report.js";
 import { renderChange } from "../render.js";
+import { buildProfile, profileMarkdown } from "../profile.js";
 
-export function runReport(repo, { since, until = null, ref = null, range = null, coeff, useTools = true, now = null, log = () => {} }) {
+export function runReport(repo, { since, until = null, ref = null, range = null, coeff, useTools = true, now = null, log = () => {}, toolVersion = "0", name = null }) {
   log("analyzing code health");
   const health = analyzeHealth(repo, { useTools, now, log });
   let estimateJson, periodMd;
@@ -32,7 +33,8 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     periodMd = periodSection(adj, since, until);
   }
   const md = fullReport({ title: "AI-MSL effort estimate and code health", periodMd, healthMd: healthSection(health) });
-  return { estimate: estimateJson, health, md };
+  const profile = buildProfile({ health, estimate: estimateJson, toolVersion, name });
+  return { estimate: estimateJson, health, md, profile };
 }
 
 export function writeReport(outDir, result, extra = {}) {
@@ -40,6 +42,8 @@ export function writeReport(outDir, result, extra = {}) {
   const files = {
     "report.md": result.md,
     "report.json": JSON.stringify({ estimate: result.estimate, health: result.health }, null, 2) + "\n",
+    "msl-profile.json": JSON.stringify(result.profile, null, 2) + "\n",
+    "msl-profile.md": profileMarkdown(result.profile),
     ...extra,
   };
   for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(outDir, name), content);

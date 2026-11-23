@@ -58,3 +58,5 @@ export function detectFrameworks(repo, tracked) {
   }
   return [...found].sort();
 }
+
+export const KNOWN_FRAMEWORK_NAMES = new Set(Object.values(KNOWN));

@@ -35,6 +35,9 @@ Options:
   --json                 machine-readable output on stdout
   --out <dir>            write results to this directory (report default: ./msl-estimate-out)
   --no-tools             report: skip scc, lizard and jscpd even when installed (git only)
+  --name <text>          report: put this repository name into the shareable profile
+                         (left out by default)
+  -q, --quiet            report: no progress lines
   --version, --help
 `;
 
@@ -60,7 +63,7 @@ function main(argv) {
         range: { type: "string" }, since: { type: "string" }, until: { type: "string" },
         ref: { type: "string" }, tshirt: { type: "string" }, coefficients: { type: "string" },
         json: { type: "boolean" }, out: { type: "string" }, "no-tools": { type: "boolean" },
-        quiet: { type: "boolean", short: "q" },
+        quiet: { type: "boolean", short: "q" }, name: { type: "string" },
         version: { type: "boolean" }, help: { type: "boolean", short: "h" },
       },
     });
@@ -85,11 +88,13 @@ function main(argv) {
     const coeff = o.coefficients ? loadCoefficients(o.coefficients) : loadCoefficients();
     const since = o.since || "6 months ago";
     const log = o.quiet ? () => {} : (m) => process.stderr.write(`.. ${m}\n`);
-    const result = runReport(repo, { since, until: o.until || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log });
+    const result = runReport(repo, { since, until: o.until || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log, toolVersion: VERSION, name: o.name || null });
     const written = writeReport(o.out || "msl-estimate-out", result);
     if (o.json) process.stdout.write(JSON.stringify({ estimate: result.estimate, health: result.health }, null, 2) + "\n");
     else process.stdout.write(result.md + "\n");
     process.stderr.write(`wrote ${written.join(", ")}\n`);
+    process.stderr.write("\nThe shareable profile is msl-profile.json (readable copy: msl-profile.md).\n" +
+      "Read it first. It was not sent anywhere; sharing it is your decision.\n");
     return;
   }
 
