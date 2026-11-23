@@ -68,15 +68,28 @@ export function analyzeHealth(repo, { tools = detectTools(), useTools = true, no
   // Per-directory rows
   const dirs = new Map();
   const dirRow = (d) => {
-    if (!dirs.has(d)) dirs.set(d, { path: d, loc: 0, files: 0, max_cc: 0, dup_lines: 0, cov_found: 0, cov_hit: 0 });
+    if (!dirs.has(d)) dirs.set(d, { path: d, loc: 0, files: 0, max_cc: 0, max_file_loc: 0, dup_lines: 0, cov_found: 0, cov_hit: 0 });
     return dirs.get(d);
   };
   for (const [f, s] of size.files) {
     const r = dirRow(dirOf(f));
-    r.loc += s.loc; r.files += 1;
+    r.loc += s.loc; r.files += 1; r.max_file_loc = Math.max(r.max_file_loc, s.loc);
     if (functions) for (const fn of functions.get(f) || []) r.max_cc = Math.max(r.max_cc, fn.ccn);
     if (dup) r.dup_lines += dup.get(f) || 0;
   }
+
+  // Debt score per directory, 0-100, on absolute thresholds (not a rank): the mean
+  // severity of its measured debt signals (none 0, low 25, medium 50, high 75, critical 100).
+  const SEV_POINTS = { low: 25, medium: 50, high: 75, critical: 100 };
+  const debtScore = (d, p) => {
+    const signals = [debtSeverity("size", d.max_file_loc)];
+    if (functions) signals.push(debtSeverity("complexity", d.max_cc));
+    if (dup && d.loc) signals.push(debtSeverity("duplication", (100 * d.dup_lines) / d.loc));
+    const h = hist.byDir.get(p);
+    if (hist.commits_in_window > 0) signals.push(debtSeverity("coupling", hist.dirCouplingMax.get(p) || 0));
+    if (h && h.commits >= 5) signals.push(debtSeverity("ownership", h.primary_owner_pct));
+    return Math.round(signals.reduce((a, x) => a + (x ? SEV_POINTS[x] : 0), 0) / signals.length);
+  };
 
   const coverage = readCoverage(repo);
   if (coverage) {
@@ -118,7 +131,7 @@ export function analyzeHealth(repo, { tools = detectTools(), useTools = true, no
     const covPct = d.cov_found ? (100 * d.cov_hit) / d.cov_found : null;
     const tg = testGapScore(covPct, noTestsAtAll ? false : null);
     const c = compositeRisk({ change_risk: r.change_risk_score, test_gap: tg.score, security: null, api_exposure: null, integrations: null }, r.interpretation);
-    return { path: r.path, loc: r.loc, change_risk_score: r.change_risk_score, crs_interpretation: r.interpretation,
+    return { path: r.path, loc: r.loc, change_risk_score: r.change_risk_score, crs_interpretation: r.interpretation, debt_score: debtScore(d, r.path),
       test_gap_score: tg.score, test_gap_basis: tg.basis, coverage_pct: covPct == null ? null : Math.round(covPct), ...c };
   });
   const scoredComposite = composite.filter((c) => c.composite_risk != null);

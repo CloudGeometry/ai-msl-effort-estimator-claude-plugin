@@ -150,5 +150,22 @@
     "basis": "25 measured task actuals across finished runs; every risk level represented",
     "M_band": "interpolated, lowest confidence",
     "note": "Provisional; firms up as more runs are measured."
+  },
+  "health_adjustment": {
+    "_about": "Multiplier on the hour and day ranges of a change, from the debt score of the directories it touches (absolute thresholds, weighted by lines added). PROVISIONAL and not yet calibrated against measured runs: shown separately next to the unadjusted estimate.",
+    "multiplier_by_band": {
+      "low": 0.9,
+      "moderate": 1.0,
+      "elevated": 1.1,
+      "high": 1.25,
+      "critical": 1.4,
+      "unknown": 1.0
+    },
+    "confidence_shrink": {
+      "_about": "Share of the deviation from 1.0 that is applied, by analysis confidence.",
+      "high": 1.0,
+      "medium": 0.75,
+      "low": 0.5
+    }
   }
 }
