@@ -38,9 +38,10 @@ test("no network code in any source file", () => {
   }
 });
 
-test("child processes only in the three runner modules", () => {
+test("child processes only in the two runner modules, never through a shell", () => {
   const users = sources.filter((f) => /child_process/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(ROOT, f).split(path.sep).join("/")).sort();
-  assert.deepEqual(users, ["src/git.js", "src/run.js", "src/tools.js"]);
+  assert.deepEqual(users, ["src/git.js", "src/run.js"]);
+  for (const f of sources) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /shell:\s*(true|process)/, f);
 });
 
 test("external programs are limited to git, scc, lizard and jscpd", () => {
