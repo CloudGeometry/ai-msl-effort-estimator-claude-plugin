@@ -27,6 +27,27 @@ import size_probe                             # noqa: E402
 size_probe.is_test = lambda p: any(m in "/" + p.lower() for m in size_probe.TEST_MARKERS)
 size_probe.is_skip = lambda p: any(m in "/" + p.lower() for m in size_probe.SKIP_MARKERS)
 
+# Known fix in the Node tool: the merge warning checks only where a range ends, and
+# HEAD counts as main line only when the checked-out branch is main line.
+def _merge_warning(repo, rng):
+    if not rng:
+        return None
+    parts = rng.replace("...", "..").split("..")
+    end = parts[-1].strip().split("@")[0]
+    if not end or end.upper() == "HEAD":
+        r = subprocess.run(["git", "-C", repo, "symbolic-ref", "--quiet", "--short", "HEAD"],
+                           capture_output=True, text=True)
+        end = r.stdout.strip() if r.returncode == 0 else ""
+    n = end.lower()
+    mainline = n in (size_probe.MAINLINE_REFS - {"head"}) or n.endswith("/main") or n.endswith("/master")
+    merges = subprocess.run(["git", "-C", repo, "rev-list", "--merges", rng], capture_output=True, text=True).stdout.strip()
+    count = subprocess.run(["git", "-C", repo, "rev-list", "--count", rng], capture_output=True, text=True).stdout.strip()
+    flagged = mainline or bool(merges) or (count.isdigit() and int(count) > 5)
+    return "merged branch" if flagged else None
+
+
+size_probe.merge_warning = _merge_warning
+
 PARITY = os.path.join(ROOT, "local-tool", "test", "parity")
 
 

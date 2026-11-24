@@ -42,20 +42,33 @@ export function tshirt(codeLoc, coeff) {
 }
 
 const MAINLINE_REFS = new Set(["main", "master", "origin/main", "origin/master", "origin/head",
-  "upstream/main", "upstream/master", "head"]);
+  "upstream/main", "upstream/master"]);
+
+export const isMainlineName = (name) => {
+  const n = name.toLowerCase();
+  return MAINLINE_REFS.has(n) || n.endsWith("/main") || n.endsWith("/master");
+};
+
+// The ref a range ends at, as a branch name: "HEAD" resolves to the checked-out
+// branch (a detached HEAD resolves to nothing). The base of a range is not looked
+// at: main..feature is the normal way to size a branch.
+function headEndpoint(repo, range) {
+  const parts = range.replace("...", "..").split("..");
+  const end = (parts.length > 1 ? parts[parts.length - 1] : parts[0]).trim().split("@")[0];
+  if (!end || end.toUpperCase() === "HEAD") {
+    const r = tryGit(repo, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+    return r.ok ? r.out.trim() : "";
+  }
+  return end;
+}
 
 // A merged branch diff also carries the human review rounds that happened
 // after the agent's run, so its size overshoots the agent's slice.
 export function mergeWarning(repo, range) {
   if (!range) return null;
   const reasons = [];
-  for (const e of range.replace("...", "..").split("..")) {
-    const name = e.trim().split("@")[0].toLowerCase();
-    if (MAINLINE_REFS.has(name) || name.endsWith("/main") || name.endsWith("/master")) {
-      reasons.push(`endpoint '${e.trim()}' is a mainline ref`);
-      break;
-    }
-  }
+  const end = headEndpoint(repo, range);
+  if (end && isMainlineName(end)) reasons.push(`the range ends on the main line ('${end}')`);
   const m = tryGit(repo, ["rev-list", "--merges", range]);
   if (m.ok && m.out.trim()) {
     reasons.push(`${m.out.trim().split("\n").length} merge commit(s) in range`);
