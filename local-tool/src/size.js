@@ -18,11 +18,44 @@ const FALLBACK_BANDS = [["XS", 0, 30], ["S", 30, 150], ["M", 150, 1000], ["L", 1
 // A leading "/" lets directory markers match at the repository root too (tests/x.py, dist/app.js).
 const norm = (p) => "/" + p.toLowerCase();
 export const isTest = (p) => TEST_MARKERS.some((m) => norm(p).includes(m));
-export const isSkip = (p) => SKIP_MARKERS.some((m) => norm(p).includes(m));
+// own: rules from ownModuleRules(); paths they match are the project's own code
+// even though they sit under node_modules.
+export const isSkip = (p, own = []) => {
+  const mine = own.some((re) => re.test(p));
+  return SKIP_MARKERS.some((m) => !(mine && m === "/node_modules/") && norm(p).includes(m));
+};
 export const isCode = (p) => CODE_EXT.has(path.extname(p).toLowerCase());
 
-export function classify(p) {
-  if (isSkip(p)) return "skip";
+// Some projects keep their own packages under node_modules and put them back into
+// git with a negated ignore rule, for example "!packages/node_modules". Those
+// rules, read from the committed .gitignore at the repository root, turn into
+// path patterns; everything else under node_modules stays excluded.
+const ownRulesCache = new Map();
+export function globToRegex(glob) {
+  const g = glob.replace(/^\//, "").replace(/\/+$/, "");
+  let re = "";
+  for (let i = 0; i < g.length; i++) {
+    if (g.startsWith("**/", i)) { re += "(?:.*/)?"; i += 2; }
+    else if (g.startsWith("**", i)) { re += ".*"; i += 1; }
+    else if (g[i] === "*") re += "[^/]*";
+    else if (g[i] === "?") re += "[^/]";
+    else re += g[i].replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  }
+  return new RegExp(`^${re}(?:/|$)`);
+}
+export function ownModuleGlobs(repo) {
+  const r = tryGit(repo, ["show", "HEAD:.gitignore"]);
+  if (!r.ok) return [];
+  return r.out.split(/\r?\n/).map((l) => l.trim())
+    .filter((l) => l.startsWith("!") && l.includes("node_modules")).map((l) => l.slice(1));
+}
+export function ownModuleRules(repo) {
+  if (!ownRulesCache.has(repo)) ownRulesCache.set(repo, ownModuleGlobs(repo).map(globToRegex));
+  return ownRulesCache.get(repo);
+}
+
+export function classify(p, own = []) {
+  if (isSkip(p, own)) return "skip";
   if (isTest(p)) return "test";
   if (isCode(p)) return "code";
   return "other";
@@ -91,13 +124,14 @@ export function numstat(repo, range) {
 export function probe(repo, range = null, { warn = true, coeff = null } = {}) {
   let codeLoc = 0, testLoc = 0, otherLoc = 0;
   const byFile = [];
+  const own = ownModuleRules(repo);
   for (const line of numstat(repo, range).split("\n")) {
     const parts = line.split("\t");
     if (parts.length !== 3) continue;
     const [addedS, , p] = parts;
     if (addedS === "-") continue; // binary
     const added = parseInt(addedS, 10);
-    const klass = classify(p);
+    const klass = classify(p, own);
     if (klass === "test") testLoc += added;
     else if (klass === "code") codeLoc += added;
     else if (klass === "other") otherLoc += added;
