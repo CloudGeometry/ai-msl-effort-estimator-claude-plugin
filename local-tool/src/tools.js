@@ -1,5 +1,5 @@
 // Detects the optional analysis tools. Nothing is installed or downloaded here.
-import { execFileSync } from "node:child_process";
+import { execLocal } from "./run.js";
 
 export const TOOLS = [
   {
@@ -28,10 +28,7 @@ function tryRun(cmd, args) {
   const candidates = process.platform === "win32" ? [cmd, `${cmd}.cmd`, `${cmd}.exe`] : [cmd];
   for (const c of candidates) {
     try {
-      const out = execFileSync(c, args, {
-        encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 20000,
-        shell: process.platform === "win32" && c.endsWith(".cmd"),
-      });
+      const out = execLocal(c, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 20000 });
       return { cmd: c, out: out.trim() };
     } catch { /* try next */ }
   }
