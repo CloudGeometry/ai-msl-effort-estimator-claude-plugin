@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { classify } from "../src/size.js";
+import { classify, probe } from "../src/size.js";
 import { mainline, isShallow } from "../src/git.js";
 import { runReport } from "../src/commands/report.js";
 import { loadCoefficients } from "../src/estimate.js";
@@ -61,4 +61,11 @@ test("a shallow clone is detected and reported", () => {
   const r = runReport(shallow, { since: "2026-01-01", coeff: loadCoefficients(), useTools: false, now: new Date("2026-03-01T00:00:00Z") });
   assert.equal(r.warnings.length, 1);
   assert.match(r.md, /WARNING: This is a shallow clone/);
+});
+
+test("merge warning looks at where a range ends, not at HEAD as such", () => {
+  // repo has a feature branch checked out
+  assert.equal(probe(repo, "HEAD~1..HEAD").sizing_warning, null, "a feature-branch commit is not a merged branch");
+  assert.equal(probe(repo, "main..feature").sizing_warning, null, "main as the base is the normal branch slice");
+  assert.match(probe(repo, "main~1..main").sizing_warning, /ends on the main line/);
 });
