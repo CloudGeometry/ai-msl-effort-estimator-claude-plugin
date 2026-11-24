@@ -4,10 +4,11 @@ import { detectTools } from "../tools.js";
 import { trackedFiles, codeFiles, testFiles, dirOf } from "./files.js";
 import { sizeWithScc, sizeWithoutScc } from "./scc.js";
 import { functionsWithLizard } from "./lizard.js";
-import { duplicationWithJscpd } from "./jscpd.js";
+import { duplicationWithJscpd, ownRootsOf } from "./jscpd.js";
 import { readHistory, historyLengthDays } from "./history.js";
 import { readCoverage } from "./coverage.js";
 import { detectFrameworks } from "./frameworks.js";
+import { ownModuleRules, ownModuleGlobs } from "../size.js";
 import {
   changeRisk, systemChangeRisk, crsBand, testGapScore, compositeRisk, surfaceComplexity,
   humanInterventionIndex, coverageLabel, debtSeverity,
@@ -30,7 +31,7 @@ export function analyzeHealth(repo, { tools = detectTools(), useTools = true, no
   const tracked = trackedFiles(repo);
   const code = codeFiles(repo, tracked);
   const codeSet = new Set(code);
-  const tests = testFiles(tracked);
+  const tests = testFiles(tracked, ownModuleRules(repo));
   const used = [];
   const notes = [];
 
@@ -56,7 +57,7 @@ export function analyzeHealth(repo, { tools = detectTools(), useTools = true, no
   let dup = null;
   if (has("jscpd")) {
     log("measuring duplication with jscpd");
-    try { dup = duplicationWithJscpd(repo, cmd("jscpd"), sizedFiles); used.push("jscpd"); }
+    try { dup = duplicationWithJscpd(repo, cmd("jscpd"), sizedFiles, ownRootsOf(ownModuleGlobs(repo))); used.push("jscpd"); }
     catch (e) { notes.push(`jscpd failed (${e.message.split("\n")[0]})`); }
   }
 

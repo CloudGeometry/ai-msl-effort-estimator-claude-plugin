@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { git } from "../git.js";
-import { classify, isTest, isSkip } from "../size.js";
+import { classify, isTest, isSkip, ownModuleRules } from "../size.js";
 
 export const dirOf = (p) => {
   const d = path.posix.dirname(p);
@@ -15,11 +15,12 @@ export function trackedFiles(repo) {
 }
 
 export function codeFiles(repo, tracked = trackedFiles(repo)) {
-  return tracked.filter((p) => classify(p) === "code");
+  const own = ownModuleRules(repo);
+  return tracked.filter((p) => classify(p, own) === "code");
 }
 
-export function testFiles(tracked) {
-  return tracked.filter((p) => !isSkip(p) && isTest(p) && classify(p) === "test");
+export function testFiles(tracked, own = []) {
+  return tracked.filter((p) => !isSkip(p, own) && isTest(p) && classify(p, own) === "test");
 }
 
 // Line count without scc: plain non-blank lines.
