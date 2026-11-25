@@ -39,6 +39,7 @@ export function estimatePeriod(repo, since, until = null, coeff = loadCoefficien
       subject: subj.slice(0, 70),
       tshirt: size.tshirt,
       code_loc: size.code_loc,
+      outside_calibration: est.outside_calibration,
       full_run_h: est.ai_msl_full_run_hours_clean,
       agent_compute_h: est.ai_msl_actual_agent_compute_hours,
       calendar_days: est.ai_msl_calendar_days,
@@ -52,6 +53,7 @@ export function estimatePeriod(repo, since, until = null, coeff = loadCoefficien
     totals: {
       changes: changes.length,
       by_size: bySize,
+      outside_calibration: changes.filter((c) => c.outside_calibration).length,
       full_run_h: [sum(changes, "full_run_h", 0), sum(changes, "full_run_h", 1)],
       agent_compute_h: [sum(changes, "agent_compute_h", 0), sum(changes, "agent_compute_h", 1)],
       calendar_days_sequential: [sum(changes, "calendar_days", 0), sum(changes, "calendar_days", 1)],
