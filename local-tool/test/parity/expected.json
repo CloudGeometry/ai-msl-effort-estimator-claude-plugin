@@ -38,7 +38,8 @@
         1,
         3
       ],
-      "confidence": "provisional"
+      "confidence": "provisional",
+      "outside_calibration": false
     },
     "S": {
       "tshirt": "S",
@@ -63,7 +64,8 @@
         3,
         7
       ],
-      "confidence": "provisional"
+      "confidence": "provisional",
+      "outside_calibration": false
     },
     "M": {
       "tshirt": "M",
@@ -88,7 +90,8 @@
         7,
         20
       ],
-      "confidence": "low"
+      "confidence": "low",
+      "outside_calibration": false
     },
     "L": {
       "tshirt": "L",
@@ -113,7 +116,556 @@
         20,
         60
       ],
-      "confidence": "provisional"
+      "confidence": "provisional",
+      "outside_calibration": false
+    }
+  },
+  "estimate_by_loc": {
+    "1": {
+      "tshirt": "XS",
+      "code_loc": 1,
+      "ai_msl_full_run_hours_clean": [
+        1.9,
+        5.5
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.2,
+        0.8
+      ],
+      "ai_msl_calendar_days": [
+        0.5,
+        1
+      ],
+      "typical_tasks": [
+        1,
+        3
+      ],
+      "human_team_days_with_ai": [
+        1,
+        3
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "15": {
+      "tshirt": "XS",
+      "code_loc": 15,
+      "ai_msl_full_run_hours_clean": [
+        1.9,
+        5.5
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.2,
+        0.8
+      ],
+      "ai_msl_calendar_days": [
+        0.5,
+        1
+      ],
+      "typical_tasks": [
+        1,
+        3
+      ],
+      "human_team_days_with_ai": [
+        1,
+        3
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "29": {
+      "tshirt": "XS",
+      "code_loc": 29,
+      "ai_msl_full_run_hours_clean": [
+        1.9,
+        5.8
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.24,
+        1.11
+      ],
+      "ai_msl_calendar_days": [
+        0.5,
+        1
+      ],
+      "typical_tasks": [
+        1,
+        3
+      ],
+      "human_team_days_with_ai": [
+        1,
+        3
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "31": {
+      "tshirt": "S",
+      "code_loc": 31,
+      "ai_msl_full_run_hours_clean": [
+        1.9,
+        5.8
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.25,
+        1.14
+      ],
+      "ai_msl_calendar_days": [
+        1,
+        3
+      ],
+      "typical_tasks": [
+        2,
+        4
+      ],
+      "human_team_days_with_ai": [
+        3,
+        7
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "67": {
+      "tshirt": "S",
+      "code_loc": 67,
+      "ai_msl_full_run_hours_clean": [
+        2.0,
+        6.2
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.3,
+        1.5
+      ],
+      "ai_msl_calendar_days": [
+        1,
+        3
+      ],
+      "typical_tasks": [
+        2,
+        4
+      ],
+      "human_team_days_with_ai": [
+        3,
+        7
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "100": {
+      "tshirt": "S",
+      "code_loc": 100,
+      "ai_msl_full_run_hours_clean": [
+        2.2,
+        6.8
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.46,
+        2.07
+      ],
+      "ai_msl_calendar_days": [
+        1,
+        3
+      ],
+      "typical_tasks": [
+        2,
+        4
+      ],
+      "human_team_days_with_ai": [
+        3,
+        7
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "149": {
+      "tshirt": "S",
+      "code_loc": 149,
+      "ai_msl_full_run_hours_clean": [
+        2.3,
+        7.3
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.62,
+        2.64
+      ],
+      "ai_msl_calendar_days": [
+        1,
+        3
+      ],
+      "typical_tasks": [
+        2,
+        4
+      ],
+      "human_team_days_with_ai": [
+        3,
+        7
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "151": {
+      "tshirt": "M",
+      "code_loc": 151,
+      "ai_msl_full_run_hours_clean": [
+        2.3,
+        7.4
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        0.62,
+        2.66
+      ],
+      "ai_msl_calendar_days": [
+        3,
+        7
+      ],
+      "typical_tasks": [
+        5,
+        10
+      ],
+      "human_team_days_with_ai": [
+        7,
+        20
+      ],
+      "confidence": "low",
+      "outside_calibration": false
+    },
+    "387": {
+      "tshirt": "M",
+      "code_loc": 387,
+      "ai_msl_full_run_hours_clean": [
+        2.7,
+        8.7
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.0,
+        4.0
+      ],
+      "ai_msl_calendar_days": [
+        3,
+        7
+      ],
+      "typical_tasks": [
+        5,
+        10
+      ],
+      "human_team_days_with_ai": [
+        7,
+        20
+      ],
+      "confidence": "low",
+      "outside_calibration": false
+    },
+    "500": {
+      "tshirt": "M",
+      "code_loc": 500,
+      "ai_msl_full_run_hours_clean": [
+        2.9,
+        9.3
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.16,
+        4.62
+      ],
+      "ai_msl_calendar_days": [
+        3,
+        7
+      ],
+      "typical_tasks": [
+        5,
+        10
+      ],
+      "human_team_days_with_ai": [
+        7,
+        20
+      ],
+      "confidence": "low",
+      "outside_calibration": false
+    },
+    "934": {
+      "tshirt": "M",
+      "code_loc": 934,
+      "ai_msl_full_run_hours_clean": [
+        3.2,
+        10.8
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.54,
+        6.15
+      ],
+      "ai_msl_calendar_days": [
+        3,
+        7
+      ],
+      "typical_tasks": [
+        5,
+        10
+      ],
+      "human_team_days_with_ai": [
+        7,
+        20
+      ],
+      "confidence": "low",
+      "outside_calibration": false
+    },
+    "994": {
+      "tshirt": "M",
+      "code_loc": 994,
+      "ai_msl_full_run_hours_clean": [
+        3.3,
+        11.0
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.57,
+        6.3
+      ],
+      "ai_msl_calendar_days": [
+        3,
+        7
+      ],
+      "typical_tasks": [
+        5,
+        10
+      ],
+      "human_team_days_with_ai": [
+        7,
+        20
+      ],
+      "confidence": "low",
+      "outside_calibration": false
+    },
+    "999": {
+      "tshirt": "M",
+      "code_loc": 999,
+      "ai_msl_full_run_hours_clean": [
+        3.3,
+        11.0
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.58,
+        6.31
+      ],
+      "ai_msl_calendar_days": [
+        3,
+        7
+      ],
+      "typical_tasks": [
+        5,
+        10
+      ],
+      "human_team_days_with_ai": [
+        7,
+        20
+      ],
+      "confidence": "low",
+      "outside_calibration": false
+    },
+    "1001": {
+      "tshirt": "L",
+      "code_loc": 1001,
+      "ai_msl_full_run_hours_clean": [
+        3.3,
+        11.0
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.58,
+        6.31
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "1037": {
+      "tshirt": "L",
+      "code_loc": 1037,
+      "ai_msl_full_run_hours_clean": [
+        3.3,
+        11.1
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.6,
+        6.4
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "1500": {
+      "tshirt": "L",
+      "code_loc": 1500,
+      "ai_msl_full_run_hours_clean": [
+        3.5,
+        12.0
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.82,
+        7.3
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "1819": {
+      "tshirt": "L",
+      "code_loc": 1819,
+      "ai_msl_full_run_hours_clean": [
+        3.6,
+        12.5
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        1.94,
+        7.77
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "2000": {
+      "tshirt": "L",
+      "code_loc": 2000,
+      "ai_msl_full_run_hours_clean": [
+        3.7,
+        12.7
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        2.0,
+        8.0
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": false
+    },
+    "2001": {
+      "tshirt": "L",
+      "code_loc": 2001,
+      "ai_msl_full_run_hours_clean": [
+        3.7,
+        12.7
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        2.0,
+        8.0
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": true
+    },
+    "5616": {
+      "tshirt": "L",
+      "code_loc": 5616,
+      "ai_msl_full_run_hours_clean": [
+        3.7,
+        12.7
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        2.0,
+        8.0
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": true
+    },
+    "50000": {
+      "tshirt": "L",
+      "code_loc": 50000,
+      "ai_msl_full_run_hours_clean": [
+        3.7,
+        12.7
+      ],
+      "ai_msl_actual_agent_compute_hours": [
+        2.0,
+        8.0
+      ],
+      "ai_msl_calendar_days": [
+        7,
+        21
+      ],
+      "typical_tasks": [
+        15,
+        25
+      ],
+      "human_team_days_with_ai": [
+        20,
+        60
+      ],
+      "confidence": "provisional",
+      "outside_calibration": true
     }
   },
   "probes": {
@@ -359,58 +911,62 @@
             "calendar_days": [
               0.5,
               1
-            ]
+            ],
+            "outside_calibration": false
           },
           {
             "subject": "large change",
             "tshirt": "L",
             "code_loc": 1300,
             "full_run_h": [
-              3.7,
-              12.7
+              3.4,
+              11.7
             ],
             "agent_compute_h": [
-              2,
-              8
+              1.74,
+              6.95
             ],
             "calendar_days": [
               7,
               21
-            ]
+            ],
+            "outside_calibration": false
           },
           {
             "subject": "merge topic",
             "tshirt": "M",
             "code_loc": 450,
             "full_run_h": [
-              2.7,
-              8.7
+              2.8,
+              9.1
             ],
             "agent_compute_h": [
-              1,
-              4
+              1.09,
+              4.37
             ],
             "calendar_days": [
               3,
               7
-            ]
+            ],
+            "outside_calibration": false
           },
           {
             "subject": "small feature",
             "tshirt": "S",
             "code_loc": 80,
             "full_run_h": [
-              2.0,
-              6.2
+              2.1,
+              6.5
             ],
             "agent_compute_h": [
-              0.3,
-              1.5
+              0.37,
+              1.75
             ],
             "calendar_days": [
               1,
               3
-            ]
+            ],
+            "outside_calibration": false
           },
           {
             "subject": "tiny fix",
@@ -427,7 +983,8 @@
             "calendar_days": [
               0.5,
               1
-            ]
+            ],
+            "outside_calibration": false
           }
         ],
         "totals": {
@@ -439,17 +996,18 @@
             "S": 1
           },
           "full_run_h": [
-            12.2,
-            38.6
+            12.1,
+            38.3
           ],
           "agent_compute_h": [
-            3.7,
-            15.1
+            3.6,
+            14.7
           ],
           "calendar_days_sequential": [
             12.0,
             33
-          ]
+          ],
+          "outside_calibration": 0
         }
       }
     },
@@ -463,51 +1021,54 @@
             "tshirt": "L",
             "code_loc": 1300,
             "full_run_h": [
-              3.7,
-              12.7
+              3.4,
+              11.7
             ],
             "agent_compute_h": [
-              2,
-              8
+              1.74,
+              6.95
             ],
             "calendar_days": [
               7,
               21
-            ]
+            ],
+            "outside_calibration": false
           },
           {
             "subject": "merge topic",
             "tshirt": "M",
             "code_loc": 450,
             "full_run_h": [
-              2.7,
-              8.7
+              2.8,
+              9.1
             ],
             "agent_compute_h": [
-              1,
-              4
+              1.09,
+              4.37
             ],
             "calendar_days": [
               3,
               7
-            ]
+            ],
+            "outside_calibration": false
           },
           {
             "subject": "small feature",
             "tshirt": "S",
             "code_loc": 80,
             "full_run_h": [
-              2.0,
-              6.2
+              2.1,
+              6.5
             ],
             "agent_compute_h": [
-              0.3,
-              1.5
+              0.37,
+              1.75
             ],
             "calendar_days": [
               1,
               3
-            ]
+            ],
+            "outside_calibration": false
           }
         ],
         "totals": {
@@ -518,17 +1079,18 @@
             "S": 1
           },
           "full_run_h": [
-            8.4,
-            27.6
+            8.3,
+            27.3
           ],
           "agent_compute_h": [
-            3.3,
-            13.5
+            3.2,
+            13.1
           ],
           "calendar_days_sequential": [
             11,
             31
-          ]
+          ],
+          "outside_calibration": 0
         }
       }
     }
