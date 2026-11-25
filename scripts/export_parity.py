@@ -48,6 +48,61 @@ def _merge_warning(repo, rng):
 
 size_probe.merge_warning = _merge_warning
 
+# Known change in the Node tool: implementation hours follow the code lines of a
+# change, linear in ln(lines) between the anchors in coefficients, instead of the
+# band of its size label. Same rule here, so the reference gives the same numbers.
+import math                                   # noqa: E402
+import estimate as estimate_mod               # noqa: E402
+import period as period_mod                   # noqa: E402
+
+_band_estimate = estimate_mod.estimate
+
+
+def _impl_compute(lines, anchors):
+    first, last = anchors[0], anchors[-1]
+    if lines <= first[0]:
+        return [first[1], first[2]], False
+    if lines >= last[0]:
+        return [last[1], last[2]], lines > last[0]
+    for (x0, a0, b0), (x1, a1, b1) in zip(anchors, anchors[1:]):
+        if lines <= x1:
+            t = math.log(lines / x0) / math.log(x1 / x0)
+            return [a0 + t * (a1 - a0), b0 + t * (b1 - b0)], False
+
+
+def _smooth_estimate(tshirt, code_loc=None, coeff=None):
+    coeff = coeff or load_coefficients()
+    out = _band_estimate(tshirt, code_loc, coeff)
+    frm = coeff.get("full_run_model") or {}
+    anchors = (frm.get("impl_anchors") or {}).get("points")
+    impl, outside = coeff["bands_by_tshirt"][tshirt]["actual_agent_compute_h"], False
+    if anchors and code_loc is not None:
+        impl, outside = _impl_compute(code_loc, anchors)
+    if frm:
+        fp = frm["fixed_pipeline_hours"]
+        out["ai_msl_full_run_hours_clean"] = [round(fp[0] + impl[0], 1), round(fp[1] + impl[1], 1)]
+    out["ai_msl_actual_agent_compute_hours"] = [round(impl[0], 2), round(impl[1], 2)]
+    out["outside_calibration"] = outside
+    return out
+
+
+_band_period = period_mod.estimate_period
+
+
+def _smooth_period(repo, since, until=None, coeff=None, ref=None):
+    res = _band_period(repo, since, until, coeff, ref)
+    for c in res["changes"]:
+        c["outside_calibration"] = _smooth_estimate(c["tshirt"], c["code_loc"], coeff)["outside_calibration"]
+    res["totals"]["outside_calibration"] = sum(1 for c in res["changes"] if c["outside_calibration"])
+    return res
+
+
+estimate_mod.estimate = _smooth_estimate
+period_mod.estimate = _smooth_estimate
+period_mod.estimate_period = _smooth_period
+estimate = _smooth_estimate
+estimate_period = _smooth_period
+
 PARITY = os.path.join(ROOT, "local-tool", "test", "parity")
 
 
@@ -96,7 +151,8 @@ def strip_period(res):
 
 def main():
     recipe = json.load(open(os.path.join(PARITY, "fixture-repo.json"), encoding="utf-8"))
-    coeff = load_coefficients()
+    # The coefficients of the Node tool, so both sides read the same numbers.
+    coeff = load_coefficients(os.path.join(ROOT, "local-tool", "data", "coefficients.json"))
     d = build(recipe)
     try:
         out = {
@@ -104,6 +160,9 @@ def main():
             "tshirt_by_loc": {str(n): tshirt(n) for n in
                               [0, 1, 29, 30, 31, 149, 150, 151, 999, 1000, 1001, 50000]},
             "estimate_by_size": {s: estimate(s, None, coeff) for s in ["XS", "S", "M", "L"]},
+            "estimate_by_loc": {str(n): {k: v for k, v in estimate(tshirt(n), n, coeff).items() if k != "disclaimer"}
+                                for n in [1, 15, 29, 31, 67, 100, 149, 151, 387, 500, 934, 994, 999,
+                                          1001, 1037, 1500, 1819, 2000, 2001, 5616, 50000]},
             "probes": {},
             "periods": [],
         }

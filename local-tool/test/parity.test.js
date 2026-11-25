@@ -28,6 +28,15 @@ test("estimate per size", () => {
   }
 });
 
+test("estimate by code lines, on a grid across all sizes", () => {
+  for (const [loc, exp] of Object.entries(EXPECTED.estimate_by_loc)) {
+    const n = Number(loc);
+    const { disclaimer, ...got } = estimate(tshirt(n, coeff), n, coeff);
+    assert.ok(disclaimer);
+    assert.deepEqual(got, exp, `loc ${loc}`);
+  }
+});
+
 test("probe on fixture ranges", () => {
   for (const range of RECIPE.probes) {
     const { repo: _r, sizing_warning, ...got } = probe(repo, range, { coeff });
