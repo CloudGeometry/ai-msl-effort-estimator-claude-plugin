@@ -1,6 +1,6 @@
 {
   "_about": "Calibrated parameters for the model-free estimator. PROVISIONAL: derived from a small set of measured AI-MSL runs, reviewed by hand. Numbers only; no source data is included.",
-  "version": "0.2-provisional",
+  "version": "0.3-provisional",
   "generated": "2026-11-12",
   "sample_size": {
     "changes": 6,
@@ -83,7 +83,7 @@
     }
   },
   "full_run_model": {
-    "_about": "Clean full MSL run (requirements -> code-complete), ACTIVE agent time, calibrated on SUCCESSFUL phase attempts only. full_run_hours = fixed_pipeline_hours + impl_compute(size).",
+    "_about": "Clean full MSL run (requirements -> code-complete), ACTIVE agent time, calibrated on SUCCESSFUL phase attempts only. full_run_hours = fixed_pipeline_hours + impl_compute(code lines), see impl_anchors. full_run_hours_by_tshirt is the value at each band's anchor.",
     "fixed_pipeline_hours": [
       1.7,
       4.7
@@ -105,6 +105,16 @@
       "L": [
         2,
         8
+      ]
+    },
+    "impl_anchors": {
+      "_about": "Implementation hours grow smoothly with code lines instead of jumping at size borders. Each size band has one anchor at the log-midpoint of its line range (the geometric mean of its bounds), where the value equals the calibrated band above. Between anchors, min and max grow linearly in ln(lines). Below the first anchor the XS value holds; above the last one the L value holds and the change is flagged outside_calibration, because no change that large was measured and nothing is extrapolated. Size labels stay for reading; hours no longer depend on them.",
+      "_unit": "[code lines, impl_compute min h, impl_compute max h]",
+      "points": [
+        [15, 0.2, 0.8],
+        [67, 0.3, 1.5],
+        [387, 1.0, 4.0],
+        [2000, 2.0, 8.0]
       ]
     },
     "full_run_hours_by_tshirt": {
