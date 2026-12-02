@@ -6,7 +6,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { probe } from "../src/size.js";
 import { estimate, loadCoefficients } from "../src/estimate.js";
-import { estimatePeriod } from "../src/period.js";
+import { estimatePeriod, windowBound } from "../src/period.js";
 import { renderChange, renderPeriod } from "../src/render.js";
 import { doctorText } from "../src/tools.js";
 import { runReport, writeReport } from "../src/commands/report.js";
@@ -88,9 +88,9 @@ function main(argv) {
     const repo = a.positionals[1];
     if (!repo) fail("report needs a <repo> path", 2);
     const coeff = o.coefficients ? loadCoefficients(o.coefficients) : loadCoefficients();
-    const since = o.since || "6 months ago";
+    const since = windowBound(o.since || "6 months ago");
     const log = o.quiet ? () => {} : (m) => process.stderr.write(`.. ${m}\n`);
-    const result = runReport(repo, { since, until: o.until || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log, toolVersion: VERSION, name: o.name || null });
+    const result = runReport(repo, { since, until: windowBound(o.until, true) || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log, toolVersion: VERSION, name: o.name || null });
     const written = writeReport(o.out || "msl-estimate-out", result);
     if (o.json) process.stdout.write(JSON.stringify({ estimate: result.estimate, health: result.health }, null, 2) + "\n");
     else process.stdout.write(result.md + "\n");
@@ -107,9 +107,10 @@ function main(argv) {
   if (o.since) {
     if (!repo) fail("--since needs a <repo> path", 2);
     if (isShallow(repo)) process.stderr.write(`WARNING: ${SHALLOW_WARNING}\n`);
-    const res = estimatePeriod(repo, o.since, o.until || null, coeff, o.ref || mainline(repo));
+    const since = windowBound(o.since), until = windowBound(o.until, true) || null;
+    const res = estimatePeriod(repo, since, until, coeff, o.ref || mainline(repo));
     json = res;
-    text = renderPeriod(res, o.since, o.until);
+    text = renderPeriod(res, since, until);
   } else if (repo) {
     const size = probe(repo, o.range || null, { coeff });
     if (size.sizing_warning) process.stderr.write(`WARNING: ${size.sizing_warning}\n`);

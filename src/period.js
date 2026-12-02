@@ -5,7 +5,16 @@ import { git, GitError } from "./git.js";
 import { probe } from "./size.js";
 import { estimate, loadCoefficients, round1 } from "./estimate.js";
 
+// A bare date ("2026-08-11") means the whole day: git would otherwise take the
+// current time of day, so the same window would give different changes by run time.
+export function windowBound(value, end = false) {
+  if (value && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return `${value.trim()} ${end ? "23:59:59" : "00:00:00"}`;
+  return value;
+}
+
 export function listLandedChanges(repo, since, until = null, ref = null) {
+  since = windowBound(since);
+  until = windowBound(until, true);
   const args = ["log", "--first-parent", `--since=${since}`, "--pretty=%H%x09%s"];
   if (until) args.push(`--until=${until}`);
   if (ref) args.push(ref);
