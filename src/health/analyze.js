@@ -107,7 +107,8 @@ export function analyzeHealth(repo, { tools = detectTools(), useTools = true, no
   if (functions) measured.add("complexity");
   if (dup) measured.add("duplication");
 
-  const rows = [...dirs.values()].map((r) => {
+  // Sorted by path so every run writes the directories in the same order.
+  const rows = [...dirs.values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)).map((r) => {
     const h = hist.byDir.get(r.path);
     return {
       path: r.path,

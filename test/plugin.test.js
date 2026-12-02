@@ -25,6 +25,6 @@ test("command and skill call the bundled CLI, nothing else", () => {
     assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/bin\/msl-estimate\.js/);
     assert.doesNotMatch(text, /curl|wget|https?:\/\//, `${f} must not fetch anything`);
   }
-  assert.match(read("commands/estimate.md"), /allowed-tools: Bash\(node:\*\)/);
+  assert.match(read("commands/estimate.md"), /allowed-tools: Bash\(node:\*\), PowerShell\(node:\*\)/);
   assert.ok(fs.existsSync(new URL("../bin/msl-estimate.js", import.meta.url)));
 });
