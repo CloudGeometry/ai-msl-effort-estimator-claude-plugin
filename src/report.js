@@ -39,7 +39,7 @@ export function healthSection(h) {
     lines.push("");
   }
   const top = h.directories.filter((d) => d.change_risk_score != null)
-    .sort((a, b) => b.change_risk_score - a.change_risk_score).slice(0, 10);
+    .sort((a, b) => b.change_risk_score - a.change_risk_score || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)).slice(0, 10);
   if (top.length) {
     lines.push("Top directories by change risk:", "", "| Directory | Code lines | Change risk | Level |", "|---|---|---|---|");
     for (const d of top) lines.push(`| ${d.path} | ${d.loc} | ${d.change_risk_score} (${d.crs_interpretation}) | ${d.risk_level} |`);
