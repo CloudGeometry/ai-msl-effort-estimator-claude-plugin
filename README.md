@@ -48,10 +48,11 @@ node bin/msl-estimate.js <repo> --since "1 month ago"   estimate only, no health
 
 ## What you get
 
-Four files in the output directory:
+Five files in the output directory:
 
 | File | For | Contents |
 |---|---|---|
+| `report.html` | you | the report as one page to open in a browser: totals, every change with its date and a link to its pull request, health scores, the riskiest directories. It loads nothing from the network |
 | `report.md`, `report.json` | you | every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
 | `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
 
@@ -165,9 +166,11 @@ The first time, Claude asks for permission to run `node`: allow it. Claude then 
 1. the changes found in the window and their sizes;
 2. the full AI-MSL run hours, unadjusted and adjusted for code health, and calendar days;
 3. system change risk, Human Intervention Index, confidence and the tools that ran;
-4. where the files were written: `report.md`, `report.json`, `msl-profile.json`, `msl-profile.md`.
+4. where the files were written: `report.html`, `report.md`, `report.json`, `msl-profile.json`, `msl-profile.md`.
 
-`report.md` and `report.json` name your directories and commits and are for you only. `msl-profile.json` holds counts and scores only; it is never sent anywhere, and sharing it is your decision. If a required tool is missing, the plugin runs `doctor` and shows what to install.
+Open `report.html` in a browser for the full report.
+
+`report.html`, `report.md` and `report.json` name your directories and commits and are for you only. `msl-profile.json` holds counts and scores only; it is never sent anywhere, and sharing it is your decision. If a required tool is missing, the plugin runs `doctor` and shows what to install.
 
 ### Update and remove
 
