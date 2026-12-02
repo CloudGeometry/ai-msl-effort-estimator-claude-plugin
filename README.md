@@ -117,4 +117,4 @@ scripts/offline-check.sh      tests and a full report in a container with networ
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE).
+Apache License 2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
