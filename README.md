@@ -30,7 +30,7 @@ By default this looks at the changes landed in the last 6 months. Options:
 
 | Option | Meaning |
 |---|---|
-| `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago") |
+| `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago"); a bare date covers the whole day |
 | `--range base..head` | estimate one change instead of a window |
 | `--ref <ref>` | the line of history to walk, for example `origin/main`. Default: the remote default branch, else `main` or `master`, else `HEAD`, so a checked-out feature branch does not change the result |
 | `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
