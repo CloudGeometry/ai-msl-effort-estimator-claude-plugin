@@ -1,84 +1,120 @@
-# AI-MSL Effort Estimator
+# AI-MSL effort estimator (local)
 
-Given a repository and a change, estimate what that change would take through AI-MSL: how long a clean run takes, with a human-team comparison. The point is to size a change, or a whole window of merged changes, without running it end to end.
+Estimate how much AI-MSL effort your recent changes would have taken, and get a code-health profile of your repository. Everything runs on your own machine. The tool reads a local git repository, writes its results to local files, and sends nothing over the network.
 
-This is the model-free (Tier 1) estimator: pure arithmetic on calibrated coefficients. No AI model, no API key, no network for the core; the hosted web page reads public GitHub data live.
+There is no AI model in the scoring. Sizes come from git, estimates come from calibrated ranges of measured AI-MSL runs, and health scores come from open-source analysis tools and git history. The same repository always gives the same numbers, whether you run the command line tool or the Claude Code plugin.
 
-## What it does
+Security reviewers: see [SECURITY.md](SECURITY.md) for exactly what the tool reads, writes and runs.
 
-- **Size a change** from a commit range (code LOC added, tests excluded) and map it to a T-shirt band (XS/S/M/L).
-- **Estimate a clean AI-MSL run** for that size: active agent time for requirements, specs, code and QA, as a range.
-- **Estimate a whole window**: walk the merged changes landed in a date range, size and estimate each, and aggregate.
-- **Compare** with how long a human team takes, for framing.
+## Install
 
-Direction is back-estimate: the code already exists, so the size is known. No model needed.
-
-## Web pages (hostable, no model)
-
-- `web/report.html` - paste a public GitHub repository and a date range; it reads the merged changes in that window live from the GitHub API and estimates each. Real changes, computed in the browser.
-- `web/calculator.html` - pick a change size and see the AI-MSL run time next to the human-team time. Fully static.
-
-Host either as a static page (any static host) to share by one link. The repo is ready for GitHub Pages: `index.html` at the root redirects to the report, so once Pages is enabled (source: `main` / root) the tool is served at `https://cloudgeometry.github.io/ai-msl-effort-estimator/`.
-
-## Quickstart (command line)
+Requirements: Node.js 20 or newer and git. Optional, for higher confidence: [scc](https://github.com/boyter/scc), [lizard](https://github.com/terryyin/lizard) and [jscpd](https://github.com/kucherenko/jscpd).
 
 ```
-# back-estimate from a repo diff
-python cli/msl_estimate.py <repo> --range <base>..<head>
-
-# direct size lookup
-python cli/msl_estimate.py --tshirt S
-
-# every change landed in a time window (per-change, summed)
-python cli/msl_estimate.py <repo> --since "1 month ago" --ref origin/master
-
-# machine-readable
-python cli/msl_estimate.py <repo> --range <base>..<head> --json
+git clone <this repository> ai-msl-estimator
+cd ai-msl-estimator
+./setup.sh
 ```
 
-Example:
+`setup.sh` checks what is installed and prints the install command for anything missing. It installs nothing unless you run `./setup.sh --install`, and then only the three optional tools, through your own package managers.
+
+Supported: macOS and Linux.
+
+## Run
 
 ```
-$ python cli/msl_estimate.py ./grafana --range HEAD~1..HEAD
-Change size: XS  (5 code LOC, 60 test LOC, 2 files)
-
-AI-MSL estimate (provisional):
-  Full MSL run (clean):          1.9 to 5.5 h
-  Agent compute (measured-like): 0.2 to 0.8 h
-  Calendar time:                 0.5 to 1 days
-  Typical tasks:                 1 to 3
-
-Human team (with AI), reference: 1 to 3 days
+node bin/msl-estimate.js report /path/to/your/repo
 ```
 
-## Layout
+By default this looks at the changes landed in the last 6 months. Options:
+
+| Option | Meaning |
+|---|---|
+| `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago") |
+| `--range base..head` | estimate one change instead of a window |
+| `--ref <ref>` | the line of history to walk, for example `origin/main`. Default: the remote default branch, else `main` or `master`, else `HEAD`, so a checked-out feature branch does not change the result |
+| `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
+| `--no-tools` | git only, skip scc, lizard and jscpd |
+| `--name <text>` | add a repository name to the shareable profile (left out by default) |
+| `--json` | print JSON instead of the markdown report |
+
+Other commands:
 
 ```
-core/size_probe.py     diff -> code LOC (tests excluded) -> T-shirt
-core/estimate.py       size + coefficients -> effort ranges
-core/period.py         estimate every change landed in a time window (per-change, summed)
-cli/msl_estimate.py    one command tying size + estimate
-data/coefficients.json derived bands and the clean full-run model (provisional)
-web/report.html        live repo + period report (reads GitHub)
-web/calculator.html    static size calculator
-docs/MODEL.md          the estimation method and findings
-docs/ALGORITHM.md      language-neutral spec
-examples/              a worked run
+node bin/msl-estimate.js doctor            which tools are installed
+node bin/msl-estimate.js --tshirt M        the estimate for one size, no repository needed
+node bin/msl-estimate.js <repo> --since "1 month ago"   estimate only, no health analysis
 ```
 
-## Verify
+## What you get
+
+Four files in the output directory:
+
+| File | For | Contents |
+|---|---|---|
+| `report.md`, `report.json` | you | every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
+| `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
+
+### The estimate
+
+Run it on a full clone. On a shallow clone the tool warns: history is cut off, so the window may miss changes and churn, ownership and coupling come out too low.
+
+Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and labelled with a size: XS (under 30 lines), S (30 to 150), M (150 to 1000), L (1000 or more). Hours grow smoothly with the line count, so two changes of 994 and 1037 lines get nearly the same estimate even though one is M and the other L. Calendar days still follow the size label. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
+
+The health adjustment scales the implementation hours of each change by the debt score of the code it touches. The debt score uses absolute thresholds for function complexity, duplication, temporal coupling, ownership and file size. The fixed pipeline hours and calendar days are not adjusted. The unadjusted estimate is always shown next to the adjusted one.
+
+### How the numbers were derived
+
+All coefficients live in [`data/coefficients.json`](data/coefficients.json), in the open, with a note on where each comes from. Nothing is hidden: you can read every number the estimate uses and recompute it by hand.
+
+- **Full run hours** = fixed pipeline hours (requirements, specs, QA: 1.7 to 4.7 h) + implementation hours for the code lines of the change. The hours are active agent time of successful attempts, measured on finished AI-MSL runs. Failed retries and waits for human approval are excluded.
+- **Implementation hours by code lines.** Each size band was calibrated as one range: XS 0.2 to 0.8 h, S 0.3 to 1.5, M 1 to 4, L 2 to 8. Each range is placed at the middle of its band on a log scale (the geometric mean of its bounds): 15, 67, 387 and 2000 lines. Between these anchors the minimum and maximum grow linearly in the logarithm of the line count: `t = ln(lines / x0) / ln(x1 / x0)`, `hours = h0 + t * (h1 - h0)`. Below 15 lines the XS range holds. Above 2000 lines the L range holds and the change is marked as outside calibration: no change that large was measured, so the tool does not extrapolate, and the estimate for such a change may be low. Full runs at the anchors: XS 1.9 to 5.5, S 2.0 to 6.2, M 2.7 to 8.7, L 3.7 to 12.7 hours.
+- **Why not fixed ranges per size.** With one range per size the estimate jumped at the borders: a change of 994 lines got 2.7 to 8.7 h and one of 1037 lines 3.7 to 12.7 h. With the smooth scale they get 3.3 to 11.0 and 3.3 to 11.1 h.
+- **The calibrated ranges per size** follow the number of tasks a change splits into (XS 1 to 3, S 2 to 4, M 5 to 10, L 15 to 25) times the measured time per task (about 9 to 14 minutes). The M band has the fewest measurements and the lowest confidence.
+- **Health multipliers**: low 0.97, moderate 0.99, elevated 1.01, high 1.03, critical 1.05, applied to implementation hours and moved toward 1.0 when the analysis confidence is medium (by a quarter) or low (by half). They come from 74 implementation tasks with measured agent time. Time per task barely depends on task size (correlation 0.09) and moderately on the task's risk level (median 8.5 minutes low, 10.5 medium, 14 high). Code health is one of the inputs to task risk, with weight 0.15, so worse code raises the share of high-risk tasks a little and the expected time per task by a few percent. On a full run the effect is at most about 2 to 3 percent.
+
+What this means in practice: the size of the change history drives the estimate; code health mostly tells you where risk and review effort sit, not how many hours a change takes. Where unhealthy code probably does cost time, in stalled tasks and extra review, we do not have enough measurements yet, so the tool does not guess.
+
+### The health scores
+
+Scores use the same 0 to 100 scales as the AI-MSL assessment:
+
+- **Change risk score** per directory: churn, complexity, coupling, ownership, duplication and size, each ranked across the repository's directories and combined with fixed weights (0.30, 0.25, 0.15, 0.15, 0.10, 0.05). Bands: low up to 30, moderate up to 50, elevated up to 70, high up to 85, critical above.
+- **System change risk**: the change risk score averaged over directories, weighted by code lines.
+- **Composite risk** per directory: change risk 0.40 and test gap 0.25, plus security, API exposure and integrations, which this tool does not measure.
+- **Human Intervention Index**: 0.35 complexity, 0.35 risk and 0.30 coverage gap. Bands: low under 40, moderate under 70, high from 70.
+
+A term that was not measured is left out and the weights of the others are spread over it. It is never counted as zero. The report says which terms were left out.
+
+**Confidence** follows from what ran: high with scc, lizard and jscpd plus git history; medium with function complexity but not everything; low with git only.
+
+### The shareable profile
+
+`msl-profile.json` holds technology (languages and main frameworks from a fixed list), size, history length, the number of contributors, the health scores, debt counts by category and severity, the confidence and the tool version.
+
+It never holds source code, file or directory names, function names, commit messages, names or emails of people, dependency names with versions, vulnerability identifiers, or the repository name (unless you add it with `--name`). It is built from an allowlist of fields and checked again before it is written: any text that is not a known label stops the run.
+
+The tool never sends the profile anywhere. Read it, and share it only if you decide to.
+
+## Claude Code plugin
+
+This repository is a Claude Code plugin marketplace:
 
 ```
-bash scripts/verify.sh      # unit tests + every mode, no token/network/model
-pip install -e . && msl-estimate --tshirt S   # optional: install as a command
+/plugin marketplace add CloudGeometry/ai-msl-effort-estimator-claude-plugin
+/plugin install ai-msl-estimator@ai-msl-estimator
+/ai-msl-estimator:estimate /path/to/your/repo --since "6 months ago"
 ```
 
-CI runs `verify.sh` on every push. See `VERIFY.md`.
+The plugin runs the same command line tool and quotes its numbers, so the results are identical. Claude Code needs Node.js on the machine for it to work; run `./setup.sh` first.
 
-## Dependencies
+## Tests
 
-Git (required); `scc` and `lizard` optional for richer sizing. Nothing else.
+```
+npm test                      unit, parity, profile-guard and no-network tests
+scripts/offline-check.sh      tests and a full report in a container with networking disabled (needs docker)
+```
 
-## Status
+## License
 
-Numbers are provisional, calibrated on a small set of finished staging changes. They firm up as more runs are measured. See `docs/MODEL.md`.
+Apache License 2.0, see [LICENSE](LICENSE).

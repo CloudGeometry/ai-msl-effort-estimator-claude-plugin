@@ -48,7 +48,7 @@ case "${1:-}" in
     check_stream "commit message" < "$2"
     ;;
   --history)
-    # Optional path limits the scan, e.g. --history local-tool
+    # Optional path limits the scan, e.g. --history src
     shift
     check_stream "commit messages" < <(git log --format=%B -- "$@")
     check_stream "history" < <(git log -p --format= --no-color -- "$@" | grep '^+' | grep -v '^+++' || true)

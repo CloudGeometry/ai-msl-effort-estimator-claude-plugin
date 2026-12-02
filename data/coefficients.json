@@ -1,42 +1,185 @@
 {
-  "_about": "Derived parameters for the model-free (Tier 1) AI-MSL effort estimator. PROVISIONAL: built on a small set of finished staging changes, reviewed by hand. These are the already-derived bands the tool runs on; regenerating them from raw actuals is an internal maintenance step.",
-  "version": "0.2-provisional",
+  "_about": "Calibrated parameters for the model-free estimator. PROVISIONAL: derived from a small set of measured AI-MSL runs, reviewed by hand. Numbers only; no source data is included.",
+  "version": "0.3-provisional",
   "generated": "2026-11-12",
-  "sample_size": { "changes": 6, "tasks_with_actual": 25 },
-
+  "sample_size": {
+    "changes": 6,
+    "tasks_with_actual": 25
+  },
   "loc_to_tshirt": {
     "_unit": "code LOC added+modified in the change diff, tests excluded",
-    "XS": { "max": 30 },
-    "S":  { "min": 30,  "max": 150 },
-    "M":  { "min": 150, "max": 1000 },
-    "L":  { "min": 1000 }
+    "XS": {
+      "max": 30
+    },
+    "S": {
+      "min": 30,
+      "max": 150
+    },
+    "M": {
+      "min": 150,
+      "max": 1000
+    },
+    "L": {
+      "min": 1000
+    }
   },
-
   "bands_by_tshirt": {
     "_note": "actual_agent_compute_h is the clean per-task agent compute we measured (hours), excluding failed attempts. calendar_days and tasks are per change.",
-    "XS": { "actual_agent_compute_h": [0.2, 0.8], "calendar_days": [0.5, 1], "tasks": [1, 3] },
-    "S":  { "actual_agent_compute_h": [0.3, 1.5], "calendar_days": [1, 3],   "tasks": [2, 4] },
-    "M":  { "actual_agent_compute_h": [1, 4],     "calendar_days": [3, 7],   "tasks": [5, 10] },
-    "L":  { "actual_agent_compute_h": [2, 8],     "calendar_days": [7, 21],  "tasks": [15, 25] }
+    "XS": {
+      "actual_agent_compute_h": [
+        0.2,
+        0.8
+      ],
+      "calendar_days": [
+        0.5,
+        1
+      ],
+      "tasks": [
+        1,
+        3
+      ]
+    },
+    "S": {
+      "actual_agent_compute_h": [
+        0.3,
+        1.5
+      ],
+      "calendar_days": [
+        1,
+        3
+      ],
+      "tasks": [
+        2,
+        4
+      ]
+    },
+    "M": {
+      "actual_agent_compute_h": [
+        1,
+        4
+      ],
+      "calendar_days": [
+        3,
+        7
+      ],
+      "tasks": [
+        5,
+        10
+      ]
+    },
+    "L": {
+      "actual_agent_compute_h": [
+        2,
+        8
+      ],
+      "calendar_days": [
+        7,
+        21
+      ],
+      "tasks": [
+        15,
+        25
+      ]
+    }
   },
-
   "full_run_model": {
-    "_about": "Clean full MSL run (requirements -> code-complete), ACTIVE agent time, calibrated on SUCCESSFUL phase attempts only. full_run_hours = fixed_pipeline_hours + impl_compute(size).",
-    "fixed_pipeline_hours": [1.7, 4.7],
-    "fixed_pipeline_note": "requirements + specs + QA, successful attempts only. Provisional (small clean-phase sample).",
-    "impl_compute_hours_by_tshirt": { "XS": [0.2, 0.8], "S": [0.3, 1.5], "M": [1, 4], "L": [2, 8] },
-    "full_run_hours_by_tshirt": { "XS": [1.9, 5.5], "S": [2.0, 6.2], "M": [2.7, 8.7], "L": [3.7, 12.7] },
+    "_about": "Clean full MSL run (requirements -> code-complete), ACTIVE agent time, calibrated on SUCCESSFUL phase attempts only. full_run_hours = fixed_pipeline_hours + impl_compute(code lines), see impl_anchors. full_run_hours_by_tshirt is the value at each band's anchor.",
+    "fixed_pipeline_hours": [
+      1.7,
+      4.7
+    ],
+    "fixed_pipeline_note": "requirements + specs + QA, successful attempts only. Provisional (small sample).",
+    "impl_compute_hours_by_tshirt": {
+      "XS": [
+        0.2,
+        0.8
+      ],
+      "S": [
+        0.3,
+        1.5
+      ],
+      "M": [
+        1,
+        4
+      ],
+      "L": [
+        2,
+        8
+      ]
+    },
+    "impl_anchors": {
+      "_about": "Implementation hours grow smoothly with code lines instead of jumping at size borders. Each size band has one anchor at the log-midpoint of its line range (the geometric mean of its bounds), where the value equals the calibrated band above. Between anchors, min and max grow linearly in ln(lines). Below the first anchor the XS value holds; above the last one the L value holds and the change is flagged outside_calibration, because no change that large was measured and nothing is extrapolated. Size labels stay for reading; hours no longer depend on them.",
+      "_unit": "[code lines, impl_compute min h, impl_compute max h]",
+      "points": [
+        [15, 0.2, 0.8],
+        [67, 0.3, 1.5],
+        [387, 1.0, 4.0],
+        [2000, 2.0, 8.0]
+      ]
+    },
+    "full_run_hours_by_tshirt": {
+      "XS": [
+        1.9,
+        5.5
+      ],
+      "S": [
+        2.0,
+        6.2
+      ],
+      "M": [
+        2.7,
+        8.7
+      ],
+      "L": [
+        3.7,
+        12.7
+      ]
+    },
     "excludes": "failed-retry time (a fixable platform-reliability bug) and human approval-gate waits (calendar time, not agent effort)"
   },
-
   "human_team_reference_days": {
     "_note": "Human team working with AI, rough, for the comparison framing.",
-    "XS": [1, 3], "S": [3, 7], "M": [7, 20], "L": [20, 60]
+    "XS": [
+      1,
+      3
+    ],
+    "S": [
+      3,
+      7
+    ],
+    "M": [
+      7,
+      20
+    ],
+    "L": [
+      20,
+      60
+    ]
   },
-
   "confidence": {
-    "basis": "25 task actuals across finished staging changes; every risk level represented",
+    "basis": "25 measured task actuals across finished runs; every risk level represented",
     "M_band": "interpolated, lowest confidence",
     "note": "Provisional; firms up as more runs are measured."
+  },
+  "health_adjustment": {
+    "_about": "Multiplier on the implementation hours of a change (agent compute), from the debt score of the directories it touches (absolute thresholds, weighted by lines added). The fixed pipeline hours and calendar days are not adjusted.",
+    "derivation": "Calibrated on 74 implementation tasks with measured agent time. Minutes per task barely depend on task size (r = 0.09) and moderately on the task's risk level (median 8.5 low, 10.5 medium, 14 high). Code health enters the task risk score with weight 0.15. Shifting code health across its bands moves the expected share of high-risk tasks, and with it the expected minutes per task, by -3% to +5% around a moderate codebase. Effect on a full run: at most about 2 to 3 percent.",
+    "calibration_sample": {
+      "tasks_with_actual": 74
+    },
+    "multiplier_by_band": {
+      "low": 0.97,
+      "moderate": 0.99,
+      "elevated": 1.01,
+      "high": 1.03,
+      "critical": 1.05,
+      "unknown": 1.0
+    },
+    "confidence_shrink": {
+      "_about": "Share of the deviation from 1.0 that is applied, by analysis confidence.",
+      "high": 1.0,
+      "medium": 0.75,
+      "low": 0.5
+    }
   }
 }

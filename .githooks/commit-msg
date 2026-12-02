@@ -2,6 +2,6 @@
 # Runs the content gate on the commit message.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
-gate="$root/local-tool/scripts/check-content.sh"
+gate="$root/scripts/check-content.sh"
 [ -f "$gate" ] || gate="$root/scripts/check-content.sh"
 bash "$gate" --msg "$1"
