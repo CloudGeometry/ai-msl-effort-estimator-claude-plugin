@@ -15,7 +15,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" doctor
 node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" --tshirt <XS|S|M|L>
 ```
 
-- `report` estimates every change landed in the window (default: the last 6 months), analyzes code health, and writes report.md, report.json, msl-profile.json and msl-profile.md (default directory: ./msl-estimate-out).
+- `report` estimates every change landed in the window (default: the last 6 months), analyzes code health, and writes report.html, report.md, report.json, msl-profile.json and msl-profile.md (default directory: ./msl-estimate-out). report.html is the full report as one page to open in a browser.
 - `doctor` lists which optional analysis tools (scc, lizard, jscpd) are installed. Without them the estimate still runs, with lower stated confidence.
 
 ## Rules

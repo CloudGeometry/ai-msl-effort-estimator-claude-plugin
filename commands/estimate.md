@@ -18,5 +18,5 @@ Rules:
   1. Changes found in the window and their sizes.
   2. Full MSL run hours, unadjusted and adjusted for code health, and calendar days.
   3. System change risk, Human Intervention Index and their bands; the confidence level and which tools ran.
-  4. Where the files were written (report.md, report.json, msl-profile.json, msl-profile.md).
+  4. Where the files were written (report.html, report.md, report.json, msl-profile.json, msl-profile.md), and that report.html is the full report to open in a browser.
 - Tell the user that msl-profile.json is the shareable profile: it holds counts and scores only, it was not sent anywhere, and sharing it is their decision. Never send, upload or paste the profile or the report anywhere yourself.
