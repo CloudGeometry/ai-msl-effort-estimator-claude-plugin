@@ -10,13 +10,20 @@ This plugin bundles a model-free estimator. It reads a local git repository and 
 ## How to run
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" report <repo> [--since <date> | --range base..head] [--no-tools] [--name <text>] [--out <dir>] -q
+node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" report <repo> [--since <date> [--until <date>] | --range base..head] [--no-tools] [--name <text>] [--out <dir>] -q
 node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" doctor
 node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" --tshirt <XS|S|M|L>
 ```
 
 - `report` estimates every change landed in the window (default: the last 6 months), analyzes code health, and writes report.html, report.md, report.json, msl-profile.json and msl-profile.md (default directory: ./msl-estimate-out). report.html is the full report as one page to open in a browser.
 - `doctor` lists which optional analysis tools (scc, lizard, jscpd) are installed. Without them the estimate still runs, with lower stated confidence.
+
+## One run per question
+
+- For a question about a period, run `report` exactly once, with `--since` and `--until` for that period. A bare date such as 2026-03-31 covers the whole day.
+- Use `--range base..head` only when the user names one change: a commit range, or a branch against its base. Never estimate a whole period as one change, in addition to or instead of the period run.
+- If the user names an output folder, pass it with `--out` exactly as given. Do not add subfolders, and do not move, rename or overwrite the files with another run.
+- Answer from that one run. Do not run the tool again to add another view of the same question; if the user then asks for something else, run that.
 
 ## Rules
 

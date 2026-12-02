@@ -28,3 +28,10 @@ test("command and skill call the bundled CLI, nothing else", () => {
   assert.match(read("commands/estimate.md"), /allowed-tools: Bash\(node:\*\), PowerShell\(node:\*\)/);
   assert.ok(fs.existsSync(new URL("../bin/msl-estimate.js", import.meta.url)));
 });
+
+test("the skill runs the tool once per question and never turns a period into one change", () => {
+  const text = read("skills/effort-estimate/SKILL.md");
+  assert.match(text, /run `report` exactly once/);
+  assert.match(text, /Never estimate a whole period as one change/);
+  assert.match(text, /pass it with `--out` exactly as given/);
+});
