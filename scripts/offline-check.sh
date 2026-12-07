@@ -10,5 +10,5 @@ docker run --rm --network none \
     cp -r /src /t && cd /t &&
     git config --global --add safe.directory "*" &&
     bash setup.sh && node --test test/*.test.js &&
-    node bin/msl-estimate.js report /repo --since "1 year ago" --out /tmp/out -q > /dev/null &&
+    node cli/msl-estimate.js report /repo --since "1 year ago" --out /tmp/out -q > /dev/null &&
     echo "offline run ok:" && ls /tmp/out'

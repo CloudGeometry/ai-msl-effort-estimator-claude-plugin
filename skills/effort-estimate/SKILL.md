@@ -10,9 +10,9 @@ This plugin bundles a model-free estimator. It reads a local git repository and 
 ## How to run
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" report <repo> [--since <date> [--until <date>] | --range base..head] [--no-tools] [--name <text>] [--out <dir>] -q
-node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" doctor
-node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" --tshirt <XS|S|M|L>
+node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" report <repo> [--since <date> [--until <date>] | --range base..head] [--no-tools] [--name <text>] [--out <dir>] -q
+node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" doctor
+node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" --tshirt <XS|S|M|L>
 ```
 
 - `report` estimates every change landed in the window (default: the last 6 months), analyzes code health, and writes report.html, report.md, report.json, msl-profile.json and msl-profile.md (default directory: ./msl-estimate-out). report.html is the full report as one page to open in a browser.

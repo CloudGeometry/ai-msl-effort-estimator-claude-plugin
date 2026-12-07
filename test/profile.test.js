@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildFixture } from "./parity/build-fixture.js";
 import { assertSafe } from "../src/profile.js";
 
-const BIN = fileURLToPath(new URL("../bin/msl-estimate.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
 
 const SECRETS = [
   "zebrapayments", "handler_quokka", "processRefundQuokka", "Jane Marblewood", "jane.marblewood",
