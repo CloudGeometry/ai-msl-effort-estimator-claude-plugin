@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildFixture } from "./parity/build-fixture.js";
 
-const BIN = fileURLToPath(new URL("../bin/msl-estimate.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [BIN, ...args], { encoding: "utf8" });
 let repo;
 

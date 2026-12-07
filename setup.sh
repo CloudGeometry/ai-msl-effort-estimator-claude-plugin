@@ -39,4 +39,4 @@ if [ "$install" -eq 1 ]; then
   echo
 fi
 
-exec node bin/msl-estimate.js doctor
+exec node cli/msl-estimate.js doctor

@@ -10,10 +10,10 @@ Rules:
 - All numbers come from the tool. Do not compute, round, adjust or re-estimate anything yourself, and do not add numbers of your own.
 - Run exactly this, with the user's arguments passed through:
 
-  `node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" report $ARGUMENTS -q`
+  `node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" report $ARGUMENTS -q`
 
   If no repository path is given, put `.` right after `report`. If no `--since` or `--range` is given, the tool uses the last 6 months.
-- If the command fails because a required tool is missing, run `node "${CLAUDE_PLUGIN_ROOT}/bin/msl-estimate.js" doctor` and show its output.
+- If the command fails because a required tool is missing, run `node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" doctor` and show its output.
 - Then summarize for the user, quoting the tool's figures as printed:
   1. Changes found in the window and their sizes.
   2. Full MSL run hours, unadjusted and adjusted for code health, and calendar days.

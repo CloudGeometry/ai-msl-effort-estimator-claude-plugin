@@ -11,7 +11,7 @@ import { buildFixture } from "./parity/build-fixture.js";
 import { HEALTH_RECIPE } from "./parity/health-recipe.js";
 
 const coeff = loadCoefficients();
-const BIN = fileURLToPath(new URL("../bin/msl-estimate.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
 let repo;
 before(() => { repo = buildFixture(HEALTH_RECIPE); });
 after(() => { if (repo) fs.rmSync(repo, { recursive: true, force: true }); });

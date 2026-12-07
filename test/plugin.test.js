@@ -22,11 +22,15 @@ test("the plugin declares no network hosts", () => {
 test("command and skill call the bundled CLI, nothing else", () => {
   for (const f of ["commands/estimate.md", "skills/effort-estimate/SKILL.md"]) {
     const text = read(f);
-    assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/bin\/msl-estimate\.js/);
+    assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/cli\/msl-estimate\.js/);
     assert.doesNotMatch(text, /curl|wget|https?:\/\//, `${f} must not fetch anything`);
   }
   assert.match(read("commands/estimate.md"), /allowed-tools: Bash\(node:\*\), PowerShell\(node:\*\)/);
-  assert.ok(fs.existsSync(new URL("../bin/msl-estimate.js", import.meta.url)));
+  assert.ok(fs.existsSync(new URL("../cli/msl-estimate.js", import.meta.url)));
+});
+
+test("no top-level bin directory, so claude.ai and Cowork can install the plugin", () => {
+  assert.equal(fs.existsSync(new URL("../bin", import.meta.url)), false);
 });
 
 test("the skill runs the tool once per question and never turns a period into one change", () => {

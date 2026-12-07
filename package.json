@@ -4,7 +4,7 @@
   "description": "Model-free AI-MSL effort estimator that runs on your own machine. Reads a local git repository, sends nothing over the network.",
   "type": "module",
   "bin": {
-    "msl-estimate": "bin/msl-estimate.js"
+    "msl-estimate": "cli/msl-estimate.js"
   },
   "engines": {
     "node": ">=20"

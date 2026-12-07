@@ -23,7 +23,7 @@ Supported: macOS and Linux.
 ## Run
 
 ```
-node bin/msl-estimate.js report /path/to/your/repo
+node cli/msl-estimate.js report /path/to/your/repo
 ```
 
 By default this looks at the changes landed in the last 6 months. Options:
@@ -41,9 +41,9 @@ By default this looks at the changes landed in the last 6 months. Options:
 Other commands:
 
 ```
-node bin/msl-estimate.js doctor            which tools are installed
-node bin/msl-estimate.js --tshirt M        the estimate for one size, no repository needed
-node bin/msl-estimate.js <repo> --since "1 month ago"   estimate only, no health analysis
+node cli/msl-estimate.js doctor            which tools are installed
+node cli/msl-estimate.js --tshirt M        the estimate for one size, no repository needed
+node cli/msl-estimate.js <repo> --since "1 month ago"   estimate only, no health analysis
 ```
 
 ## What you get
