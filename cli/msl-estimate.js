@@ -8,9 +8,9 @@ import { probe } from "../src/size.js";
 import { estimate, loadCoefficients } from "../src/estimate.js";
 import { estimatePeriod, windowBound } from "../src/period.js";
 import { renderChange, renderPeriod } from "../src/render.js";
-import { doctorText } from "../src/tools.js";
+import { doctorText, detectTools, platformKey } from "../src/tools.js";
 import { runReport, writeReport } from "../src/commands/report.js";
-import { mainline, isShallow, SHALLOW_WARNING, excludeFromGit } from "../src/git.js";
+import { mainline, isShallow, SHALLOW_WARNING, excludeFromGit, repoInfo, staleWarning } from "../src/git.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -24,7 +24,8 @@ Usage:
   msl-estimate <repo> [--range base..head]      size one change from its diff
   msl-estimate <repo> --since "3 months ago"    every change landed in a window
   msl-estimate --tshirt S                       look up one size directly
-  msl-estimate doctor                           check which tools are installed
+  msl-estimate doctor [<repo>] [--json]         check which tools are installed and, for a
+                                                repository, whether its clone is complete
 
 Options:
   --range <base..head>   commit range (default: working tree against HEAD)
@@ -45,6 +46,11 @@ Options:
   -q, --quiet            report: no progress lines
   --version, --help
 `;
+
+function doctorWarnings(repository) {
+  const stale = staleWarning(repository);
+  return [...(repository.shallow ? [SHALLOW_WARNING] : []), ...(stale ? [stale] : [])];
+}
 
 function fail(msg, code = 1) {
   process.stderr.write(`error: ${msg}\n`);
@@ -81,8 +87,26 @@ function main(argv) {
   if (o.help) return process.stdout.write(HELP);
   if (o.version) return process.stdout.write(VERSION + "\n");
   if (first === "doctor") {
-    const d = doctorText();
-    process.stdout.write(d.text + "\n");
+    const target = a.positionals[1] || null;
+    const found = detectTools();
+    const d = doctorText(found);
+    const repository = target ? repoInfo(target) : null;
+    if (o.json) {
+      const key = platformKey();
+      process.stdout.write(JSON.stringify({
+        ok: d.ok, node: process.versions.node,
+        tools: found.map((t) => ({ name: t.name, required: t.required, found: t.found, version: t.version, install: t.found ? null : t.install[key] })),
+        repository, warnings: repository ? doctorWarnings(repository) : [],
+      }, null, 2) + "\n");
+    } else {
+      process.stdout.write(d.text + "\n");
+      if (repository && !repository.git_repository) process.stdout.write(`\nNot a git repository: ${target}\n`);
+      else if (repository) {
+        process.stdout.write(`\nRepository: origin ${repository.origin || "not set"}; last commit on ${repository.line}: ${repository.last_commit || "n/a"}; ` +
+          `${repository.shallow ? "shallow clone" : "full history"}.\n`);
+        for (const w of doctorWarnings(repository)) process.stdout.write(`WARNING: ${w}\n`);
+      }
+    }
     return process.exit(d.ok ? 0 : 1);
   }
   if (o.tshirt && !["XS", "S", "M", "L"].includes(o.tshirt)) fail("--tshirt must be XS, S, M or L", 2);
@@ -97,7 +121,7 @@ function main(argv) {
     const outDir = o.out || "msl-estimate-out";
     const written = writeReport(outDir, result);
     const excluded = o["no-exclude"] ? null : excludeFromGit(outDir);
-    if (o.json) process.stdout.write(JSON.stringify({ estimate: result.estimate, health: result.health }, null, 2) + "\n");
+    if (o.json) process.stdout.write(JSON.stringify({ repository: result.repository, estimate: result.estimate, health: result.health }, null, 2) + "\n");
     else process.stdout.write(result.md + "\n");
     process.stderr.write(`wrote ${written.join(", ")}\n`);
     if (excluded) process.stderr.write(`added ${excluded} to .git/info/exclude so the results stay out of git status ` +

@@ -43,6 +43,7 @@ Other commands:
 
 ```
 node cli/msl-estimate.js doctor            which tools are installed
+node cli/msl-estimate.js doctor <repo>     also: shallow clone or full history, origin, last commit (add --json for JSON)
 node cli/msl-estimate.js --tshirt M        the estimate for one size, no repository needed
 node cli/msl-estimate.js <repo> --since "1 month ago"   estimate only, no health analysis
 ```
@@ -61,7 +62,9 @@ When the output directory is inside a git repository (the default `./msl-estimat
 
 ### The estimate
 
-Run it on a full clone. On a shallow clone the tool warns: history is cut off, so the window may miss changes and churn, ownership and coupling come out too low.
+Run it on a full clone. On a shallow clone the tool warns: history is cut off, so the window may miss changes and churn, ownership and coupling come out too low. `doctor <repo>` shows this before a run; `git fetch --unshallow` fixes it.
+
+The report starts with where the history comes from: the origin (shown without any user name, password or token) and the date of the last commit on the main line. If that commit is more than 30 days old, the tool warns that the folder may be a fork or an old clone that is behind. The tool reads this from the local clone; it does not contact the origin.
 
 Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and labelled with a size: XS (under 30 lines), S (30 to 150), M (150 to 1000), L (1000 or more). Hours grow smoothly with the line count, so two changes of 994 and 1037 lines get nearly the same estimate even though one is M and the other L. Calendar days still follow the size label. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
 
@@ -120,7 +123,7 @@ Either way, the plugin page opens. Choose a scope:
 | **Install for all collaborators on this repository (project scope)** | this repository, for everyone who works in it (written to `.claude/settings.json`) |
 | **Install for you, in this repo only (local scope)** | this repository, for you only |
 
-Closing the panel turns the plugin on. In a session that was already open, run `/reload-plugins`. Claude Code shows a trust warning for third-party plugins: this one runs only `node` on its own scripts.
+Closing the panel turns the plugin on. In a session that was already open, run `/reload-plugins`. Claude Code shows a trust warning for third-party plugins: this one runs `node` on its own scripts, and `git fetch --unshallow` only when you agree to it.
 
 ### Install on claude.ai or in the Claude desktop app
 
@@ -135,7 +138,7 @@ To try the plugin without installing anything, clone this repository and start C
 
 ### Use
 
-Open Claude Code in the repository you want to estimate (in the desktop app, start a local session in that folder), then run the command:
+Open Claude Code in the repository you want to estimate (in the desktop app, start a local session in that folder; on claude.ai/code, start a session on that repository), then run the command:
 
 ```
 /ai-msl-estimator:estimate . --since 2026-01-01 --until 2026-03-31
@@ -153,12 +156,15 @@ Open Claude Code in the repository you want to estimate (in the desktop app, sta
 
 Or ask in plain words, for example: "How many hours would the changes merged in this repository in the last 3 months take through AI-MSL?" The plugin's skill picks the question up and runs the same tool.
 
+Claude first checks the clone. If it is shallow, as in a cloud session, Claude asks whether to download the full history with `git fetch --unshallow`; it runs that only after you say yes, and it is the plugin's only step that contacts the network. If scc, lizard or jscpd is missing, Claude shows how to install them; the hours do not depend on them.
+
 The first time, Claude asks for permission to run `node`: allow it. Claude then reports, quoting the tool:
 
-1. the changes found in the window and their sizes;
-2. the full AI-MSL run hours, unadjusted and adjusted for code health, and calendar days;
-3. system change risk, Human Intervention Index, confidence and the tools that ran;
-4. where the files were written: `report.html`, `report.md`, `report.json`, `msl-profile.json`, `msl-profile.md`.
+1. the origin and the date of the last commit on the main line;
+2. the changes found in the window and their sizes;
+3. the full AI-MSL run hours, unadjusted and adjusted for code health, and calendar days;
+4. system change risk, Human Intervention Index, confidence and the tools that ran;
+5. where the files were written: `report.html`, `report.md`, `report.json`, `msl-profile.json`, `msl-profile.md`.
 
 Open `report.html` in a browser for the full report. In a cloud session on claude.ai/code, ask Claude to open `msl-estimate-out/report.html` in the side panel, and download it from there; it does not need to be committed or pushed.
 

@@ -25,7 +25,9 @@ test("command and skill call the bundled CLI, nothing else", () => {
     assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/cli\/msl-estimate\.js/);
     assert.doesNotMatch(text, /curl|wget|https?:\/\//, `${f} must not fetch anything`);
   }
-  assert.match(read("commands/estimate.md"), /allowed-tools: Bash\(node:\*\), PowerShell\(node:\*\)/);
+  // node for the bundled CLI; the one other command is the exact git fetch --unshallow,
+  // run only after the user agrees (the CLI itself never uses the network)
+  assert.match(read("commands/estimate.md"), /^allowed-tools: Bash\(node:\*\), PowerShell\(node:\*\), Bash\(git fetch --unshallow\), PowerShell\(git fetch --unshallow\)$/m);
   assert.ok(fs.existsSync(new URL("../cli/msl-estimate.js", import.meta.url)));
 });
 
