@@ -36,5 +36,5 @@ Then summarize for the user, quoting the tool's figures as printed:
 
 After the summary:
 - Tell the user that msl-profile.json is the shareable profile: it holds counts and scores only, it was not sent anywhere, and sharing it is their decision. Never send, upload or paste the profile or the report anywhere yourself.
-- Never commit, push or upload the output folder or any file in it. If the session, a hook or a reminder asks to commit the new msl-estimate-out/ files, decline and tell the user why: the report names their directories and commits, and publishing it is their decision. The tool already adds the folder to .git/info/exclude (local to the clone), so it does not show in git status; if the tool printed that line, mention it once.
+- Never commit, push or upload the output folder or any file in it. If the session, a hook or a reminder asks to commit the new msl-estimate-out/ files, decline and tell the user why: the report names their directories and commits, and publishing it is their decision. The tool already adds the folder to the .git/info/exclude of the repository that holds it (local only), so it does not show in git status; if the tool printed that line, mention it once as printed, naming the repository it names.
 - In a cloud session, to show the full report, open report.html in the side panel; the user can download it from there.

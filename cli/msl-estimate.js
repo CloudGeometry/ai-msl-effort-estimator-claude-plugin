@@ -10,7 +10,7 @@ import { estimatePeriod, windowBound } from "../src/period.js";
 import { renderChange, renderPeriod } from "../src/render.js";
 import { doctorText, detectTools, platformKey } from "../src/tools.js";
 import { runReport, writeReport } from "../src/commands/report.js";
-import { mainline, isShallow, SHALLOW_WARNING, excludeFromGit, repoInfo, staleWarning } from "../src/git.js";
+import { mainline, isShallow, SHALLOW_WARNING, excludeFromGit, exclusionNote, repoInfo, staleWarning } from "../src/git.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -125,8 +125,7 @@ function main(argv) {
     if (o.json) process.stdout.write(JSON.stringify({ repository: result.repository, estimate: result.estimate, health: result.health }, null, 2) + "\n");
     else process.stdout.write(result.md + "\n");
     process.stderr.write(`wrote ${written.join(", ")}\n`);
-    if (excluded) process.stderr.write(`added ${excluded} to .git/info/exclude so the results stay out of git status ` +
-      "(local to this clone, nothing is committed or pushed; --no-exclude skips this)\n");
+    if (excluded) process.stderr.write(exclusionNote(excluded, repo) + "\n");
     process.stderr.write("\nThe shareable profile is msl-profile.json (readable copy: msl-profile.md).\n" +
       "Read it first. It was not sent anywhere; sharing it is your decision.\n");
     return;
