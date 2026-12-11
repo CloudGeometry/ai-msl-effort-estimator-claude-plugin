@@ -8,15 +8,17 @@ const pkg = JSON.parse(read("package.json"));
 const plugin = JSON.parse(read(".claude-plugin/plugin.json"));
 const market = JSON.parse(read(".claude-plugin/marketplace.json"));
 
-test("manifests agree on name and version", () => {
+test("manifests agree on name; the version is in plugin.json only", () => {
   assert.equal(plugin.version, pkg.version);
   assert.equal(market.plugins[0].name, plugin.name);
-  assert.equal(market.plugins[0].version, pkg.version);
+  assert.equal(market.plugins[0].version, undefined, "the version is set once, in plugin.json");
   assert.equal(market.plugins[0].source, "./", "the repository itself is the plugin, so the engine ships with it");
 });
 
-test("the plugin declares no network hosts", () => {
-  assert.deepEqual(plugin.network, { hosts: [] });
+test("only fields the plugin directory accepts; the icon where it reads it", () => {
+  assert.equal(plugin.network, undefined, "only fields the plugin directory accepts");
+  assert.equal(plugin.icon, "./.claude-plugin/icon.png");
+  assert.ok(fs.existsSync(new URL("../.claude-plugin/icon.png", import.meta.url)));
 });
 
 test("command and skill call the bundled CLI, nothing else", () => {
