@@ -8,11 +8,12 @@ import { probe } from "../size.js";
 import { estimate } from "../estimate.js";
 import { analyzeHealth } from "../health/analyze.js";
 import { adjustPeriod, adjustSingle } from "../adjust.js";
-import { healthSection, periodSection, outlookSection, fullReport } from "../report.js";
+import { healthSection, periodSection, fullReport } from "../report.js";
 import { renderChange } from "../render.js";
 import { buildProfile, profileMarkdown } from "../profile.js";
 import { mainline, isShallow, SHALLOW_WARNING, repoInfo, staleWarning } from "../git.js";
-import { reportHtml } from "../html.js";
+import { reportHtml, webUrl } from "../html.js";
+import { summary, summaryData, filesAt } from "../client.js";
 
 export function runReport(repo, { since, until = null, ref = null, range = null, coeff, useTools = true, now = null, log = () => {}, toolVersion = "0", name = null }) {
   const repository = repoInfo(repo, range ? null : ref || mainline(repo));
@@ -21,7 +22,7 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
   for (const w of warnings) log(`WARNING: ${w}`);
   log("analyzing code health");
   const health = analyzeHealth(repo, { useTools, now, log });
-  let estimateJson, periodMd;
+  let estimateJson, periodMd, summaryMd = null;
   if (range) {
     const size = probe(repo, range, { coeff });
     const est = estimate(size.tshirt, size.code_loc, coeff);
@@ -40,11 +41,17 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     const adj = adjustPeriod(period, health, coeff);
     estimateJson = { mode: "window", since, until, ref: line, ...adj };
     estimateJson.outlook = outlook(estimateJson, { contributors: contributorsOfChanges(repo, adj.changes.map((c) => c.commit)), now: now || new Date() });
-    periodMd = outlookSection(estimateJson.outlook, since, until) + periodSection(adj, since, until, line);
+    const url = webUrl(repo);
+    const repoName = url ? url.replace("https://github.com/", "") : path.basename(path.resolve(repo));
+    estimateJson.summary = summaryData({ name: repoName, est: estimateJson, health, files: filesAt(repo, line) });
+    estimateJson.outlook.complexity = summary.complexity(estimateJson.summary.profile);
+    estimateJson.outlook.readiness = summary.readiness(estimateJson.summary.profile);
+    summaryMd = summary.md(estimateJson.summary);
+    periodMd = periodSection(adj, since, until, line);
   }
   const repoMd = `Repository: origin ${repository.origin || "not set"}; last commit on ${repository.line}: ${repository.last_commit || "n/a"}${repository.shallow ? "; shallow clone" : ""}.\n\n`;
   const warnMd = repoMd + warnings.map((w) => `> WARNING: ${w}\n\n`).join("");
-  const md = fullReport({ title: "AI-MSL effort estimate and code health", periodMd: warnMd + periodMd, healthMd: healthSection(health) });
+  const md = fullReport({ title: "AI-MSL effort estimate and code health", summaryMd, periodMd: warnMd + periodMd, healthMd: healthSection(health) });
   const profile = buildProfile({ health, estimate: estimateJson, toolVersion, name });
   const html = reportHtml(repo, { estimate: estimateJson, health, warnings, toolVersion, repository });
   return { estimate: estimateJson, health, repository, md, html, profile, warnings };

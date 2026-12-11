@@ -66,3 +66,18 @@ test("shared cases with the website: classes, sizes and hours", () => {
     assert.equal(e.outside_calibration, c.outside, `${c.code_lines} lines`);
   }
 });
+
+// The client summary: src/summary.cjs here is the same file as web/summary.js on the
+// website; both render these cases to exactly this HTML and Markdown.
+test("shared summary cases: the same blocks, scores and words as the website", async () => {
+  const { createRequire } = await import("node:module");
+  const S = createRequire(import.meta.url)("../src/summary.cjs");
+  const fs = await import("node:fs");
+  const all = JSON.parse(fs.readFileSync(new URL("./parity/summary-cases.json", import.meta.url), "utf8"));
+  for (const [k, d] of Object.entries(all.cases)) {
+    assert.equal(S.html(d), all.expected[k].html, `${k} html`);
+    assert.equal(S.md(d), all.expected[k].md, `${k} md`);
+    assert.deepEqual(S.complexity(d.profile), all.expected[k].complexity, `${k} complexity`);
+    assert.deepEqual(S.readiness(d.profile), all.expected[k].readiness, `${k} readiness`);
+  }
+});
