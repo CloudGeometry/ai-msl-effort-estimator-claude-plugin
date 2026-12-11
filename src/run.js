@@ -10,7 +10,7 @@ const quote = (a) => `"${String(a).replace(/"/g, '""')}"`;
 export function execLocal(cmd, args, opts) {
   if (process.platform === "win32" && cmd.toLowerCase().endsWith(".cmd")) {
     const line = [cmd, ...args].map(quote).join(" ");
-    return execFileSync(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", `"${line}"`],
+    return execFileSync("cmd.exe", ["/d", "/s", "/c", `"${line}"`],
       { ...opts, windowsVerbatimArguments: true });
   }
   return execFileSync(cmd, args, opts);
