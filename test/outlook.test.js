@@ -9,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { narrowRange, supervisorTable, windowWeeks, bySize, sizeLabel, OUTLOOK } from "../src/outlook.js";
 import { runReport } from "../src/commands/report.js";
-import { contributorsInWindow, countPeople } from "../src/period.js";
+import { contributorsOfChanges, countPeople } from "../src/period.js";
 import { loadCoefficients } from "../src/estimate.js";
 
 test("sizes are shown as S, M, L, XL over the same bands", () => {
@@ -74,15 +74,18 @@ before(() => {
 });
 after(() => { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); });
 
-test("contributors in the window: distinct authors, counted not named", () => {
-  assert.equal(contributorsInWindow(repo, "2026-01-01", "2026-02-28", "main"), 3);
-  assert.equal(contributorsInWindow(repo, "2026-03-01", null, "main"), 0);
+test("contributors: authors of the counted changes, counted not named", () => {
+  const all = execFileSync("git", ["log", "--pretty=%H", "main"], { cwd: repo }).toString().trim().split("\n");
+  assert.equal(contributorsOfChanges(repo, all), 3);
+  assert.equal(contributorsOfChanges(repo, all.slice(0, 2)), 2, "d by Bob, c by carol");
+  assert.equal(contributorsOfChanges(repo, [all[0], all[2]]), 1, "d and b, both by Bob");
+  assert.equal(contributorsOfChanges(repo, []), 0);
 });
 
 test("the report leads with the client-facing blocks, sizes S to XL", () => {
   const r = runReport(repo, { since: "2026-01-01", until: "2026-02-28", coeff: loadCoefficients(), useTools: false, now: new Date("2026-03-01T00:00:00Z"), toolVersion: "test" });
   const o = r.estimate.outlook;
-  assert.equal(o.contributors, 3);
+  assert.equal(o.contributors, 2, "the first commit of the repository has nothing to compare with and is not a change");
   assert.equal(o.window_weeks, 8);
   assert.deepEqual(o.supervisors.map((s) => s.supervisors), [1, 2, 4, 8]);
   const order = ["## Summary", "## Project history in the window", "## Changes in the window, by size", "## MSL estimate", "## MSL supervisors", "## Notes", "## Estimate: changes landed"];
