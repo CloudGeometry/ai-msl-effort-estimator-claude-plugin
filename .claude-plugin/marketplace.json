@@ -9,7 +9,7 @@
       "name": "ai-msl-estimator",
       "source": "./",
       "description": "Model-free AI-MSL effort estimate and code-health profile for a local git repository. Runs on your machine, sends nothing over the network.",
-      "version": "0.2.0"
+      "version": "0.2.1"
     }
   ]
 }

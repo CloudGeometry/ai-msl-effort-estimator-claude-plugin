@@ -50,8 +50,9 @@ export function tryGit(repo, args) {
 // Keep a results directory that sits inside a git work tree out of `git status`,
 // by adding it to that repository's .git/info/exclude. The exclude file is local
 // to the clone: no tracked file changes and nothing is pushed. Returns the line
-// added, or null when the directory is outside any repository, is the work tree
-// root, or is already ignored.
+// added and the work tree it was added to (the repository that holds the output
+// folder, which may not be the one analysed), or null when the directory is outside
+// any repository, is the work tree root, or is already ignored.
 export function excludeFromGit(dir) {
   let abs;
   try { abs = fs.realpathSync(path.resolve(dir)); } catch { return null; }
@@ -72,7 +73,16 @@ export function excludeFromGit(dir) {
   if (text.split(/\r?\n/).includes(line)) return null;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.appendFileSync(file, (text && !text.endsWith("\n") ? "\n" : "") + line + "\n");
-  return line;
+  return { line, root };
+}
+
+// The line printed after an exclusion. It names the repository whose exclude file
+// changed, so it is clear when that is not the repository that was analysed.
+export function exclusionNote({ line, root }, analysed) {
+  let same = false;
+  try { const t = tryGit(fs.realpathSync(path.resolve(analysed)), ["rev-parse", "--show-toplevel"]); same = t.ok && fs.realpathSync(t.out.trim()) === root; } catch { /* not a repository */ }
+  const where = same ? "this clone's .git/info/exclude" : `the .git/info/exclude of ${root} (the repository that holds the output folder, not the one analysed)`;
+  return `added ${line} to ${where} so the results stay out of git status there (local, nothing is committed or pushed; --no-exclude skips this)`;
 }
 
 // The origin remote as text that is safe to print: no user name, password or
