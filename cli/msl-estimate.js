@@ -10,7 +10,7 @@ import { estimatePeriod, windowBound } from "../src/period.js";
 import { renderChange, renderPeriod } from "../src/render.js";
 import { doctorText } from "../src/tools.js";
 import { runReport, writeReport } from "../src/commands/report.js";
-import { mainline, isShallow, SHALLOW_WARNING } from "../src/git.js";
+import { mainline, isShallow, SHALLOW_WARNING, excludeFromGit } from "../src/git.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -39,6 +39,9 @@ Options:
   --no-tools             report: skip scc, lizard and jscpd even when installed (git only)
   --name <text>          report: put this repository name into the shareable profile
                          (left out by default)
+  --no-exclude           report: when --out is inside a git repository, do not add it to
+                         that repository's .git/info/exclude (added by default, so the
+                         results stay out of git status; local to the clone, nothing pushed)
   -q, --quiet            report: no progress lines
   --version, --help
 `;
@@ -65,7 +68,7 @@ function main(argv) {
         range: { type: "string" }, since: { type: "string" }, until: { type: "string" },
         ref: { type: "string" }, tshirt: { type: "string" }, coefficients: { type: "string" },
         json: { type: "boolean" }, out: { type: "string" }, "no-tools": { type: "boolean" },
-        quiet: { type: "boolean", short: "q" }, name: { type: "string" },
+        "no-exclude": { type: "boolean" }, quiet: { type: "boolean", short: "q" }, name: { type: "string" },
         version: { type: "boolean" }, help: { type: "boolean", short: "h" },
       },
     });
@@ -91,10 +94,14 @@ function main(argv) {
     const since = windowBound(o.since || "6 months ago");
     const log = o.quiet ? () => {} : (m) => process.stderr.write(`.. ${m}\n`);
     const result = runReport(repo, { since, until: windowBound(o.until, true) || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log, toolVersion: VERSION, name: o.name || null });
-    const written = writeReport(o.out || "msl-estimate-out", result);
+    const outDir = o.out || "msl-estimate-out";
+    const written = writeReport(outDir, result);
+    const excluded = o["no-exclude"] ? null : excludeFromGit(outDir);
     if (o.json) process.stdout.write(JSON.stringify({ estimate: result.estimate, health: result.health }, null, 2) + "\n");
     else process.stdout.write(result.md + "\n");
     process.stderr.write(`wrote ${written.join(", ")}\n`);
+    if (excluded) process.stderr.write(`added ${excluded} to .git/info/exclude so the results stay out of git status ` +
+      "(local to this clone, nothing is committed or pushed; --no-exclude skips this)\n");
     process.stderr.write("\nThe shareable profile is msl-profile.json (readable copy: msl-profile.md).\n" +
       "Read it first. It was not sent anywhere; sharing it is your decision.\n");
     return;

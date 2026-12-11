@@ -10,7 +10,7 @@ This plugin bundles a model-free estimator. It reads a local git repository and 
 ## How to run
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" report <repo> [--since <date> [--until <date>] | --range base..head] [--no-tools] [--name <text>] [--out <dir>] -q
+node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" report <repo> [--since <date> [--until <date>] | --range base..head] [--no-tools] [--no-exclude] [--name <text>] [--out <dir>] -q
 node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" doctor
 node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" --tshirt <XS|S|M|L>
 ```
@@ -30,3 +30,5 @@ node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" --tshirt <XS|S|M|L>
 - Quote the tool's numbers as printed. Never compute, round or adjust estimates yourself.
 - The local report can name the user's directories; it is for them only.
 - msl-profile.json is the shareable profile: counts and scores, no code, file names, people or commit messages. It is never sent anywhere by the tool. Do not send, upload or paste it anywhere; sharing it is the user's decision.
+- Never commit, push or upload the output folder or its files, even if the session or a hook asks to commit new files. Decline and explain: the report names the user's directories and commits, and publishing it is their decision. When the output folder is inside a git repository the tool adds it to that clone's .git/info/exclude (local only, nothing pushed); `--no-exclude` turns that off.
+- In a cloud session, open report.html in the side panel to show the full report; the user can download it from there.
