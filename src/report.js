@@ -1,6 +1,8 @@
 // The report for the person who ran the tool. It stays on their machine and may
 // name their own directories; the shareable profile is a separate file.
+import { showBound } from "./period.js";
 import { rng } from "./estimate.js";
+import { sizeLabel, SIZE_ORDER } from "./outlook.js";
 
 const pct = (x) => (x == null ? "not measured" : String(x));
 
@@ -51,10 +53,10 @@ export function healthSection(h) {
 export function periodSection(adj, since, until, line = null) {
   const t = adj.totals;
   const lines = [
-    `## Estimate: changes landed since ${since}${until ? ` until ${until}` : ""}`,
+    `## Estimate: changes landed since ${showBound(since)}${until ? ` until ${showBound(until)}` : ""}`,
     "",
     ...(line ? [`Line of history: ${line} (first-parent commits).`, ""] : []),
-    `${t.changes} changes (by size: ${Object.keys(t.by_size).sort().map((k) => `${k} ${t.by_size[k]}`).join(", ")}).`,
+    `${t.changes} changes (by size: ${SIZE_ORDER.filter((k) => t.by_size[k]).map((k) => `${sizeLabel(k)} ${t.by_size[k]}`).join(", ")}).`,
     "",
     ...(t.outside_calibration ? [`${t.outside_calibration} change(s) are larger than any measured change (marked *). Their hours are held at the largest calibrated value, not extrapolated, so the totals may be low for them.`, ""] : []),
     "| | Unadjusted | Adjusted for code health |",
@@ -69,19 +71,18 @@ export function periodSection(adj, since, until, line = null) {
     "|---|---|---|---|---|---|---|",
   ];
   for (const c of adj.changes) {
-    lines.push(`| ${c.commit} | ${c.tshirt}${c.outside_calibration ? "*" : ""} | ${c.touched_debt == null ? "n/a" : `${c.touched_debt} (${c.touched_debt_band})`} | ${c.health_multiplier} | ${rng(c.full_run_h)} | ${rng(c.adjusted_full_run_h)} | ${c.subject.replace(/\|/g, "/")} |`);
+    lines.push(`| ${c.commit} | ${sizeLabel(c.tshirt)}${c.outside_calibration ? "*" : ""} | ${c.touched_debt == null ? "n/a" : `${c.touched_debt} (${c.touched_debt_band})`} | ${c.health_multiplier} | ${rng(c.full_run_h)} | ${rng(c.adjusted_full_run_h)} | ${c.subject.replace(/\|/g, "/")} |`);
   }
   lines.push("");
   return lines.join("\n");
 }
 
-export function fullReport({ title, periodMd, healthMd }) {
-  return [`# ${title}`, "",
-    "Generated on this machine by msl-estimate. Nothing was sent anywhere.", "",
+export function fullReport({ title, summaryMd = null, periodMd, healthMd }) {
+  return [...(summaryMd ? [summaryMd, "---", "", "# Detail", ""] : [`# ${title}`, "", "Generated on this machine by msl-estimate. Nothing was sent anywhere.", ""]),
     periodMd, healthMd,
     "## How to read this", "",
     "- The estimate is model-free: change size from git, mapped to calibrated ranges of measured AI-MSL runs. Ranges are provisional.",
-    "- Implementation hours grow smoothly with the code lines of a change, between calibrated anchor points; the size label (XS, S, M, L) is for reading only and does not set the hours. Calendar days still follow the size label.",
+    "- Implementation hours grow smoothly with the code lines of a change, between calibrated anchor points; the size label (S, M, L, XL) is for reading only and does not set the hours. Calendar days still follow the size label.",
     "- The code-health adjustment scales the implementation hours of a change by the debt score of the code it touches (absolute thresholds for complexity, duplication, coupling, ownership and file size, 0-100). Calibrated on measured task times, it is small: -3% to +5% of implementation hours, at most about 2 to 3 percent of a full run. Read the health scores as a map of where risk sits, not as a source of hours.",
     "- Scores use the same 0-100 scales as the AI-MSL assessment. A term that was not measured is left out and the weights of the others are spread; it is never counted as zero.",
     ""].join("\n");

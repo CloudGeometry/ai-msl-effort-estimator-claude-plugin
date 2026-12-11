@@ -4,8 +4,9 @@
 // no vulnerability identifiers. The repository name appears only when the user
 // passes it explicitly.
 import { KNOWN_FRAMEWORK_NAMES } from "./health/frameworks.js";
+import { sizeLabel } from "./outlook.js";
 
-export const PROFILE_VERSION = "1";
+export const PROFILE_VERSION = "2";
 
 const BANDS = new Set(["low", "moderate", "elevated", "high", "critical", "medium", "unknown"]);
 const LEVELS = new Set(["high", "medium", "low"]);
@@ -82,7 +83,8 @@ export function buildProfile({ health, estimate, toolVersion, name = null, today
     },
     estimate: estimate && estimate.mode === "window" ? {
       changes: num(estimate.totals.changes),
-      changes_by_size: Object.fromEntries(Object.entries(estimate.totals.by_size).filter(([k]) => SIZES.has(k)).map(([k, v]) => [k, num(v)])),
+      changes_by_size: Object.fromEntries(Object.entries(estimate.totals.by_size).filter(([k]) => SIZES.has(k)).map(([k, v]) => [sizeLabel(k), num(v)])),
+      msl_estimate_hours: estimate.outlook ? range(estimate.outlook.msl_estimate.range_h) : null,
       full_run_hours: range(estimate.totals.full_run_h),
       adjusted_full_run_hours: range(estimate.totals.adjusted_full_run_h),
       changes_by_touched_debt_band: Object.fromEntries(Object.entries(estimate.totals.by_touched_debt_band || {}).filter(([k]) => BANDS.has(k)).map(([k, v]) => [k, num(v)])),
@@ -138,6 +140,7 @@ export function profileMarkdown(p) {
   ];
   if (p.estimate) {
     L.push(`| Changes in the window | ${p.estimate.changes} (${Object.entries(p.estimate.changes_by_size).map(([k, v]) => `${k} ${v}`).join(", ")}) |`);
+    if (p.estimate.msl_estimate_hours) L.push(`| MSL estimate, hours | ${p.estimate.msl_estimate_hours.join(" to ")} |`);
     L.push(`| Full MSL run hours, unadjusted / adjusted | ${p.estimate.full_run_hours.join(" to ")} / ${p.estimate.adjusted_full_run_hours.join(" to ")} |`);
   }
   L.push("", "Debt items by category and severity (counts):", "", "| Category | Critical | High | Medium | Low |", "|---|---|---|---|---|");
