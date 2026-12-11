@@ -3,6 +3,7 @@
 // makes no network request. Links to pull requests are plain links.
 import path from "node:path";
 import { tryGit } from "./git.js";
+import { sizeLabel, NOTES, fmt, fmtRange } from "./outlook.js";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rng = (a) => (a ? `${a[0]} to ${a[1]}` : "n/a");
@@ -50,7 +51,7 @@ function windowSection(repo, est, url) {
   const info = commitInfo(repo, est.changes.map((c) => c.commit));
   const sizes = SIZES.filter((k) => t.by_size[k]);
   const kpis = `<div class="kpis">
-  <div class="kpi"><div class="label">Changes</div><div class="value">${t.changes}</div><div class="sub">${sizes.map((k) => `${k} ${t.by_size[k]}`).join(", ") || "none"}</div></div>
+  <div class="kpi"><div class="label">Changes</div><div class="value">${t.changes}</div><div class="sub">${sizes.map((k) => `${sizeLabel(k)} ${t.by_size[k]}`).join(", ") || "none"}</div></div>
   <div class="kpi"><div class="label">Full MSL run, clean</div><div class="value">${rng(t.full_run_h)} h</div><div class="sub">adjusted for code health: ${rng(t.adjusted_full_run_h)} h</div></div>
   <div class="kpi"><div class="label">Implementation, agent compute</div><div class="value">${rng(t.agent_compute_h)} h</div><div class="sub">adjusted: ${rng(t.adjusted_agent_compute_h)} h</div></div>
   <div class="kpi"><div class="label">Calendar days, one at a time</div><div class="value">${rng(t.calendar_days_sequential)}</div><div class="sub">not adjusted</div></div>
@@ -60,17 +61,18 @@ function windowSection(repo, est, url) {
     : "";
   const bySize = sizes.map((k) => {
     const cs = est.changes.filter((c) => c.tshirt === k);
-    return `<tr><td><span class="pill">${k}</span></td><td class="num">${cs.length}</td><td class="num">${median(cs.map((c) => c.code_loc))}</td>`
+    return `<tr><td><span class="pill">${sizeLabel(k)}</span></td><td class="num">${cs.length}</td><td class="num">${median(cs.map((c) => c.code_loc))}</td>`
       + `<td class="num">${rng([r1(cs.reduce((a, c) => a + c.full_run_h[0], 0)), r1(cs.reduce((a, c) => a + c.full_run_h[1], 0))])}</td></tr>`;
   }).join("\n");
   const rows = est.changes.map((c) => {
     const i = info.get(c.commit) || { date: "", subject: c.subject };
     const { title, ref } = prCell(i.subject, c.commit, url);
     const debt = c.touched_debt == null ? "n/a" : `${c.touched_debt} <span class="muted">${esc(c.touched_debt_band)}</span>`;
-    return `<tr><td class="num">${esc(i.date)}</td><td>${ref}</td><td>${esc(title)}</td><td><span class="pill">${c.tshirt}${c.outside_calibration ? "*" : ""}</span></td>`
+    return `<tr><td class="num">${esc(i.date)}</td><td>${ref}</td><td>${esc(title)}</td><td><span class="pill">${sizeLabel(c.tshirt)}${c.outside_calibration ? "*" : ""}</span></td>`
       + `<td class="num">${c.code_loc}</td><td class="num">${rng(c.full_run_h)}</td><td class="num">${rng(c.adjusted_full_run_h)}</td><td class="num">${debt}</td></tr>`;
   }).join("\n");
-  return `<h2>Estimate</h2>
+  return `${est.outlook ? outlookHtml(est.outlook) : ""}
+<h2>Estimate detail</h2>
 ${kpis}
 ${outside}
 <h2>By size</h2>
@@ -85,11 +87,50 @@ ${rows}
 </table></div></div>`;
 }
 
+const basis = (b) => `<span class="basis">${b}</span>`;
+
+function outlookHtml(o) {
+  const total = o.sizes.reduce((a, s) => a + s.changes, 0);
+  const s8 = o.supervisors[o.supervisors.length - 1];
+  return `<p class="muted">Every figure carries its basis: ${basis("Measured")} counted from git, ${basis("Estimated")} calculated by the estimator.</p>
+<div class="kpis">
+  <div class="kpi"><div class="label">Changes in the window</div><div class="value">${total}</div><div class="sub">${o.sizes.map((s) => `${s.size} ${s.changes}`).join(", ")} ${basis("Measured")}</div></div>
+  <div class="kpi"><div class="label">Your team</div><div class="value">${o.window_weeks ?? "n/a"} weeks</div><div class="sub">${o.contributors} contributors ${basis("Measured")}</div></div>
+  <div class="kpi hl"><div class="label">With MSL</div><div class="value">${fmtRange(o.msl_estimate.range_h)} h</div><div class="sub">MSL time plus supervisor time ${basis("Estimated")}</div></div>
+  <div class="kpi hl"><div class="label">With ${s8.supervisors} MSL supervisors</div><div class="value">${s8.calendar_weeks[0]} to ${s8.calendar_weeks[1]} weeks</div><div class="sub">${fmtRange(s8.hours)} hours ${basis("Estimated")}</div></div>
+</div>
+<h2>Project history in the window</h2>
+<div class="card"><div class="tablewrap"><table>
+<tr><th></th><th>Value</th><th>Basis</th></tr>
+<tr><td>Contributors</td><td class="num">${o.contributors}</td><td>${basis("Measured")}</td></tr>
+<tr><td>Reviewers</td><td class="muted">not measured: needs pull request data from GitHub; this tool reads only the local clone</td><td></td></tr>
+<tr><td>Average time from pull request to acceptance, by size</td><td class="muted">not measured: needs pull request data from GitHub</td><td></td></tr>
+<tr><td>Changes merged</td><td class="num">${total}</td><td>${basis("Measured")}</td></tr>
+</table></div></div>
+<h2>Changes in the window, by size</h2>
+<div class="card"><div class="tablewrap"><table>
+<tr><th>Size</th><th>Changes</th><th>Median code lines</th><th>Basis</th></tr>
+${o.sizes.map((s) => `<tr><td><span class="pill">${s.size}</span></td><td class="num">${s.changes}</td><td class="num">${s.median_code_lines == null ? "" : fmt(s.median_code_lines)}</td><td>${basis("Measured")}</td></tr>`).join("\n")}
+<tr><td><b>Total</b></td><td class="num"><b>${total}</b></td><td></td><td></td></tr>
+</table></div></div>
+<h2>MSL estimate</h2>
+<div class="card"><p>If those changes were developed with MSL, that would take</p><p class="big num">${fmtRange(o.msl_estimate.range_h)} hours</p><p class="muted">MSL time plus supervisor time. ${basis("Estimated")}</p></div>
+<h2>MSL supervisors</h2>
+<div class="card"><div class="tablewrap"><table>
+<tr><th>MSL supervisors</th><th>Hours</th><th>Calendar weeks</th><th>Basis</th></tr>
+${o.supervisors.map((r) => `<tr><td class="num">${r.supervisors}</td><td class="num">${fmtRange(r.hours)}</td><td class="num">${r.calendar_weeks[0]} to ${r.calendar_weeks[1]}</td><td>${basis("Estimated")}</td></tr>`).join("\n")}
+<tr><td>Your team</td><td></td><td class="num">${o.window_weeks ?? "n/a"}</td><td>${basis("Measured")}</td></tr>
+</table></div>
+<p class="muted">Calendar weeks assume ${o.hours_per_week / 5} hours a day, 5 days a week. Adding supervisors does not scale linearly.</p></div>
+<h2>Notes</h2>
+<div class="card"><ul>${NOTES(o).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+}
+
 function rangeSection(est) {
   const e = est.estimate, a = est.adjusted, s = est.size;
   return `<h2>Estimate: one change</h2>
 <div class="kpis">
-  <div class="kpi"><div class="label">Size</div><div class="value">${esc(s.tshirt)}</div><div class="sub">${s.code_loc} code lines</div></div>
+  <div class="kpi"><div class="label">Size</div><div class="value">${esc(sizeLabel(s.tshirt))}</div><div class="sub">${s.code_loc} code lines</div></div>
   <div class="kpi"><div class="label">Full MSL run, clean</div><div class="value">${rng(e.ai_msl_full_run_hours_clean)} h</div><div class="sub">adjusted for code health: ${rng(a.adjusted_full_run_h)} h</div></div>
   <div class="kpi"><div class="label">Implementation, agent compute</div><div class="value">${rng(e.ai_msl_actual_agent_compute_hours)} h</div><div class="sub">adjusted: ${rng(a.adjusted_agent_compute_h)} h</div></div>
   <div class="kpi"><div class="label">Calendar days</div><div class="value">${rng(e.ai_msl_calendar_days)}</div><div class="sub">not adjusted</div></div>
@@ -171,6 +212,9 @@ const STYLE = `<style>
   .warn b{color:var(--warn)}
   a{color:var(--accent);font-weight:600}
   .muted{color:var(--muted);font-size:13.5px}
+  .kpi.hl{background:var(--accent-soft);border-color:var(--accent-soft-line)}
+  .big{font-size:26px;font-weight:700;color:var(--navy);margin:6px 0}
+  .basis{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--surface-2);white-space:nowrap}
   ul{padding-left:22px;margin:4px 0}
   footer{margin-top:36px;color:var(--muted);font-size:13px}
 </style>`;
@@ -205,7 +249,7 @@ ${STYLE}
 <header>
   <span class="brand">${LOGO}<span class="name">CloudGeometry</span></span>
   <h1>AI-MSL effort estimate: ${esc(name)}, ${esc(shortWhat)}</h1>
-  <p class="lede">Every change in the window, estimated as a clean AI-MSL run, with the code health of the repository. Generated on this machine by msl-estimate. Nothing was sent anywhere.</p>
+  <p class="lede">What the changes in this window would take with AI-MSL, next to what they took your team, with every change estimated as a clean AI-MSL run and the code health of the repository. Generated on this machine by msl-estimate. Nothing was sent anywhere.</p>
 </header>
 ${warn}
 <div class="card"><div class="tablewrap"><table class="meta">
@@ -216,7 +260,7 @@ ${healthSection(health)}
 <h2>How to read this</h2>
 <div class="card"><ul>
 <li>The estimate is model-free: change size from git, mapped to calibrated ranges of measured AI-MSL runs. Ranges are provisional.</li>
-<li>Implementation hours grow smoothly with the code lines of a change; the size label (XS, S, M, L) is for reading only. Calendar days still follow the size label.</li>
+<li>Implementation hours grow smoothly with the code lines of a change; the size label (S, M, L, XL) is for reading only. Calendar days still follow the size label.</li>
 <li>The code-health adjustment changes implementation hours only, by -3% to +5% by the debt of the touched code. Read the health scores as a map of where risk sits, not as a source of hours.</li>
 <li>Changes without code or tests, such as dependency bumps or documentation, are not counted.</li>
 <li>Scores use the same 0 to 100 scales as the AI-MSL assessment. A term that was not measured is left out, never counted as zero.</li>

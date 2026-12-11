@@ -69,3 +69,14 @@ export function estimatePeriod(repo, since, until = null, coeff = loadCoefficien
     },
   };
 }
+
+// People who wrote the changes landed in the window: distinct author emails of
+// the non-merge commits on the line of history in the window. Counted, never named.
+export function contributorsInWindow(repo, since, until = null, ref = null) {
+  const args = ["log", "--no-merges", `--since=${windowBound(since)}`, "--pretty=%ae"];
+  if (until) args.push(`--until=${windowBound(until, true)}`);
+  if (ref) args.push(ref);
+  const emails = new Set();
+  for (const l of git(repo, args).split("\n")) if (l.trim()) emails.add(l.trim().toLowerCase());
+  return emails.size;
+}

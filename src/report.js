@@ -1,6 +1,7 @@
 // The report for the person who ran the tool. It stays on their machine and may
 // name their own directories; the shareable profile is a separate file.
 import { rng } from "./estimate.js";
+import { sizeLabel, SIZE_ORDER, NOTES, fmt, fmtRange } from "./outlook.js";
 
 const pct = (x) => (x == null ? "not measured" : String(x));
 
@@ -48,13 +49,70 @@ export function healthSection(h) {
   return lines.join("\n");
 }
 
+// The client-facing blocks of a window estimate. Every figure says its basis:
+// Measured (counted from git) or Estimated (calculated by the estimator).
+export function outlookSection(o, since, until) {
+  const total = o.sizes.reduce((a, s) => a + s.changes, 0);
+  const s8 = o.supervisors[o.supervisors.length - 1];
+  const L = [
+    "## Summary",
+    "",
+    "| | Value | Detail | Basis |",
+    "|---|---|---|---|",
+    `| Changes in the window | **${total}** | ${o.sizes.map((s) => `${s.size} ${s.changes}`).join(", ")} | Measured |`,
+    `| Your team | **${o.window_weeks ?? "n/a"} weeks** | ${o.contributors} contributors | Measured |`,
+    `| With MSL | **${fmtRange(o.msl_estimate.range_h)} h** | MSL time plus supervisor time | Estimated |`,
+    `| With ${s8.supervisors} MSL supervisors | **${s8.calendar_weeks[0]} to ${s8.calendar_weeks[1]} weeks** | ${fmtRange(s8.hours)} hours | Estimated |`,
+    "",
+    "## Project history in the window",
+    "",
+    "| | Value | Basis |",
+    "|---|---|---|",
+    `| Contributors | ${o.contributors} | Measured |`,
+    "| Reviewers | not measured: needs pull request data from GitHub; this tool reads only the local clone | |",
+    "| Average time from pull request to acceptance, by size | not measured: needs pull request data from GitHub | |",
+    `| Changes merged | ${total} | Measured |`,
+    "",
+    "## Changes in the window, by size",
+    "",
+    "| Size | Changes | Median code lines | Basis |",
+    "|---|---|---|---|",
+    ...o.sizes.map((s) => `| ${s.size} | ${s.changes} | ${s.median_code_lines == null ? "" : fmt(s.median_code_lines)} | Measured |`),
+    `| **Total** | **${total}** | | |`,
+    "",
+    "## MSL estimate",
+    "",
+    "If those changes were developed with MSL, that would take",
+    "",
+    `**${fmtRange(o.msl_estimate.range_h)} hours**`,
+    "",
+    "MSL time plus supervisor time. (Estimated)",
+    "",
+    "## MSL supervisors",
+    "",
+    "| MSL supervisors | Hours | Calendar weeks | Basis |",
+    "|---|---|---|---|",
+    ...o.supervisors.map((r) => `| ${r.supervisors} | ${fmtRange(r.hours)} | ${r.calendar_weeks[0]} to ${r.calendar_weeks[1]} | Estimated |`),
+    `| Your team | | ${o.window_weeks ?? "n/a"} | Measured |`,
+    "",
+    `Calendar weeks assume ${o.hours_per_week / 5} hours a day, 5 days a week. Adding supervisors does not scale linearly.`,
+    "",
+    "## Notes",
+    "",
+    ...NOTES(o).map((n) => `- ${n}`),
+    "",
+  ];
+  void since; void until;
+  return L.join("\n");
+}
+
 export function periodSection(adj, since, until, line = null) {
   const t = adj.totals;
   const lines = [
     `## Estimate: changes landed since ${since}${until ? ` until ${until}` : ""}`,
     "",
     ...(line ? [`Line of history: ${line} (first-parent commits).`, ""] : []),
-    `${t.changes} changes (by size: ${Object.keys(t.by_size).sort().map((k) => `${k} ${t.by_size[k]}`).join(", ")}).`,
+    `${t.changes} changes (by size: ${SIZE_ORDER.filter((k) => t.by_size[k]).map((k) => `${sizeLabel(k)} ${t.by_size[k]}`).join(", ")}).`,
     "",
     ...(t.outside_calibration ? [`${t.outside_calibration} change(s) are larger than any measured change (marked *). Their hours are held at the largest calibrated value, not extrapolated, so the totals may be low for them.`, ""] : []),
     "| | Unadjusted | Adjusted for code health |",
@@ -69,7 +127,7 @@ export function periodSection(adj, since, until, line = null) {
     "|---|---|---|---|---|---|---|",
   ];
   for (const c of adj.changes) {
-    lines.push(`| ${c.commit} | ${c.tshirt}${c.outside_calibration ? "*" : ""} | ${c.touched_debt == null ? "n/a" : `${c.touched_debt} (${c.touched_debt_band})`} | ${c.health_multiplier} | ${rng(c.full_run_h)} | ${rng(c.adjusted_full_run_h)} | ${c.subject.replace(/\|/g, "/")} |`);
+    lines.push(`| ${c.commit} | ${sizeLabel(c.tshirt)}${c.outside_calibration ? "*" : ""} | ${c.touched_debt == null ? "n/a" : `${c.touched_debt} (${c.touched_debt_band})`} | ${c.health_multiplier} | ${rng(c.full_run_h)} | ${rng(c.adjusted_full_run_h)} | ${c.subject.replace(/\|/g, "/")} |`);
   }
   lines.push("");
   return lines.join("\n");
@@ -81,7 +139,7 @@ export function fullReport({ title, periodMd, healthMd }) {
     periodMd, healthMd,
     "## How to read this", "",
     "- The estimate is model-free: change size from git, mapped to calibrated ranges of measured AI-MSL runs. Ranges are provisional.",
-    "- Implementation hours grow smoothly with the code lines of a change, between calibrated anchor points; the size label (XS, S, M, L) is for reading only and does not set the hours. Calendar days still follow the size label.",
+    "- Implementation hours grow smoothly with the code lines of a change, between calibrated anchor points; the size label (S, M, L, XL) is for reading only and does not set the hours. Calendar days still follow the size label.",
     "- The code-health adjustment scales the implementation hours of a change by the debt score of the code it touches (absolute thresholds for complexity, duplication, coupling, ownership and file size, 0-100). Calibrated on measured task times, it is small: -3% to +5% of implementation hours, at most about 2 to 3 percent of a full run. Read the health scores as a map of where risk sits, not as a source of hours.",
     "- Scores use the same 0-100 scales as the AI-MSL assessment. A term that was not measured is left out and the weights of the others are spread; it is never counted as zero.",
     ""].join("\n");

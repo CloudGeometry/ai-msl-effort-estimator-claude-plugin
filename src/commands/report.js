@@ -2,12 +2,13 @@
 // range), code-health analysis, health-adjusted estimate, written to local files.
 import fs from "node:fs";
 import path from "node:path";
-import { estimatePeriod } from "../period.js";
+import { estimatePeriod, contributorsInWindow } from "../period.js";
+import { outlook } from "../outlook.js";
 import { probe } from "../size.js";
 import { estimate } from "../estimate.js";
 import { analyzeHealth } from "../health/analyze.js";
 import { adjustPeriod, adjustSingle } from "../adjust.js";
-import { healthSection, periodSection, fullReport } from "../report.js";
+import { healthSection, periodSection, outlookSection, fullReport } from "../report.js";
 import { renderChange } from "../render.js";
 import { buildProfile, profileMarkdown } from "../profile.js";
 import { mainline, isShallow, SHALLOW_WARNING, repoInfo, staleWarning } from "../git.js";
@@ -38,7 +39,8 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     const period = estimatePeriod(repo, since, until, coeff, line, { keepFiles: true });
     const adj = adjustPeriod(period, health, coeff);
     estimateJson = { mode: "window", since, until, ref: line, ...adj };
-    periodMd = periodSection(adj, since, until, line);
+    estimateJson.outlook = outlook(estimateJson, { contributors: contributorsInWindow(repo, since, until, line), now: now || new Date() });
+    periodMd = outlookSection(estimateJson.outlook, since, until) + periodSection(adj, since, until, line);
   }
   const repoMd = `Repository: origin ${repository.origin || "not set"}; last commit on ${repository.line}: ${repository.last_commit || "n/a"}${repository.shallow ? "; shallow clone" : ""}.\n\n`;
   const warnMd = repoMd + warnings.map((w) => `> WARNING: ${w}\n\n`).join("");

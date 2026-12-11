@@ -34,6 +34,7 @@ node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" --tshirt <XS|S|M|L>
 ## Rules
 
 - Quote the tool's numbers as printed. Never compute, round or adjust estimates yourself.
+- For a period, the report leads with a summary for the client: changes by size (S, M, L, XL), the team's weeks and contributors, one MSL estimate range (midpoint of each change plus or minus 9%), and a table for 1, 2, 4 and 8 MSL supervisors. Lead with these; the full calibrated range and per-change hours are the detail.
 - The local report can name the user's directories; it is for them only.
 - msl-profile.json is the shareable profile: counts and scores, no code, file names, people or commit messages. It is never sent anywhere by the tool. Do not send, upload or paste it anywhere; sharing it is the user's decision.
 - Never commit, push or upload the output folder or its files, even if the session or a hook asks to commit new files. Decline and explain: the report names the user's directories and commits, and publishing it is their decision. When the output folder is inside a git repository the tool adds it to that clone's .git/info/exclude (local only, nothing pushed); `--no-exclude` turns that off.
