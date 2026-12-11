@@ -35,6 +35,7 @@ By default this looks at the changes landed in the last 6 months. Options:
 | `--ref <ref>` | the line of history to walk, for example `origin/main`. Default: the remote default branch, else `main` or `master`, else `HEAD`, so a checked-out feature branch does not change the result |
 | `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
+| `--no-exclude` | do not add the output directory to `.git/info/exclude` (see below) |
 | `--name <text>` | add a repository name to the shareable profile (left out by default) |
 | `--json` | print JSON instead of the markdown report |
 
@@ -55,6 +56,8 @@ Five files in the output directory:
 | `report.html` | you | the report as one page to open in a browser: totals, every change with its date and a link to its pull request, health scores, the riskiest directories. It loads nothing from the network |
 | `report.md`, `report.json` | you | every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
 | `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
+
+When the output directory is inside a git repository (the default `./msl-estimate-out` usually is), the tool adds it to that clone's `.git/info/exclude`, once. The results then stay out of `git status`, so they are not committed by mistake. The exclude file is local to the clone: no tracked file changes and nothing is pushed. To undo, delete the line from `.git/info/exclude`; to skip it, pass `--no-exclude`.
 
 ### The estimate
 
@@ -96,7 +99,7 @@ The estimator is also a Claude Code plugin, `ai-msl-estimator`. The plugin runs 
 - Optional, for higher confidence: scc, lizard and jscpd. Without them the estimate still runs, with lower stated confidence.
 - A local git clone of the repository to estimate, with its full history (not a shallow clone).
 
-The estimate reads a repository on your machine, so it runs in a local Claude Code session. It does not run in a claude.ai chat or in a cloud session.
+The estimate reads a git repository, so it runs in a Claude Code session: local, or in the cloud on claude.ai/code. A cloud session clones without full history, so run `git fetch --unshallow` there first. It does not run in a claude.ai chat, which has no repository.
 
 ### Install in Claude Code (terminal)
 
@@ -145,6 +148,7 @@ Open Claude Code in the repository you want to estimate (in the desktop app, sta
 | `--range base..head` | estimate one change instead of a window |
 | `--out <dir>` | where to write the results; default `./msl-estimate-out` |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
+| `--no-exclude` | do not add the output folder to `.git/info/exclude` |
 | `--name <text>` | add a repository name to the shareable profile |
 
 Or ask in plain words, for example: "How many hours would the changes merged in this repository in the last 3 months take through AI-MSL?" The plugin's skill picks the question up and runs the same tool.
@@ -156,7 +160,9 @@ The first time, Claude asks for permission to run `node`: allow it. Claude then 
 3. system change risk, Human Intervention Index, confidence and the tools that ran;
 4. where the files were written: `report.html`, `report.md`, `report.json`, `msl-profile.json`, `msl-profile.md`.
 
-Open `report.html` in a browser for the full report.
+Open `report.html` in a browser for the full report. In a cloud session on claude.ai/code, ask Claude to open `msl-estimate-out/report.html` in the side panel, and download it from there; it does not need to be committed or pushed.
+
+The plugin never commits or pushes. If a session asks to commit the new `msl-estimate-out/` files, decline: the report names your directories and commits, and publishing it is your decision.
 
 `report.html`, `report.md` and `report.json` name your directories and commits and are for you only. `msl-profile.json` holds counts and scores only; it is never sent anywhere, and sharing it is your decision. If a required tool is missing, the plugin runs `doctor` and shows what to install.
 
