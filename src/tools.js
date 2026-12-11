@@ -1,26 +1,27 @@
-// Detects the optional analysis tools. Nothing is installed or downloaded here.
+// Detects the optional analysis tools. Nothing is installed or downloaded here; for a
+// missing tool it points to that tool's own install instructions.
 import { execLocal } from "./run.js";
 
 export const TOOLS = [
   {
     name: "git", required: true, args: ["--version"],
     why: "reads the change history",
-    install: { macos: "xcode-select --install  (or: brew install git)", linux: "sudo apt-get install -y git" },
+    install: { macos: "see https://git-scm.com/downloads", linux: "see https://git-scm.com/downloads" },
   },
   {
     name: "scc", required: false, args: ["--version"],
     why: "languages, size and complexity per file",
-    install: { macos: "brew install scc", linux: "go install github.com/boyter/scc/v3@latest  (or a release binary from github.com/boyter/scc)" },
+    install: { macos: "see https://github.com/boyter/scc#install", linux: "see https://github.com/boyter/scc#install" },
   },
   {
     name: "lizard", required: false, args: ["--version"],
     why: "function-level cyclomatic complexity",
-    install: { macos: "pipx install lizard  (or: pip3 install --user lizard)", linux: "pipx install lizard  (or: pip3 install --user lizard)" },
+    install: { macos: "see https://github.com/terryyin/lizard#installation", linux: "see https://github.com/terryyin/lizard#installation" },
   },
   {
     name: "jscpd", required: false, args: ["--version"],
     why: "duplicated code",
-    install: { macos: "npm install -g jscpd", linux: "npm install -g jscpd" },
+    install: { macos: "see https://github.com/kucherenko/jscpd#installation", linux: "see https://github.com/kucherenko/jscpd#installation" },
   },
 ];
 
