@@ -35,6 +35,7 @@ test("supervisors: 45% less per doubling, weeks at 40 hours", () => {
   assert.deepEqual(t.map((r) => r.supervisors), [1, 2, 4, 8]);
   assert.deepEqual(t.map((r) => r.hours), [[1476, 1768], [812, 972], [446, 535], [246, 294]]);
   assert.deepEqual(t.map((r) => r.calendar_weeks), [[37, 44], [20, 24], [11, 13], [6, 7]]);
+  assert.deepEqual(supervisorTable([45, 53])[3].calendar_weeks, [0.2, 0.2], "under a week: one decimal, not 0");
   const p = { ...OUTLOOK, DOUBLING_CUT: 0.35 };
   assert.deepEqual(supervisorTable([1000, 1000], p)[1].hours, [650, 650], "the share is a parameter");
 });
