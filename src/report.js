@@ -68,7 +68,7 @@ export function outlookSection(o, since, until) {
     "",
     "| | Value | Basis |",
     "|---|---|---|",
-    `| Contributors | ${o.contributors} | Measured |`,
+    `| Contributors (commit authors, bots left out) | ${o.contributors} | Measured |`,
     "| Reviewers | not measured: needs pull request data from GitHub; this tool reads only the local clone | |",
     "| Average time from pull request to acceptance, by size | not measured: needs pull request data from GitHub | |",
     `| Changes merged | ${total} | Measured |`,

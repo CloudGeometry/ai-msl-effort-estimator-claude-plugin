@@ -9,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { narrowRange, supervisorTable, windowWeeks, bySize, sizeLabel, OUTLOOK } from "../src/outlook.js";
 import { runReport } from "../src/commands/report.js";
-import { contributorsInWindow } from "../src/period.js";
+import { contributorsInWindow, countPeople } from "../src/period.js";
 import { loadCoefficients } from "../src/estimate.js";
 
 test("sizes are shown as S, M, L, XL over the same bands", () => {
@@ -25,9 +25,9 @@ test("narrow range: geometric midpoints summed, plus or minus 9%, under 20% wide
   assert.ok((big.range_h[1] - big.range_h[0]) / big.range_h[0] <= 0.2);
 });
 
-test("the adjusted hours are used when present", () => {
+test("the range uses the unadjusted hours, as the website does", () => {
   const r = narrowRange([{ full_run_h: [1, 1], adjusted_full_run_h: [4, 4] }]);
-  assert.equal(r.midpoint_sum_h, 4);
+  assert.equal(r.midpoint_sum_h, 1);
 });
 
 test("supervisors: 45% less per doubling, weeks at 40 hours", () => {
@@ -93,4 +93,14 @@ test("the report leads with the client-facing blocks, sizes S to XL", () => {
   assert.match(r.html, /<h2>MSL supervisors<\/h2>/);
   assert.doesNotMatch(r.html, /class="pill">XS/);
   assert.match(r.profile ? JSON.stringify(r.profile) : "", /"msl_estimate_hours":\[\d+,\d+\]/);
+});
+
+test("contributors: bots left out, one person with several emails counts once", () => {
+  assert.equal(countPeople([
+    ["ann@corp.com", "Ann Lee"], ["123+annlee@users.noreply.github.com", "Ann Lee"],
+    ["bob@corp.com", "bob"], ["456+bob@users.noreply.github.com", "Robert"],
+    ["49699333+dependabot[bot]@users.noreply.github.com", "dependabot[bot]"],
+    ["41898282+github-actions[bot]@users.noreply.github.com", "github-actions[bot]"],
+    ["cy@corp.com", "Cy"],
+  ]), 3);
 });

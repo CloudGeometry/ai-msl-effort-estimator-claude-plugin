@@ -18,7 +18,9 @@ export const OUTLOOK = { RANGE_PCT: 0.09, DOUBLING_CUT: 0.45, HOURS_PER_WEEK: 40
 // log scale.
 const mid = ([lo, hi]) => Math.sqrt(lo * hi);
 
-export function narrowRange(changes, key = "adjusted_full_run_h", p = OUTLOOK) {
+// Unadjusted hours, so the range is the same as the website (v1), which has no
+// code-health data. The health-adjusted hours stay in the detail.
+export function narrowRange(changes, key = "full_run_h", p = OUTLOOK) {
   const total = changes.reduce((a, c) => a + mid(c[key] || c.full_run_h), 0);
   return { midpoint_sum_h: Math.round(total), range_h: [Math.round(total * (1 - p.RANGE_PCT)), Math.round(total * (1 + p.RANGE_PCT))], range_pct: p.RANGE_PCT };
 }
@@ -56,11 +58,11 @@ export function bySize(changes) {
 
 // Everything the client-facing blocks need, from a window estimate.
 export function outlook(est, { contributors = null, now = new Date(), p = OUTLOOK } = {}) {
-  const narrow = narrowRange(est.changes, "adjusted_full_run_h", p);
+  const narrow = narrowRange(est.changes, "full_run_h", p);
   return {
     sizes: bySize(est.changes),
     msl_estimate: narrow,
-    full_calibrated_range_h: est.totals.adjusted_full_run_h || est.totals.full_run_h,
+    full_calibrated_range_h: est.totals.full_run_h,
     supervisors: supervisorTable(narrow.range_h, p),
     supervisor_doubling_cut: p.DOUBLING_CUT,
     hours_per_week: p.HOURS_PER_WEEK,
@@ -74,7 +76,7 @@ export function outlook(est, { contributors = null, now = new Date(), p = OUTLOO
 export const NOTES = (o) => [
   "We cannot see the time your team spent before the first pull request (planning, discussion with a product manager, working out the task). Time from pull request to acceptance is therefore a lower bound of your team's time.",
   "The estimate treats every change as one of the first changes MSL makes in this project. MSL tunes itself to the project after every change, so later changes take less effort.",
-  `Range: the midpoint of each change's calibrated range, plus or minus ${Math.round(o.msl_estimate.range_pct * 100)}%. The full calibrated range, ${fmt(o.full_calibrated_range_h[0])} to ${fmt(o.full_calibrated_range_h[1])} hours, adjusted for code health, is in the estimate detail and in report.json.`,
+  `Range: the midpoint of each change's calibrated range, plus or minus ${Math.round(o.msl_estimate.range_pct * 100)}%. The full calibrated range, ${fmt(o.full_calibrated_range_h[0])} to ${fmt(o.full_calibrated_range_h[1])} hours, is in the estimate detail and in report.json, next to the hours adjusted for code health.`,
   "Sizes follow the estimator's measured bands, renamed S to XL.",
   `Supervisor rows: one supervisor equals the MSL estimate, and each doubling of supervisors cuts the time by ${Math.round(o.supervisor_doubling_cut * 100)}%. The ${Math.round(o.supervisor_doubling_cut * 100)}% is our working assumption; it is not measured yet.`,
 ];
