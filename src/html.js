@@ -3,7 +3,7 @@
 // makes no network request. Links to pull requests are plain links.
 import path from "node:path";
 import { tryGit } from "./git.js";
-import { sizeLabel, NOTES, fmt, fmtRange } from "./outlook.js";
+import { wk, sizeLabel, NOTES, fmt, fmtRange } from "./outlook.js";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rng = (a) => (a ? `${a[0]} to ${a[1]}` : "n/a");
@@ -97,7 +97,7 @@ function outlookHtml(o) {
   <div class="kpi"><div class="label">Changes in the window</div><div class="value">${total}</div><div class="sub">${o.sizes.map((s) => `${s.size} ${s.changes}`).join(", ")} ${basis("Measured")}</div></div>
   <div class="kpi"><div class="label">Your team</div><div class="value">${o.window_weeks ?? "n/a"} weeks</div><div class="sub">${o.contributors} contributors ${basis("Measured")}</div></div>
   <div class="kpi hl"><div class="label">With MSL</div><div class="value">${fmtRange(o.msl_estimate.range_h)} h</div><div class="sub">MSL time plus supervisor time ${basis("Estimated")}</div></div>
-  <div class="kpi hl"><div class="label">With ${s8.supervisors} MSL supervisors</div><div class="value">${s8.calendar_weeks[0]} to ${s8.calendar_weeks[1]} weeks</div><div class="sub">${fmtRange(s8.hours)} hours ${basis("Estimated")}</div></div>
+  <div class="kpi hl"><div class="label">With ${s8.supervisors} MSL supervisors</div><div class="value">${wk(s8.calendar_weeks)} weeks</div><div class="sub">${fmtRange(s8.hours)} hours ${basis("Estimated")}</div></div>
 </div>
 <h2>Project history in the window</h2>
 <div class="card"><div class="tablewrap"><table>
@@ -118,7 +118,7 @@ ${o.sizes.map((s) => `<tr><td><span class="pill">${s.size}</span></td><td class=
 <h2>MSL supervisors</h2>
 <div class="card"><div class="tablewrap"><table>
 <tr><th>MSL supervisors</th><th>Hours</th><th>Calendar weeks</th><th>Basis</th></tr>
-${o.supervisors.map((r) => `<tr><td class="num">${r.supervisors}</td><td class="num">${fmtRange(r.hours)}</td><td class="num">${r.calendar_weeks[0]} to ${r.calendar_weeks[1]}</td><td>${basis("Estimated")}</td></tr>`).join("\n")}
+${o.supervisors.map((r) => `<tr><td class="num">${r.supervisors}</td><td class="num">${fmtRange(r.hours)}</td><td class="num">${wk(r.calendar_weeks)}</td><td>${basis("Estimated")}</td></tr>`).join("\n")}
 <tr><td>Your team</td><td></td><td class="num">${o.window_weeks ?? "n/a"}</td><td>${basis("Measured")}</td></tr>
 </table></div>
 <p class="muted">Calendar weeks assume ${o.hours_per_week / 5} hours a day, 5 days a week. Adding supervisors does not scale linearly.</p></div>

@@ -1,7 +1,7 @@
 // The report for the person who ran the tool. It stays on their machine and may
 // name their own directories; the shareable profile is a separate file.
 import { rng } from "./estimate.js";
-import { sizeLabel, SIZE_ORDER, NOTES, fmt, fmtRange } from "./outlook.js";
+import { wk, sizeLabel, SIZE_ORDER, NOTES, fmt, fmtRange } from "./outlook.js";
 
 const pct = (x) => (x == null ? "not measured" : String(x));
 
@@ -62,7 +62,7 @@ export function outlookSection(o, since, until) {
     `| Changes in the window | **${total}** | ${o.sizes.map((s) => `${s.size} ${s.changes}`).join(", ")} | Measured |`,
     `| Your team | **${o.window_weeks ?? "n/a"} weeks** | ${o.contributors} contributors | Measured |`,
     `| With MSL | **${fmtRange(o.msl_estimate.range_h)} h** | MSL time plus supervisor time | Estimated |`,
-    `| With ${s8.supervisors} MSL supervisors | **${s8.calendar_weeks[0]} to ${s8.calendar_weeks[1]} weeks** | ${fmtRange(s8.hours)} hours | Estimated |`,
+    `| With ${s8.supervisors} MSL supervisors | **${wk(s8.calendar_weeks)} weeks** | ${fmtRange(s8.hours)} hours | Estimated |`,
     "",
     "## Project history in the window",
     "",
@@ -92,7 +92,7 @@ export function outlookSection(o, since, until) {
     "",
     "| MSL supervisors | Hours | Calendar weeks | Basis |",
     "|---|---|---|---|",
-    ...o.supervisors.map((r) => `| ${r.supervisors} | ${fmtRange(r.hours)} | ${r.calendar_weeks[0]} to ${r.calendar_weeks[1]} | Estimated |`),
+    ...o.supervisors.map((r) => `| ${r.supervisors} | ${fmtRange(r.hours)} | ${wk(r.calendar_weeks)} | Estimated |`),
     `| Your team | | ${o.window_weeks ?? "n/a"} | Measured |`,
     "",
     `Calendar weeks assume ${o.hours_per_week / 5} hours a day, 5 days a week. Adding supervisors does not scale linearly.`,

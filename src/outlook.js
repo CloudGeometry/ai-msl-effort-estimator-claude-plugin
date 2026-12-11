@@ -23,11 +23,14 @@ export function narrowRange(changes, key = "adjusted_full_run_h", p = OUTLOOK) {
   return { midpoint_sum_h: Math.round(total), range_h: [Math.round(total * (1 - p.RANGE_PCT)), Math.round(total * (1 + p.RANGE_PCT))], range_pct: p.RANGE_PCT };
 }
 
+// Whole weeks; under one week, one decimal (never 0 for work that takes time).
+export const weeks = (w) => (w >= 1 ? Math.round(w) : Math.max(0.1, Math.round(w * 10) / 10));
+
 export function supervisorTable(range, p = OUTLOOK) {
   return p.SUPERVISORS.map((n) => {
     const f = Math.pow(1 - p.DOUBLING_CUT, Math.log2(n));
     const hours = [Math.round(range[0] * f), Math.round(range[1] * f)];
-    return { supervisors: n, hours, calendar_weeks: hours.map((h) => Math.round(h / p.HOURS_PER_WEEK)) };
+    return { supervisors: n, hours, calendar_weeks: hours.map((h) => weeks(h / p.HOURS_PER_WEEK)) };
   });
 }
 
@@ -78,3 +81,4 @@ export const NOTES = (o) => [
 
 export const fmt = (x) => (x == null ? "n/a" : Math.round(x).toLocaleString("en-US"));
 export const fmtRange = (r) => `${fmt(r[0])} to ${fmt(r[1])}`;
+export const wk = (w) => (w[0] === w[1] ? String(w[0]) : `${w[0]} to ${w[1]}`);
