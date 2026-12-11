@@ -54,11 +54,26 @@ Five files in the output directory:
 
 | File | For | Contents |
 |---|---|---|
-| `report.html` | you | the report as one page to open in a browser: totals, every change with its date and a link to its pull request, health scores, the riskiest directories. It loads nothing from the network |
-| `report.md`, `report.json` | you | every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
+| `report.html` | you | the report as one page to open in a browser: the summary for a client (see below), every change with its date and a link to its pull request, health scores, the riskiest directories. It loads nothing from the network |
+| `report.md`, `report.json` | you | the same summary, every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
 | `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
 
 When the output directory is inside a git repository (the default `./msl-estimate-out` usually is), the tool adds it to that clone's `.git/info/exclude`, once. The results then stay out of `git status`, so they are not committed by mistake. The exclude file is local to the clone: no tracked file changes and nothing is pushed. To undo, delete the line from `.git/info/exclude`; to skip it, pass `--no-exclude`.
+
+### The summary
+
+For a window the report leads with a summary in the client's terms. Every figure says its basis: **Measured** (counted from git) or **Estimated** (calculated).
+
+| Block | What it shows |
+|---|---|
+| Summary | changes in the window by size, your team (weeks in the window, contributors), the MSL estimate, the weeks with 8 MSL supervisors |
+| Project history | contributors in the window (distinct commit authors, counted, never named). Reviewers and time from pull request to acceptance need pull request data from GitHub, which this tool does not read, so they show as not measured |
+| Changes by size | count and median code lines for S, M, L, XL |
+| MSL estimate | one range for all changes: the midpoint of each change's calibrated range (geometric mean, as the calibration is on a log scale), summed, plus or minus 9%. Max minus min stays under 20% of min. The midpoints use the hours adjusted for code health. The full calibrated range stays in the detail and in `report.json` |
+| MSL supervisors | hours and calendar weeks with 1, 2, 4 and 8 supervisors. One supervisor equals the MSL estimate; each doubling cuts the time by 45%, a working assumption that is not measured yet. Weeks are hours over 40 (8 hours a day, 5 days a week), next to the window's weeks |
+| Notes | the time before the first pull request is not visible, so the team's time is a lower bound; the estimate treats every change as one of the first MSL makes in the project |
+
+The 9%, the 45% and the 40 hours are parameters in `src/outlook.js`.
 
 ### The estimate
 
@@ -66,7 +81,7 @@ Run it on a full clone. On a shallow clone the tool warns: history is cut off, s
 
 The report starts with where the history comes from: the origin (shown without any user name, password or token) and the date of the last commit on the main line. If that commit is more than 30 days old, the tool warns that the folder may be a fork or an old clone that is behind. The tool reads this from the local clone; it does not contact the origin.
 
-Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and labelled with a size: XS (under 30 lines), S (30 to 150), M (150 to 1000), L (1000 or more). Hours grow smoothly with the line count, so two changes of 994 and 1037 lines get nearly the same estimate even though one is M and the other L. Calendar days still follow the size label. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
+Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and labelled with a size: S (under 30 lines), M (30 to 150), L (150 to 1000), XL (1000 or more). Hours grow smoothly with the line count, so two changes of 994 and 1037 lines get nearly the same estimate even though one is L and the other XL. Calendar days still follow the size label. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
 
 The health adjustment scales the implementation hours of each change by the debt score of the code it touches. The debt score uses absolute thresholds for function complexity, duplication, temporal coupling, ownership and file size. The fixed pipeline hours and calendar days are not adjusted. The unadjusted estimate is always shown next to the adjusted one.
 

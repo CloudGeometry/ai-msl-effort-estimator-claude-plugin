@@ -1,0 +1,80 @@
+// The client-facing view of a window estimate: size names S to XL, one narrow
+// range for all changes, and how the time splits over 1, 2, 4 and 8 MSL
+// supervisors. Arithmetic on the per-change estimate only; no new calibration.
+
+// Size names in reports. The bands are the calibrated XS, S, M, L (same line
+// borders and hours); reports show them as S, M, L, XL.
+export const SIZE_LABEL = { XS: "S", S: "M", M: "L", L: "XL" };
+export const SIZE_ORDER = ["XS", "S", "M", "L"];
+export const sizeLabel = (k) => SIZE_LABEL[k] || k;
+
+// Parameters. RANGE_PCT: the narrow range is the sum of per-change midpoints,
+// plus or minus this share (9% keeps max - min under 20% of min).
+// DOUBLING_CUT: each doubling of supervisors cuts the time by this share
+// (working assumption, not measured). HOURS_PER_WEEK: 8 hours, 5 days.
+export const OUTLOOK = { RANGE_PCT: 0.09, DOUBLING_CUT: 0.45, HOURS_PER_WEEK: 40, SUPERVISORS: [1, 2, 4, 8] };
+
+// The midpoint of a calibrated range: geometric mean, as the calibration is on a
+// log scale.
+const mid = ([lo, hi]) => Math.sqrt(lo * hi);
+
+export function narrowRange(changes, key = "adjusted_full_run_h", p = OUTLOOK) {
+  const total = changes.reduce((a, c) => a + mid(c[key] || c.full_run_h), 0);
+  return { midpoint_sum_h: Math.round(total), range_h: [Math.round(total * (1 - p.RANGE_PCT)), Math.round(total * (1 + p.RANGE_PCT))], range_pct: p.RANGE_PCT };
+}
+
+export function supervisorTable(range, p = OUTLOOK) {
+  return p.SUPERVISORS.map((n) => {
+    const f = Math.pow(1 - p.DOUBLING_CUT, Math.log2(n));
+    const hours = [Math.round(range[0] * f), Math.round(range[1] * f)];
+    return { supervisors: n, hours, calendar_weeks: hours.map((h) => Math.round(h / p.HOURS_PER_WEEK)) };
+  });
+}
+
+export function windowWeeks(since, until, now = new Date()) {
+  const a = Date.parse(String(since).slice(0, 10) + "T00:00:00Z");
+  const b = until ? Date.parse(String(until).slice(0, 10) + "T00:00:00Z") + 86400000 : now.getTime();
+  if (!(b > a)) return null;
+  return Math.round((b - a) / (7 * 86400000));
+}
+
+function median(xs) {
+  const s = [...xs].sort((a, b) => a - b);
+  if (!s.length) return null;
+  return s.length % 2 ? s[(s.length - 1) / 2] : Math.round((s[s.length / 2 - 1] + s[s.length / 2]) / 2);
+}
+
+export function bySize(changes) {
+  return SIZE_ORDER.map((k) => {
+    const cs = changes.filter((c) => c.tshirt === k);
+    return { size: sizeLabel(k), changes: cs.length, median_code_lines: median(cs.map((c) => c.code_loc)) };
+  });
+}
+
+// Everything the client-facing blocks need, from a window estimate.
+export function outlook(est, { contributors = null, now = new Date(), p = OUTLOOK } = {}) {
+  const narrow = narrowRange(est.changes, "adjusted_full_run_h", p);
+  return {
+    sizes: bySize(est.changes),
+    msl_estimate: narrow,
+    full_calibrated_range_h: est.totals.adjusted_full_run_h || est.totals.full_run_h,
+    supervisors: supervisorTable(narrow.range_h, p),
+    supervisor_doubling_cut: p.DOUBLING_CUT,
+    hours_per_week: p.HOURS_PER_WEEK,
+    window_weeks: windowWeeks(est.since, est.until, now),
+    contributors,
+    reviewers: null,
+    pr_to_acceptance_days_by_size: null,
+  };
+}
+
+export const NOTES = (o) => [
+  "We cannot see the time your team spent before the first pull request (planning, discussion with a product manager, working out the task). Time from pull request to acceptance is therefore a lower bound of your team's time.",
+  "The estimate treats every change as one of the first changes MSL makes in this project. MSL tunes itself to the project after every change, so later changes take less effort.",
+  `Range: the midpoint of each change's calibrated range, plus or minus ${Math.round(o.msl_estimate.range_pct * 100)}%. The full calibrated range, ${fmt(o.full_calibrated_range_h[0])} to ${fmt(o.full_calibrated_range_h[1])} hours, adjusted for code health, is in the estimate detail and in report.json.`,
+  "Sizes follow the estimator's measured bands, renamed S to XL.",
+  `Supervisor rows: one supervisor equals the MSL estimate, and each doubling of supervisors cuts the time by ${Math.round(o.supervisor_doubling_cut * 100)}%. The ${Math.round(o.supervisor_doubling_cut * 100)}% is our working assumption; it is not measured yet.`,
+];
+
+export const fmt = (x) => (x == null ? "n/a" : Math.round(x).toLocaleString("en-US"));
+export const fmtRange = (r) => `${fmt(r[0])} to ${fmt(r[1])}`;
