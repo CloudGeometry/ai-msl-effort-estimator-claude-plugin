@@ -62,18 +62,27 @@ When the output directory is inside a git repository (the default `./msl-estimat
 
 ### The summary
 
-For a window the report leads with a summary in the client's terms. Every figure says its basis: **Measured** (counted from git) or **Estimated** (calculated).
+The summary is the same on the website and in the Claude Code plugin: one file renders it in both (`src/summary.cjs` here, `web/summary.js` on the website), and both test it against the same cases. It has seven numbered blocks under six cards. Every figure says its basis: **Measured** (counted from git or GitHub) or **Estimated** (calculated). A figure a tool cannot measure says so and is never guessed.
 
 | Block | What it shows |
 |---|---|
-| Summary | changes in the window by size, your team (weeks in the window, contributors), the MSL estimate, the weeks with 8 MSL supervisors |
-| Project history | contributors: the authors of the counted changes (for a merged branch, of its commits), counted, never named; bots left out, one person with several emails counted once. The website counts the same way. Reviewers and time from pull request to acceptance need pull request data from GitHub, which this tool does not read, so they show as not measured |
-| Changes by size | count and median code lines for S, M, L, XL |
-| MSL estimate | one range for all changes: the midpoint of each change's calibrated range (geometric mean, as the calibration is on a log scale), summed, plus or minus 9%. Max minus min stays under 20% of min. The midpoints use the unadjusted hours, as the website (v1) does; the hours adjusted for code health and the full calibrated range stay in the detail and in `report.json` |
-| MSL supervisors | hours and calendar weeks with 1, 2, 4 and 8 supervisors. One supervisor equals the MSL estimate; each doubling cuts the time by 45%, a working assumption that is not measured yet. Weeks are hours over 40 (8 hours a day, 5 days a week), next to the window's weeks |
-| Notes | the time before the first pull request is not visible, so the team's time is a lower bound; the estimate treats every change as one of the first MSL makes in the project |
+| Cards | project complexity and readiness for AI development (1 to 10), changes in the period by size, your team (weeks, contributors, reviewers), the MSL estimate, the weeks with 8 MSL supervisors |
+| 1. Project complexity | 1 to 10, the mean of three dimensions. Size: code files on a log scale (10 files 1, 100 files 4, 1,000 files 7, 10,000 files 10). Code complexity: the share of high and critical complexity findings (10 at 30%). Coupling: the share of high and critical coupling findings (10 at 60%) |
+| 2. Readiness for AI development | 1 to 10, the mean of four factors. Hotspots: directories with change risk above 70 (0 at 30% of directories). Technical debt: high and critical findings (0 at 40%). Tests: test files per code file (10 at one each). Ownership: high and critical ownership findings (0 at 30%). Dependencies are listed, not scored |
+| 3. Project history | contributors (the authors of the counted changes, for a merged branch of its commits; bots left out, one person with several emails counted once), reviewers (distinct people who reviewed their pull requests), changes merged, and the average days from opening a pull request to its merge, by size |
+| 4. Changes by size | changes and median code lines for S, M, L and XL |
+| 5. MSL estimate | one range for all changes: the midpoint of each change's calibrated range (geometric mean, as the calibration is on a log scale), summed, plus or minus 9%. Max minus min stays under 20% of min |
+| 6. MSL supervisors | hours and calendar weeks with 1, 2, 4 and 8 supervisors. One supervisor equals the MSL estimate; each doubling cuts the time by 45%, a working assumption that is not measured yet. Weeks are hours over 40 (8 hours a day, 5 days a week), next to the team's weeks |
+| 7. Notes | what the figures can and cannot see |
 
-The 9%, the 45% and the 40 hours are parameters in `src/outlook.js`.
+The 1 to 10 formulas are working formulas, not calibrated yet. What each tool can measure:
+
+| | Website | Plugin |
+|---|---|---|
+| Changes, sizes, hours, supervisors, contributors | yes | yes, the same figures |
+| Size and tests (from the file list) | yes | yes, the same figures |
+| Code complexity, coupling, hotspots, debt, ownership, frameworks: so the two scores | no: they need the code analysis of the plugin | yes |
+| Reviewers, days from pull request to merge | with a token | no: the plugin reads only the local clone |
 
 ### The estimate
 

@@ -88,12 +88,16 @@ test("the report leads with the client-facing blocks, sizes S to XL", () => {
   assert.equal(o.contributors, 2, "the first commit of the repository has nothing to compare with and is not a change");
   assert.equal(o.window_weeks, 8);
   assert.deepEqual(o.supervisors.map((s) => s.supervisors), [1, 2, 4, 8]);
-  const order = ["## Summary", "## Project history in the window", "## Changes in the window, by size", "## MSL estimate", "## MSL supervisors", "## Notes", "## Estimate: changes landed"];
+  const order = ["# AI-MSL project estimate:", "## 1. Project complexity", "## 2. Readiness for AI development", "## 3. Project history, last 2 months", "## 4. Changes in the last 2 months, by size", "## 5. MSL estimate", "## 6. MSL supervisors", "## 7. Notes", "# Detail", "## Estimate: changes landed"];
   const at = order.map((h) => r.md.indexOf(h));
   assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `block order: ${at}`);
   assert.match(r.md, /\| With MSL \| \*\*[\d,]+ to [\d,]+ h\*\* \| MSL time plus supervisor time \| Estimated \|/);
+  assert.match(r.md, /\| Project complexity \| (\*\*\d+ \/ 10\*\*|n\/a) \|/);
+  assert.match(r.md, /\| Size \| 1 \/ 10 \| 4 code files and 0 test files in 1 directory, 1 language \(Python\) \|/);
+  assert.equal(o.complexity.size, 1);
   assert.doesNotMatch(r.md, /\bXS\b/);
-  assert.match(r.html, /<h2>MSL supervisors<\/h2>/);
+  assert.match(r.html, /<h2>6\. MSL supervisors<\/h2>/);
+  assert.match(r.html, /<div class="kpis six">/);
   assert.doesNotMatch(r.html, /class="pill">XS/);
   assert.match(r.profile ? JSON.stringify(r.profile) : "", /"msl_estimate_hours":\[\d+,\d+\]/);
 });
@@ -106,4 +110,20 @@ test("contributors: bots left out, one person with several emails counts once", 
     ["41898282+github-actions[bot]@users.noreply.github.com", "github-actions[bot]"],
     ["cy@corp.com", "Cy"],
   ]), 3);
+});
+
+test("scores 1 to 10: working formulas, a missing input leaves the score out", async () => {
+  const { summary: S } = await import("../src/client.js");
+  const f = (critical, high, medium, low) => ({ critical, high, medium, low });
+  const p = { code_files: 1000, test_files: 500, directories: 100, languages: ["TypeScript"],
+    complexity: f(10, 50, 100, 140), coupling: f(0, 30, 30, 40), ownership: f(0, 0, 10, 10),
+    debt: { critical: 10, high: 80, total: 600 }, hotspots: { count: 15, of: 100 } };
+  assert.deepEqual(S.complexity(p), { score: 7, size: 7, complexity: 7, coupling: 6 });
+  assert.deepEqual(S.readiness(p), { score: 7, hotspots: 6, debt: 7, tests: 6, ownership: 10 });
+  assert.deepEqual(S.complexity({ ...p, coupling: null }).score, null);
+  assert.equal(S.complexity({ code_files: 10 }).size, 1);
+  assert.equal(S.complexity({ code_files: 100000 }).size, 10);
+  assert.equal(S.months("2026-09-07", "2026-12-06"), "3 months");
+  assert.equal(S.months("2026-11-12", "2026-12-11"), "1 month");
+  assert.equal(S.months("2026-11-01", "2026-11-20"), null);
 });

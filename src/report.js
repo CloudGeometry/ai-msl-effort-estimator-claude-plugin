@@ -2,7 +2,7 @@
 // name their own directories; the shareable profile is a separate file.
 import { showBound } from "./period.js";
 import { rng } from "./estimate.js";
-import { wk, sizeLabel, SIZE_ORDER, NOTES, fmt, fmtRange } from "./outlook.js";
+import { sizeLabel, SIZE_ORDER } from "./outlook.js";
 
 const pct = (x) => (x == null ? "not measured" : String(x));
 
@@ -50,63 +50,6 @@ export function healthSection(h) {
   return lines.join("\n");
 }
 
-// The client-facing blocks of a window estimate. Every figure says its basis:
-// Measured (counted from git) or Estimated (calculated by the estimator).
-export function outlookSection(o, since, until) {
-  const total = o.sizes.reduce((a, s) => a + s.changes, 0);
-  const s8 = o.supervisors[o.supervisors.length - 1];
-  const L = [
-    "## Summary",
-    "",
-    "| | Value | Detail | Basis |",
-    "|---|---|---|---|",
-    `| Changes in the window | **${total}** | ${o.sizes.map((s) => `${s.size} ${s.changes}`).join(", ")} | Measured |`,
-    `| Your team | **${o.window_weeks ?? "n/a"} weeks** | ${o.contributors} contributor${o.contributors === 1 ? "" : "s"} | Measured |`,
-    `| With MSL | **${fmtRange(o.msl_estimate.range_h)} h** | MSL time plus supervisor time | Estimated |`,
-    `| With ${s8.supervisors} MSL supervisors | **${wk(s8.calendar_weeks)} weeks** | ${fmtRange(s8.hours)} hours | Estimated |`,
-    "",
-    "## Project history in the window",
-    "",
-    "| | Value | Basis |",
-    "|---|---|---|",
-    `| Contributors (authors of the changes, bots left out) | ${o.contributors} | Measured |`,
-    "| Reviewers | not measured: needs pull request data from GitHub; this tool reads only the local clone | |",
-    "| Average time from pull request to acceptance, by size | not measured: needs pull request data from GitHub | |",
-    `| Changes merged | ${total} | Measured |`,
-    "",
-    "## Changes in the window, by size",
-    "",
-    "| Size | Changes | Median code lines | Basis |",
-    "|---|---|---|---|",
-    ...o.sizes.map((s) => `| ${s.size} | ${s.changes} | ${s.median_code_lines == null ? "" : fmt(s.median_code_lines)} | Measured |`),
-    `| **Total** | **${total}** | | |`,
-    "",
-    "## MSL estimate",
-    "",
-    "If those changes were developed with MSL, that would take",
-    "",
-    `**${fmtRange(o.msl_estimate.range_h)} hours**`,
-    "",
-    "MSL time plus supervisor time. (Estimated)",
-    "",
-    "## MSL supervisors",
-    "",
-    "| MSL supervisors | Hours | Calendar weeks | Basis |",
-    "|---|---|---|---|",
-    ...o.supervisors.map((r) => `| ${r.supervisors} | ${fmtRange(r.hours)} | ${wk(r.calendar_weeks)} | Estimated |`),
-    `| Your team | | ${o.window_weeks ?? "n/a"} | Measured |`,
-    "",
-    `Calendar weeks assume ${o.hours_per_week / 5} hours a day, 5 days a week. Adding supervisors does not scale linearly.`,
-    "",
-    "## Notes",
-    "",
-    ...NOTES(o).map((n) => `- ${n}`),
-    "",
-  ];
-  void since; void until;
-  return L.join("\n");
-}
-
 export function periodSection(adj, since, until, line = null) {
   const t = adj.totals;
   const lines = [
@@ -134,9 +77,8 @@ export function periodSection(adj, since, until, line = null) {
   return lines.join("\n");
 }
 
-export function fullReport({ title, periodMd, healthMd }) {
-  return [`# ${title}`, "",
-    "Generated on this machine by msl-estimate. Nothing was sent anywhere.", "",
+export function fullReport({ title, summaryMd = null, periodMd, healthMd }) {
+  return [...(summaryMd ? [summaryMd, "---", "", "# Detail", ""] : [`# ${title}`, "", "Generated on this machine by msl-estimate. Nothing was sent anywhere.", ""]),
     periodMd, healthMd,
     "## How to read this", "",
     "- The estimate is model-free: change size from git, mapped to calibrated ranges of measured AI-MSL runs. Ranges are provisional.",
