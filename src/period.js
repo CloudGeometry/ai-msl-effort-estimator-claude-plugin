@@ -70,13 +70,36 @@ export function estimatePeriod(repo, since, until = null, coeff = loadCoefficien
   };
 }
 
-// People who wrote the changes landed in the window: distinct author emails of
-// the non-merge commits on the line of history in the window. Counted, never named.
+// People who wrote the changes landed in the window: authors of the non-merge
+// commits on the line of history in the window. Counted, never named. Bots are left
+// out, and one person with several emails counts once: emails that share an author
+// name, or a GitHub noreply address with the same login, are one person.
 export function contributorsInWindow(repo, since, until = null, ref = null) {
-  const args = ["log", "--no-merges", `--since=${windowBound(since)}`, "--pretty=%ae"];
+  const args = ["log", "--no-merges", `--since=${windowBound(since)}`, "--pretty=%ae%x09%an"];
   if (until) args.push(`--until=${windowBound(until, true)}`);
   if (ref) args.push(ref);
-  const emails = new Set();
-  for (const l of git(repo, args).split("\n")) if (l.trim()) emails.add(l.trim().toLowerCase());
-  return emails.size;
+  return countPeople(git(repo, args).split("\n").filter((l) => l.trim()).map((l) => l.split("\t")));
+}
+
+const isBot = (email, name) => /\[bot\]|^bot@|-bot@|\bbot\b/i.test(`${email} ${name}`);
+const noreplyLogin = (email) => { const m = email.match(/^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i); return m ? m[1] : null; };
+
+export function countPeople(pairs) {
+  const parent = new Map();
+  const find = (k) => { while (parent.get(k) !== k) { parent.set(k, parent.get(parent.get(k))); k = parent.get(k); } return k; };
+  const add = (k) => { if (!parent.has(k)) parent.set(k, k); return k; };
+  const join = (a, b) => { parent.set(find(add(a)), find(add(b))); };
+  for (const [email = "", name = ""] of pairs) {
+    const e = email.trim().toLowerCase(), n = name.trim().toLowerCase();
+    if (!e || isBot(e, n)) continue;
+    const keys = [`e:${e}`];
+    if (n) keys.push(`n:${n}`);
+    const login = noreplyLogin(e);
+    if (login) keys.push(`n:${login}`);
+    add(keys[0]);
+    for (const k of keys.slice(1)) join(keys[0], k);
+  }
+  const roots = new Set();
+  for (const k of parent.keys()) if (k.startsWith("e:")) roots.add(find(k));
+  return roots.size;
 }

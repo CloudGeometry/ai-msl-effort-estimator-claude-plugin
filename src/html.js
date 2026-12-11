@@ -102,7 +102,7 @@ function outlookHtml(o) {
 <h2>Project history in the window</h2>
 <div class="card"><div class="tablewrap"><table>
 <tr><th></th><th>Value</th><th>Basis</th></tr>
-<tr><td>Contributors</td><td class="num">${o.contributors}</td><td>${basis("Measured")}</td></tr>
+<tr><td>Contributors (commit authors, bots left out)</td><td class="num">${o.contributors}</td><td>${basis("Measured")}</td></tr>
 <tr><td>Reviewers</td><td class="muted">not measured: needs pull request data from GitHub; this tool reads only the local clone</td><td></td></tr>
 <tr><td>Average time from pull request to acceptance, by size</td><td class="muted">not measured: needs pull request data from GitHub</td><td></td></tr>
 <tr><td>Changes merged</td><td class="num">${total}</td><td>${basis("Measured")}</td></tr>
