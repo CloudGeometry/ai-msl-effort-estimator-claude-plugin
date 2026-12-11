@@ -1,5 +1,6 @@
 // The report for the person who ran the tool. It stays on their machine and may
 // name their own directories; the shareable profile is a separate file.
+import { showBound } from "./period.js";
 import { rng } from "./estimate.js";
 import { wk, sizeLabel, SIZE_ORDER, NOTES, fmt, fmtRange } from "./outlook.js";
 
@@ -68,7 +69,7 @@ export function outlookSection(o, since, until) {
     "",
     "| | Value | Basis |",
     "|---|---|---|",
-    `| Contributors (commit authors, bots left out) | ${o.contributors} | Measured |`,
+    `| Contributors (authors of the changes, bots left out) | ${o.contributors} | Measured |`,
     "| Reviewers | not measured: needs pull request data from GitHub; this tool reads only the local clone | |",
     "| Average time from pull request to acceptance, by size | not measured: needs pull request data from GitHub | |",
     `| Changes merged | ${total} | Measured |`,
@@ -109,7 +110,7 @@ export function outlookSection(o, since, until) {
 export function periodSection(adj, since, until, line = null) {
   const t = adj.totals;
   const lines = [
-    `## Estimate: changes landed since ${since}${until ? ` until ${until}` : ""}`,
+    `## Estimate: changes landed since ${showBound(since)}${until ? ` until ${showBound(until)}` : ""}`,
     "",
     ...(line ? [`Line of history: ${line} (first-parent commits).`, ""] : []),
     `${t.changes} changes (by size: ${SIZE_ORDER.filter((k) => t.by_size[k]).map((k) => `${sizeLabel(k)} ${t.by_size[k]}`).join(", ")}).`,
