@@ -7,8 +7,10 @@ import { estimate, loadCoefficients, round1 } from "./estimate.js";
 
 // A bare date ("2026-08-11") means the whole day: git would otherwise take the
 // current time of day, so the same window would give different changes by run time.
+// A date alone is a whole day in UTC, so a window means the same on any computer and
+// the same as on the website (v1).
 export function windowBound(value, end = false) {
-  if (value && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return `${value.trim()} ${end ? "23:59:59" : "00:00:00"}`;
+  if (value && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return `${value.trim()} ${end ? "23:59:59" : "00:00:00"} +0000`;
   return value;
 }
 
@@ -70,15 +72,20 @@ export function estimatePeriod(repo, since, until = null, coeff = loadCoefficien
   };
 }
 
-// People who wrote the changes landed in the window: authors of the non-merge
-// commits on the line of history in the window. Counted, never named. Bots are left
-// out, and one person with several emails counts once: emails that share an author
-// name, or a GitHub noreply address with the same login, are one person.
-export function contributorsInWindow(repo, since, until = null, ref = null) {
-  const args = ["log", "--no-merges", `--since=${windowBound(since)}`, "--pretty=%ae%x09%an"];
-  if (until) args.push(`--until=${windowBound(until, true)}`);
-  if (ref) args.push(ref);
-  return countPeople(git(repo, args).split("\n").filter((l) => l.trim()).map((l) => l.split("\t")));
+// People who wrote the counted changes: for each change, the authors of the
+// non-merge commits it brings (h^1..h: the commit itself, or the commits of a merged
+// branch). Counted, never named. Bots are left out, and one person with several emails
+// counts once: emails that share an author name, or a GitHub noreply address with the
+// same login, are one person. The website (v1) counts the same way.
+export function contributorsOfChanges(repo, commits) {
+  const pairs = [];
+  for (const h of commits) {
+    let out = "";
+    try { out = git(repo, ["log", "--no-merges", "--pretty=%ae%x09%an", `${h}^1..${h}`]); }
+    catch { out = git(repo, ["log", "-1", "--pretty=%ae%x09%an", h]); }   // the first commit of a repository
+    for (const l of out.split("\n")) if (l.trim()) pairs.push(l.split("\t"));
+  }
+  return countPeople(pairs);
 }
 
 const isBot = (email, name) => /\[bot\]|^bot@|-bot@|\bbot\b/i.test(`${email} ${name}`);

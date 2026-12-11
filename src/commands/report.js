@@ -2,7 +2,7 @@
 // range), code-health analysis, health-adjusted estimate, written to local files.
 import fs from "node:fs";
 import path from "node:path";
-import { estimatePeriod, contributorsInWindow } from "../period.js";
+import { estimatePeriod, contributorsOfChanges } from "../period.js";
 import { outlook } from "../outlook.js";
 import { probe } from "../size.js";
 import { estimate } from "../estimate.js";
@@ -39,7 +39,7 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     const period = estimatePeriod(repo, since, until, coeff, line, { keepFiles: true });
     const adj = adjustPeriod(period, health, coeff);
     estimateJson = { mode: "window", since, until, ref: line, ...adj };
-    estimateJson.outlook = outlook(estimateJson, { contributors: contributorsInWindow(repo, since, until, line), now: now || new Date() });
+    estimateJson.outlook = outlook(estimateJson, { contributors: contributorsOfChanges(repo, adj.changes.map((c) => c.commit)), now: now || new Date() });
     periodMd = outlookSection(estimateJson.outlook, since, until) + periodSection(adj, since, until, line);
   }
   const repoMd = `Repository: origin ${repository.origin || "not set"}; last commit on ${repository.line}: ${repository.last_commit || "n/a"}${repository.shallow ? "; shallow clone" : ""}.\n\n`;

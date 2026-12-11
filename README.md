@@ -30,7 +30,7 @@ By default this looks at the changes landed in the last 6 months. Options:
 
 | Option | Meaning |
 |---|---|
-| `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago"); a bare date covers the whole day |
+| `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago"); a bare date covers the whole day in UTC |
 | `--range base..head` | estimate one change instead of a window |
 | `--ref <ref>` | the line of history to walk, for example `origin/main`. Default: the remote default branch, else `main` or `master`, else `HEAD`, so a checked-out feature branch does not change the result |
 | `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
@@ -67,7 +67,7 @@ For a window the report leads with a summary in the client's terms. Every figure
 | Block | What it shows |
 |---|---|
 | Summary | changes in the window by size, your team (weeks in the window, contributors), the MSL estimate, the weeks with 8 MSL supervisors |
-| Project history | contributors in the window (distinct commit authors, counted, never named; bots left out, one person with several emails counted once). Reviewers and time from pull request to acceptance need pull request data from GitHub, which this tool does not read, so they show as not measured |
+| Project history | contributors: the authors of the counted changes (for a merged branch, of its commits), counted, never named; bots left out, one person with several emails counted once. The website counts the same way. Reviewers and time from pull request to acceptance need pull request data from GitHub, which this tool does not read, so they show as not measured |
 | Changes by size | count and median code lines for S, M, L, XL |
 | MSL estimate | one range for all changes: the midpoint of each change's calibrated range (geometric mean, as the calibration is on a log scale), summed, plus or minus 9%. Max minus min stays under 20% of min. The midpoints use the unadjusted hours, as the website (v1) does; the hours adjusted for code health and the full calibrated range stay in the detail and in `report.json` |
 | MSL supervisors | hours and calendar weeks with 1, 2, 4 and 8 supervisors. One supervisor equals the MSL estimate; each doubling cuts the time by 45%, a working assumption that is not measured yet. Weeks are hours over 40 (8 hours a day, 5 days a week), next to the window's weeks |
@@ -162,7 +162,7 @@ Open Claude Code in the repository you want to estimate (in the desktop app, sta
 | Argument | Meaning |
 |---|---|
 | repository path | the repository to estimate; default: the current folder |
-| `--since <date>`, `--until <date>` | the time window; default: the last 6 months. A bare date covers the whole day |
+| `--since <date>`, `--until <date>` | the time window; default: the last 6 months. A bare date covers the whole day in UTC |
 | `--range base..head` | estimate one change instead of a window |
 | `--out <dir>` | where to write the results; default `./msl-estimate-out` |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
