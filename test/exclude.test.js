@@ -34,7 +34,7 @@ after(() => {
 test("results inside the repository are excluded once and stay out of git status", () => {
   const before = status();
   const r = report(path.join(repo, "msl-estimate-out"));
-  assert.match(r.stderr, /added \/msl-estimate-out\/ to \.git\/info\/exclude/);
+  assert.match(r.stderr, /added \/msl-estimate-out\/ to this clone's \.git\/info\/exclude/);
   report(path.join(repo, "msl-estimate-out"));
   const lines = exclude().split(/\r?\n/).filter((l) => l === "/msl-estimate-out/");
   assert.equal(lines.length, 1, "the line is not duplicated by a second run");
@@ -52,6 +52,18 @@ test("--no-exclude leaves the exclude file alone", () => {
   assert.doesNotMatch(r.stderr, /info\/exclude/);
   assert.equal(exclude(), was);
   assert.match(status(), /kept-out\//);
+});
+
+test("an --out in another repository names that repository, not this clone", () => {
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), "est-other-"));
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: other });
+    const r = report(path.join(other, "results"));
+    const root = fs.realpathSync(other);
+    assert.ok(r.stderr.includes(`added /results/ to the .git/info/exclude of ${root} (the repository that holds the output folder, not the one analysed)`), r.stderr);
+    assert.doesNotMatch(r.stderr, /this clone/);
+    assert.ok(fs.readFileSync(path.join(other, ".git", "info", "exclude"), "utf8").split(/\r?\n/).includes("/results/"));
+  } finally { fs.rmSync(other, { recursive: true, force: true }); }
 });
 
 test("an --out outside any repository writes no exclude line", () => {
