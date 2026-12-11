@@ -92,12 +92,12 @@ test("the report leads with the client-facing blocks, sizes S to XL", () => {
   const at = order.map((h) => r.md.indexOf(h));
   assert.ok(at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), `block order: ${at}`);
   assert.match(r.md, /\| With MSL \| \*\*[\d,]+ to [\d,]+ h\*\* \| MSL time plus supervisor time \| Estimated \|/);
-  assert.match(r.md, /\| Project complexity \| (\*\*\d+ \/ 10\*\*|n\/a) \|/);
+  assert.doesNotMatch(r.md.split("\n# Detail")[0], /n\/a|not measured:/, "a figure that was not measured is left out");
   assert.match(r.md, /\| Size \| 1 \/ 10 \| 4 code files and 0 test files in 1 directory, 1 language \(Python\) \|/);
   assert.equal(o.complexity.size, 1);
   assert.doesNotMatch(r.md, /\bXS\b/);
   assert.match(r.html, /<h2>6\. MSL supervisors<\/h2>/);
-  assert.match(r.html, /<div class="kpis six">/);
+  assert.match(r.html, /<div class="kpis">/, "four cards when the scores are not measured");
   assert.doesNotMatch(r.html, /class="pill">XS/);
   assert.match(r.profile ? JSON.stringify(r.profile) : "", /"msl_estimate_hours":\[\d+,\d+\]/);
 });
