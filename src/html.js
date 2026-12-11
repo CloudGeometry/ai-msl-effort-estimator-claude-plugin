@@ -95,7 +95,7 @@ function outlookHtml(o) {
   return `<p class="muted">Every figure carries its basis: ${basis("Measured")} counted from git, ${basis("Estimated")} calculated by the estimator.</p>
 <div class="kpis">
   <div class="kpi"><div class="label">Changes in the window</div><div class="value">${total}</div><div class="sub">${o.sizes.map((s) => `${s.size} ${s.changes}`).join(", ")} ${basis("Measured")}</div></div>
-  <div class="kpi"><div class="label">Your team</div><div class="value">${o.window_weeks ?? "n/a"} weeks</div><div class="sub">${o.contributors} contributors ${basis("Measured")}</div></div>
+  <div class="kpi"><div class="label">Your team</div><div class="value">${o.window_weeks ?? "n/a"} weeks</div><div class="sub">${o.contributors} contributor${o.contributors === 1 ? "" : "s"} ${basis("Measured")}</div></div>
   <div class="kpi hl"><div class="label">With MSL</div><div class="value">${fmtRange(o.msl_estimate.range_h)} h</div><div class="sub">MSL time plus supervisor time ${basis("Estimated")}</div></div>
   <div class="kpi hl"><div class="label">With ${s8.supervisors} MSL supervisors</div><div class="value">${wk(s8.calendar_weeks)} weeks</div><div class="sub">${fmtRange(s8.hours)} hours ${basis("Estimated")}</div></div>
 </div>

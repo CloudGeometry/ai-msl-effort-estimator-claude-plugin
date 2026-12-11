@@ -60,7 +60,7 @@ export function outlookSection(o, since, until) {
     "| | Value | Detail | Basis |",
     "|---|---|---|---|",
     `| Changes in the window | **${total}** | ${o.sizes.map((s) => `${s.size} ${s.changes}`).join(", ")} | Measured |`,
-    `| Your team | **${o.window_weeks ?? "n/a"} weeks** | ${o.contributors} contributors | Measured |`,
+    `| Your team | **${o.window_weeks ?? "n/a"} weeks** | ${o.contributors} contributor${o.contributors === 1 ? "" : "s"} | Measured |`,
     `| With MSL | **${fmtRange(o.msl_estimate.range_h)} h** | MSL time plus supervisor time | Estimated |`,
     `| With ${s8.supervisors} MSL supervisors | **${wk(s8.calendar_weeks)} weeks** | ${fmtRange(s8.hours)} hours | Estimated |`,
     "",
