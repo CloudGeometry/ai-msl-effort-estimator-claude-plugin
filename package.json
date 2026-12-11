@@ -1,6 +1,6 @@
 {
   "name": "ai-msl-estimator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Model-free AI-MSL effort estimator that runs on your own machine. Reads a local git repository, sends nothing over the network.",
   "type": "module",
   "bin": {
