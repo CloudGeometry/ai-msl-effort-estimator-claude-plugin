@@ -1,12 +1,13 @@
 // Plain-text and markdown rendering of results.
 import { rng } from "./estimate.js";
+import { sizeLabel, SIZE_ORDER } from "./outlook.js";
 
 export function renderChange(size, est) {
   const lines = [];
   if (size) {
-    lines.push(`Change size: ${size.tshirt}  (${size.code_loc} code LOC, ${size.test_loc} test LOC, ${size.files_changed} files)`);
+    lines.push(`Change size: ${sizeLabel(size.tshirt)}  (${size.code_loc} code LOC, ${size.test_loc} test LOC, ${size.files_changed} files)`);
   } else {
-    lines.push(`Change size: ${est.tshirt} (given)`);
+    lines.push(`Change size: ${sizeLabel(est.tshirt)} (given as ${est.tshirt})`);
   }
   lines.push("", "AI-MSL estimate (provisional):");
   if (est.outside_calibration) lines.push(`  ${OUTSIDE_NOTE}`);
@@ -26,11 +27,11 @@ const mark = (c) => (c.outside_calibration ? "*" : "");
 
 export function renderPeriod(result, since, until) {
   const t = result.totals;
-  const bySize = Object.keys(t.by_size).sort().map((k) => `${k} ${t.by_size[k]}`).join(", ");
+  const bySize = SIZE_ORDER.filter((k) => t.by_size[k]).map((k) => `${sizeLabel(k)} ${t.by_size[k]}`).join(", ");
   const lines = [`Landed changes since ${since}${until ? ` until ${until}` : ""}: ${t.changes}  (by size: ${bySize})`, ""];
   lines.push(`${pad("commit", 12)}${pad("size", 5)}${pad("MSL run h", 12)}${pad("days", 10)}subject`);
   for (const c of result.changes) {
-    lines.push(`${pad(c.commit, 12)}${pad(c.tshirt + mark(c), 5)}${pad(rng(c.full_run_h), 12)}${pad(rng(c.calendar_days), 10)}${c.subject}`);
+    lines.push(`${pad(c.commit, 12)}${pad(sizeLabel(c.tshirt) + mark(c), 5)}${pad(rng(c.full_run_h), 12)}${pad(rng(c.calendar_days), 10)}${c.subject}`);
   }
   if (t.outside_calibration) lines.push("", `* ${t.outside_calibration} change(s) outside calibration: larger than any measured change; hours held at the largest calibrated value.`);
   lines.push("", "TOTAL for the window (AI-MSL, provisional):",

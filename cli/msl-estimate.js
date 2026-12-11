@@ -33,7 +33,8 @@ Options:
   --until <date>         end of the window (optional)
   --ref <ref>            line of history to walk for --since (default: the main
                          branch, origin default, else main or master, else HEAD)
-  --tshirt <XS|S|M|L>    skip sizing and estimate this size
+  --tshirt <XS|S|M|L>    skip sizing and estimate this calibrated band (shown in reports
+                         as S, M, L, XL: XS is S, S is M, M is L, L is XL)
   --coefficients <file>  use another coefficients file
   --json                 machine-readable output on stdout
   --out <dir>            write results to this directory (report default: ./msl-estimate-out)

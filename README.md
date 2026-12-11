@@ -30,7 +30,7 @@ By default this looks at the changes landed in the last 6 months. Options:
 
 | Option | Meaning |
 |---|---|
-| `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago"); a bare date covers the whole day |
+| `--since <date>`, `--until <date>` | the time window, any git date ("2026-01-01", "3 months ago"); a bare date covers the whole day in UTC |
 | `--range base..head` | estimate one change instead of a window |
 | `--ref <ref>` | the line of history to walk, for example `origin/main`. Default: the remote default branch, else `main` or `master`, else `HEAD`, so a checked-out feature branch does not change the result |
 | `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
@@ -54,11 +54,35 @@ Five files in the output directory:
 
 | File | For | Contents |
 |---|---|---|
-| `report.html` | you | the report as one page to open in a browser: totals, every change with its date and a link to its pull request, health scores, the riskiest directories. It loads nothing from the network |
-| `report.md`, `report.json` | you | every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
+| `report.html` | you | the report as one page to open in a browser: the summary for a client (see below), every change with its date and a link to its pull request, health scores, the riskiest directories. It loads nothing from the network |
+| `report.md`, `report.json` | you | the same summary, every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
 | `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
 
 When the output directory is inside a git repository (the default `./msl-estimate-out` usually is), the tool adds it to that clone's `.git/info/exclude`, once. The results then stay out of `git status`, so they are not committed by mistake. The exclude file is local to the clone: no tracked file changes and nothing is pushed. To undo, delete the line from `.git/info/exclude`; to skip it, pass `--no-exclude`.
+
+### The summary
+
+The summary is the same on the website and in the Claude Code plugin: one file renders it in both (`src/summary.cjs` here, `web/summary.js` on the website), and both test it against the same cases. It has seven numbered blocks under six cards. Every figure says its basis: **Measured** (counted from git or GitHub) or **Estimated** (calculated). A figure a tool cannot measure is left out (no card, row or block for it) and never guessed; the blocks that remain are numbered in order.
+
+| Block | What it shows |
+|---|---|
+| Cards | project complexity and readiness for AI development (1 to 10), changes in the period by size, your team (weeks, contributors, reviewers), the MSL estimate, the weeks with 8 MSL supervisors |
+| 1. Project complexity | 1 to 10, the mean of three dimensions. Size: code files on a log scale (10 files 1, 100 files 4, 1,000 files 7, 10,000 files 10). Code complexity: the share of high and critical complexity findings (10 at 30%). Coupling: the share of high and critical coupling findings (10 at 60%) |
+| 2. Readiness for AI development | 1 to 10, the mean of four factors. Hotspots: directories with change risk above 70 (0 at 30% of directories). Technical debt: high and critical findings (0 at 40%). Tests: test files per code file (10 at one each). Ownership: high and critical ownership findings (0 at 30%). Dependencies are listed, not scored |
+| 3. Project history | contributors (the authors of the counted changes, for a merged branch of its commits; bots left out, one person with several emails counted once), reviewers (distinct people who reviewed their pull requests), changes merged, and the average days from opening a pull request to its merge, by size |
+| 4. Changes by size | changes and median code lines for S, M, L and XL |
+| 5. MSL estimate | one range for all changes: the midpoint of each change's calibrated range (geometric mean, as the calibration is on a log scale), summed, plus or minus 9%. Max minus min stays under 20% of min |
+| 6. MSL supervisors | hours and calendar weeks with 1, 2, 4 and 8 supervisors. One supervisor equals the MSL estimate; each doubling cuts the time by 45%, a working assumption that is not measured yet. Weeks are hours over 40 (8 hours a day, 5 days a week), next to the team's weeks |
+| 7. Notes | what the figures can and cannot see |
+
+The 1 to 10 formulas are working formulas, not calibrated yet. What each tool can measure:
+
+| | Website | Plugin |
+|---|---|---|
+| Changes, sizes, hours, supervisors, contributors | yes | yes, the same figures |
+| Size and tests (from the file list) | yes | yes, the same figures |
+| Code complexity, coupling, hotspots, debt, ownership, frameworks: so the two scores | no: they need the code analysis of the plugin | yes |
+| Reviewers, days from pull request to merge | with a token | no: the plugin reads only the local clone |
 
 ### The estimate
 
@@ -66,7 +90,7 @@ Run it on a full clone. On a shallow clone the tool warns: history is cut off, s
 
 The report starts with where the history comes from: the origin (shown without any user name, password or token) and the date of the last commit on the main line. If that commit is more than 30 days old, the tool warns that the folder may be a fork or an old clone that is behind. The tool reads this from the local clone; it does not contact the origin.
 
-Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and labelled with a size: XS (under 30 lines), S (30 to 150), M (150 to 1000), L (1000 or more). Hours grow smoothly with the line count, so two changes of 994 and 1037 lines get nearly the same estimate even though one is M and the other L. Calendar days still follow the size label. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
+Each landed change (each first-parent commit) is sized by the code lines it added, tests and generated files excluded, and labelled with a size: S (under 30 lines), M (30 to 150), L (150 to 1000), XL (1000 or more). Hours grow smoothly with the line count, so two changes of 994 and 1037 lines get nearly the same estimate even though one is L and the other XL. Calendar days still follow the size label. The ranges are provisional: they come from a small set of measured runs and firm up as more runs are measured.
 
 The health adjustment scales the implementation hours of each change by the debt score of the code it touches. The debt score uses absolute thresholds for function complexity, duplication, temporal coupling, ownership and file size. The fixed pipeline hours and calendar days are not adjusted. The unadjusted estimate is always shown next to the adjusted one.
 
@@ -147,7 +171,7 @@ Open Claude Code in the repository you want to estimate (in the desktop app, sta
 | Argument | Meaning |
 |---|---|
 | repository path | the repository to estimate; default: the current folder |
-| `--since <date>`, `--until <date>` | the time window; default: the last 6 months. A bare date covers the whole day |
+| `--since <date>`, `--until <date>` | the time window; default: the last 6 months. A bare date covers the whole day in UTC |
 | `--range base..head` | estimate one change instead of a window |
 | `--out <dir>` | where to write the results; default `./msl-estimate-out` |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
