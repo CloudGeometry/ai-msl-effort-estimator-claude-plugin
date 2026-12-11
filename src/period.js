@@ -14,6 +14,9 @@ export function windowBound(value, end = false) {
   return value;
 }
 
+// A whole-day bound back to its date, for the report: "2026-09-07 00:00:00 +0000" -> "2026-09-07".
+export const showBound = (v) => String(v ?? "").replace(/ (00:00:00|23:59:59) \+0000$/, "");
+
 export function listLandedChanges(repo, since, until = null, ref = null) {
   since = windowBound(since);
   until = windowBound(until, true);

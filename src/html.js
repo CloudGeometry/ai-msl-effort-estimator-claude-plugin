@@ -1,6 +1,7 @@
 // report.html: the same report as report.md, as one self-contained page.
 // It loads nothing: no scripts, fonts or images from anywhere, so opening it
 // makes no network request. Links to pull requests are plain links.
+import { showBound } from "./period.js";
 import path from "node:path";
 import { tryGit } from "./git.js";
 import { wk, sizeLabel, NOTES, fmt, fmtRange } from "./outlook.js";
@@ -102,7 +103,7 @@ function outlookHtml(o) {
 <h2>Project history in the window</h2>
 <div class="card"><div class="tablewrap"><table>
 <tr><th></th><th>Value</th><th>Basis</th></tr>
-<tr><td>Contributors (commit authors, bots left out)</td><td class="num">${o.contributors}</td><td>${basis("Measured")}</td></tr>
+<tr><td>Contributors (authors of the changes, bots left out)</td><td class="num">${o.contributors}</td><td>${basis("Measured")}</td></tr>
 <tr><td>Reviewers</td><td class="muted">not measured: needs pull request data from GitHub; this tool reads only the local clone</td><td></td></tr>
 <tr><td>Average time from pull request to acceptance, by size</td><td class="muted">not measured: needs pull request data from GitHub</td><td></td></tr>
 <tr><td>Changes merged</td><td class="num">${total}</td><td>${basis("Measured")}</td></tr>
@@ -225,7 +226,7 @@ export function reportHtml(repo, { estimate, health, warnings = [], toolVersion 
   const url = webUrl(repo);
   const name = url ? url.replace("https://github.com/", "") : path.basename(path.resolve(repo));
   const isWindow = estimate.mode === "window";
-  const what = isWindow ? `${estimate.since} to ${estimate.until || "now"}` : `range ${estimate.range}`;
+  const what = isWindow ? `${showBound(estimate.since)} to ${estimate.until ? showBound(estimate.until) : "now"}${/\+0000$/.test(estimate.since) ? ", whole days in UTC" : ""}` : `range ${estimate.range}`;
   const shortWhat = isWindow ? `${String(estimate.since).slice(0, 10)} to ${String(estimate.until || "now").slice(0, 10)}` : "one change";
   const meta = [
     ["Repository", url ? `<a href="${url}">${esc(name)}</a>` : esc(name)],
