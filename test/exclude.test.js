@@ -62,6 +62,14 @@ test("an --out outside any repository writes no exclude line", () => {
   assert.ok(fs.existsSync(path.join(outside, "out", "report.html")));
 });
 
+test("blank CRLF lines in .gitignore do not count as ignoring the directory", () => {
+  // a Windows checkout with core.autocrlf: a blank CRLF line matches a directory query
+  fs.writeFileSync(path.join(repo, ".gitignore"), "# build output\r\n\r\nnode_modules/\r\n");
+  report(path.join(repo, "after-blank"));
+  assert.ok(exclude().split(/\r?\n/).includes("/after-blank/"));
+  assert.doesNotMatch(status(), /after-blank/);
+});
+
 test("a directory the repository already ignores is not added again", () => {
   fs.writeFileSync(path.join(repo, ".gitignore"), "ignored-out/\n");
   const was = exclude();

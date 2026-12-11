@@ -10,11 +10,13 @@ import { adjustPeriod, adjustSingle } from "../adjust.js";
 import { healthSection, periodSection, fullReport } from "../report.js";
 import { renderChange } from "../render.js";
 import { buildProfile, profileMarkdown } from "../profile.js";
-import { mainline, isShallow, SHALLOW_WARNING } from "../git.js";
+import { mainline, isShallow, SHALLOW_WARNING, repoInfo, staleWarning } from "../git.js";
 import { reportHtml } from "../html.js";
 
 export function runReport(repo, { since, until = null, ref = null, range = null, coeff, useTools = true, now = null, log = () => {}, toolVersion = "0", name = null }) {
-  const warnings = isShallow(repo) ? [SHALLOW_WARNING] : [];
+  const repository = repoInfo(repo, range ? null : ref || mainline(repo));
+  const stale = staleWarning(repository, now || new Date());
+  const warnings = [...(repository.shallow ? [SHALLOW_WARNING] : []), ...(stale ? [stale] : [])];
   for (const w of warnings) log(`WARNING: ${w}`);
   log("analyzing code health");
   const health = analyzeHealth(repo, { useTools, now, log });
@@ -38,11 +40,12 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     estimateJson = { mode: "window", since, until, ref: line, ...adj };
     periodMd = periodSection(adj, since, until, line);
   }
-  const warnMd = warnings.map((w) => `> WARNING: ${w}\n\n`).join("");
+  const repoMd = `Repository: origin ${repository.origin || "not set"}; last commit on ${repository.line}: ${repository.last_commit || "n/a"}${repository.shallow ? "; shallow clone" : ""}.\n\n`;
+  const warnMd = repoMd + warnings.map((w) => `> WARNING: ${w}\n\n`).join("");
   const md = fullReport({ title: "AI-MSL effort estimate and code health", periodMd: warnMd + periodMd, healthMd: healthSection(health) });
   const profile = buildProfile({ health, estimate: estimateJson, toolVersion, name });
-  const html = reportHtml(repo, { estimate: estimateJson, health, warnings, toolVersion });
-  return { estimate: estimateJson, health, md, html, profile, warnings };
+  const html = reportHtml(repo, { estimate: estimateJson, health, warnings, toolVersion, repository });
+  return { estimate: estimateJson, health, repository, md, html, profile, warnings };
 }
 
 export function writeReport(outDir, result, extra = {}) {
@@ -50,7 +53,7 @@ export function writeReport(outDir, result, extra = {}) {
   const files = {
     "report.md": result.md,
     "report.html": result.html,
-    "report.json": JSON.stringify({ estimate: result.estimate, health: result.health }, null, 2) + "\n",
+    "report.json": JSON.stringify({ repository: result.repository, estimate: result.estimate, health: result.health }, null, 2) + "\n",
     "msl-profile.json": JSON.stringify(result.profile, null, 2) + "\n",
     "msl-profile.md": profileMarkdown(result.profile),
     ...extra,

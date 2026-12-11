@@ -61,7 +61,9 @@ export function excludeFromGit(dir) {
   const rel = path.relative(root, abs);
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) return null;
   const line = "/" + rel.split(path.sep).join("/") + "/";
-  if (tryGit(root, ["check-ignore", "-q", "--no-index", line.slice(1)]).ok) return null;
+  // ask about a file inside: asked about the directory path itself, git counts a
+  // blank CRLF line of .gitignore (a Windows checkout) as a match
+  if (tryGit(root, ["check-ignore", "-q", "--no-index", line.slice(1) + "report.html"]).ok) return null;
   const ex = tryGit(root, ["rev-parse", "--git-path", "info/exclude"]);
   if (!ex.ok || !ex.out.trim()) return null;
   const file = path.resolve(root, ex.out.trim());
@@ -71,4 +73,50 @@ export function excludeFromGit(dir) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.appendFileSync(file, (text && !text.endsWith("\n") ? "\n" : "") + line + "\n");
   return line;
+}
+
+// The origin remote as text that is safe to print: no user name, password or
+// token, no query. A local proxy URL (as in some cloud sessions) is shown as
+// owner/repo. Read from the local git config only.
+export function displayOrigin(url) {
+  if (!url) return null;
+  const u = url.trim();
+  const gh = u.match(/github\.com[:/]+([^/\s]+)\/([^/\s?#]+?)(\.git)?\/?(?:[?#].*)?$/);
+  if (gh) return `github.com/${gh[1]}/${gh[2]}`;
+  if (/^[a-zA-Z]:[\\/]/.test(u)) return path.win32.basename(u).replace(/\.git$/, "") || null;
+  // user@host:path (scp-like)
+  const scp = !u.includes("://") && u.match(/^(?:[^@/\s]+@)?([^:/\s]{2,}):(.+?)(\.git)?\/?$/);
+  if (scp) return `${scp[1]}/${scp[2]}`;
+  let p;
+  try { p = new URL(u); } catch { return path.basename(u).replace(/\.git$/, "") || null; }
+  const parts = p.pathname.replace(/\.git\/?$/, "").split("/").filter(Boolean);
+  if (/^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(p.hostname)) return parts.slice(-2).join("/") || null;
+  if (p.protocol === "file:") return parts.slice(-1).join("/") || null;
+  return [p.hostname, ...parts].join("/");
+}
+
+// Where the analyzed history comes from: origin, the line of history, the date
+// of its last commit, and whether the clone is shallow. Local git only.
+export function repoInfo(repo, line = null) {
+  if (!tryGit(repo, ["rev-parse", "--git-dir"]).ok) return { git_repository: false, origin: null, line: null, last_commit: null, shallow: false };
+  const ref = line || mainline(repo);
+  const o = tryGit(repo, ["config", "--get", "remote.origin.url"]);
+  const d = tryGit(repo, ["log", "-1", "--format=%cs", ref, "--"]);
+  return {
+    git_repository: true,
+    origin: o.ok ? displayOrigin(o.out) : null,
+    line: ref,
+    last_commit: d.ok && d.out.trim() ? d.out.trim() : null,
+    shallow: isShallow(repo),
+  };
+}
+
+export const STALE_DAYS = 30;
+
+export function staleWarning(info, now = new Date()) {
+  if (!info.last_commit) return null;
+  const days = Math.floor((now.getTime() - Date.parse(info.last_commit + "T00:00:00Z")) / 86400000);
+  if (days <= STALE_DAYS) return null;
+  return `The last commit on ${info.line} is from ${info.last_commit}, ${days} days ago. If the project is still active, ` +
+    "this may be a fork or an old clone that is behind: the window may miss changes. Check the origin above.";
 }
