@@ -78,7 +78,7 @@ All in two files, and never through a shell:
 - `src/git.js`: `git -C <your repo> <read-only command>`
 - `src/run.js`: runs scc, lizard or jscpd, only when `src/tools.js` found them on your PATH, and runs each of the four programs with `--version` to see whether it is installed. On Windows, tools installed by npm are `.cmd` scripts; these are run through `cmd.exe` with every argument quoted.
 
-`setup.sh` installs nothing unless you pass `--install`; then it installs only scc, lizard and jscpd with your own package managers (brew, go, pipx or pip, npm).
+`setup.sh` installs nothing. For a missing tool, it and `doctor` point to that tool's own install instructions.
 
 ## Reporting a problem
 

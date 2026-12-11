@@ -16,7 +16,7 @@ cd ai-msl-estimator
 ./setup.sh
 ```
 
-`setup.sh` checks what is installed and prints the install command for anything missing. It installs nothing unless you run `./setup.sh --install`, and then only the three optional tools, through your own package managers.
+`setup.sh` checks what is installed and, for anything missing, points to that tool's own install instructions. It installs nothing.
 
 Supported: macOS and Linux.
 
@@ -221,7 +221,7 @@ Claude Code then offers to install the plugin when the repository is opened. Org
 ## Tests
 
 ```
-npm test                      unit, parity, profile-guard and no-network tests
+node --test test/*.test.js    unit, parity, profile-guard and no-network tests
 scripts/offline-check.sh      tests and a full report in a container with networking disabled (needs docker)
 ```
 
