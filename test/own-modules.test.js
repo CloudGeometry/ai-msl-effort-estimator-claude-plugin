@@ -7,9 +7,10 @@ import { execFileSync } from "node:child_process";
 import { classify, globToRegex, ownModuleRules, probe } from "../src/size.js";
 import { codeFiles, trackedFiles } from "../src/health/files.js";
 import { ownRootsOf } from "../src/health/jscpd.js";
+import { baseEnv } from "./git-env.js";
 
 let tmp, repo;
-const env = () => ({ ...process.env, GIT_CONFIG_GLOBAL: path.join(tmp, "empty.gitconfig"), GIT_CONFIG_NOSYSTEM: "1",
+const env = () => ({ ...baseEnv(), GIT_CONFIG_GLOBAL: path.join(tmp, "empty.gitconfig"), GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: "a", GIT_AUTHOR_EMAIL: "a@example.com", GIT_COMMITTER_NAME: "a", GIT_COMMITTER_EMAIL: "a@example.com" });
 const g = (args) => execFileSync("git", args, { cwd: repo, env: env(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const write = (rel, text) => {

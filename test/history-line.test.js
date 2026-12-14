@@ -8,10 +8,11 @@ import { classify, probe } from "../src/size.js";
 import { mainline, isShallow } from "../src/git.js";
 import { runReport } from "../src/commands/report.js";
 import { loadCoefficients } from "../src/estimate.js";
+import { baseEnv } from "./git-env.js";
 
 let tmp, repo, shallow;
 const cfg = () => path.join(tmp, "empty.gitconfig");
-const env = () => ({ ...process.env, GIT_CONFIG_GLOBAL: cfg(), GIT_CONFIG_NOSYSTEM: "1",
+const env = () => ({ ...baseEnv(), GIT_CONFIG_GLOBAL: cfg(), GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: "a", GIT_AUTHOR_EMAIL: "a@example.com", GIT_COMMITTER_NAME: "a", GIT_COMMITTER_EMAIL: "a@example.com",
   GIT_AUTHOR_DATE: "2026-02-01T10:00:00Z", GIT_COMMITTER_DATE: "2026-02-01T10:00:00Z" });
 const g = (cwd, args) => execFileSync("git", args, { cwd, env: env(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });

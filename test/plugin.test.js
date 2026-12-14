@@ -23,7 +23,7 @@ test("command and skill call the bundled CLI, nothing else", () => {
   for (const f of ["commands/estimate.md", "skills/effort-estimate/SKILL.md"]) {
     const text = read(f);
     assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/cli\/msl-estimate\.js/);
-    assert.doesNotMatch(text, /curl|wget|https?:\/\//, `${f} must not fetch anything`);
+    assert.ok(!text.includes("://"), `${f} must not name any address`);
   }
   // No broad shell pre-approval: Claude asks before it runs the bundled CLI. The one
   // pre-approved command is the exact git fetch --unshallow, run only after the user

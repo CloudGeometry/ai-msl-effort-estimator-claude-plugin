@@ -11,6 +11,7 @@ import { narrowRange, supervisorTable, windowWeeks, bySize, sizeLabel, OUTLOOK }
 import { runReport } from "../src/commands/report.js";
 import { contributorsOfChanges, countPeople } from "../src/period.js";
 import { loadCoefficients } from "../src/estimate.js";
+import { baseEnv } from "./git-env.js";
 
 test("sizes are shown as S, M, L, XL over the same bands", () => {
   assert.deepEqual(["XS", "S", "M", "L"].map(sizeLabel), ["S", "M", "L", "XL"]);
@@ -53,7 +54,7 @@ test("by size: counts and median code lines", () => {
 });
 
 let tmp, repo;
-const env = (who) => ({ ...process.env, GIT_CONFIG_GLOBAL: path.join(tmp, "g"), GIT_CONFIG_NOSYSTEM: "1",
+const env = (who) => ({ ...baseEnv(), GIT_CONFIG_GLOBAL: path.join(tmp, "g"), GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: who, GIT_AUTHOR_EMAIL: `${who}@example.com`, GIT_COMMITTER_NAME: who, GIT_COMMITTER_EMAIL: `${who}@example.com`,
   GIT_AUTHOR_DATE: "2026-02-01T10:00:00Z", GIT_COMMITTER_DATE: "2026-02-01T10:00:00Z" });
 const g = (args, who = "a") => execFileSync("git", args, { cwd: repo, env: env(who), stdio: ["ignore", "pipe", "pipe"] });
