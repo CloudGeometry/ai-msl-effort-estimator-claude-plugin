@@ -9,7 +9,7 @@
     { "op": "commit", "date": "2026-01-21T10:00:00Z", "msg": "medium change part 2", "files": { "src/handler.go": 250, "src/handler_test.go": 120 } },
     { "op": "checkout", "name": "main" },
     { "op": "merge", "date": "2026-01-22T10:00:00Z", "name": "topic", "msg": "merge topic" },
-    { "op": "commit", "date": "2026-02-01T10:00:00Z", "msg": "large change", "files": { "src/engine.rs": 900, "src/engine2.rs": 400, "dist/bundle.js": 5000, "assets/logo.png": "binary" } },
+    { "op": "commit", "date": "2026-02-01T10:00:00Z", "msg": "large change", "files": { "src/engine.rs": 900, "src/engine2.rs": 400, "dist/bundle.js": 5000, "assets/logo.bin": "binary" } },
     { "op": "commit", "date": "2026-02-05T10:00:00Z", "msg": "docs only", "files": { "docs/guide.md": 30 } },
     { "op": "commit", "date": "2026-02-10T10:00:00Z", "msg": "tests only", "files": { "tests/test_engine.py": 60 } }
   ],

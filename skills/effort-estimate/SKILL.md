@@ -16,12 +16,12 @@ node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" --tshirt <XS|S|M|L>
 ```
 
 - `report` estimates every change landed in the window (default: the last 6 months), analyzes code health, and writes report.html, report.md, report.json, msl-profile.json and msl-profile.md (default directory: ./msl-estimate-out). report.html is the full report as one page to open in a browser.
-- `doctor` lists which optional analysis tools (scc, lizard, jscpd) are installed, with an install command for each missing one. Without them the estimate still runs, with lower stated confidence; the hours do not depend on them. Given a repository, it also says whether the clone is shallow, the origin and the date of the last commit on the main line.
+- `doctor` lists which optional analysis tools (scc, lizard, jscpd) are installed, with a link to its own install instructions for each missing one. Without them the estimate still runs, with lower stated confidence; the hours do not depend on them. Given a repository, it also says whether the clone is shallow, the origin and the date of the last commit on the main line.
 
 ## Before the run
 
 - Run `doctor <repo> --json` first. If the repository is a shallow clone, ask the user whether to download the full history with `git fetch --unshallow` (it contacts the clone's origin) and wait for the answer. Run it only after a yes; on a no, estimate anyway and say the result is incomplete. The estimator itself never uses the network.
-- If analysis tools are missing, show the printed install commands and say the hours do not depend on them. Install only if the user asks.
+- If analysis tools are missing, show the printed links to their install instructions and say the hours do not depend on them. Do not install anything yourself.
 - Quote the repository line the report prints (origin, last commit on the main line). If the tool warns that the last commit is old, repeat it: the folder may be a fork or an old clone that is behind.
 
 ## One run per question

@@ -15,10 +15,8 @@ test("manifests agree on name; the version is in plugin.json only", () => {
   assert.equal(market.plugins[0].source, "./", "the repository itself is the plugin, so the engine ships with it");
 });
 
-test("only fields the plugin directory accepts; the icon where it reads it", () => {
+test("only fields the plugin directory accepts", () => {
   assert.equal(plugin.network, undefined, "only fields the plugin directory accepts");
-  assert.equal(plugin.icon, "./.claude-plugin/icon.png");
-  assert.ok(fs.existsSync(new URL("../.claude-plugin/icon.png", import.meta.url)));
 });
 
 test("command and skill call the bundled CLI, nothing else", () => {
@@ -27,9 +25,10 @@ test("command and skill call the bundled CLI, nothing else", () => {
     assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/cli\/msl-estimate\.js/);
     assert.doesNotMatch(text, /curl|wget|https?:\/\//, `${f} must not fetch anything`);
   }
-  // node for the bundled CLI; the one other command is the exact git fetch --unshallow,
-  // run only after the user agrees (the CLI itself never uses the network)
-  assert.match(read("commands/estimate.md"), /^allowed-tools: Bash\(node:\*\), PowerShell\(node:\*\), Bash\(git fetch --unshallow\), PowerShell\(git fetch --unshallow\)$/m);
+  // No broad shell pre-approval: Claude asks before it runs the bundled CLI. The one
+  // pre-approved command is the exact git fetch --unshallow, run only after the user
+  // agrees (the CLI itself never uses the network).
+  assert.match(read("commands/estimate.md"), /^allowed-tools: Bash\(git fetch --unshallow\), PowerShell\(git fetch --unshallow\)$/m);
   assert.ok(fs.existsSync(new URL("../cli/msl-estimate.js", import.meta.url)));
 });
 
