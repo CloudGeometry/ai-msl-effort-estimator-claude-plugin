@@ -16,4 +16,4 @@ if [ "$major" -lt "$NODE_MIN" ]; then
   exit 1
 fi
 
-exec node cli/msl-estimate.js doctor
+exec node plugin/cli/msl-estimate.js doctor

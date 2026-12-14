@@ -2,8 +2,8 @@
 // calibrated band values at the anchors, nothing extrapolated past the last one.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { estimate, loadCoefficients } from "../src/estimate.js";
-import { tshirt } from "../src/size.js";
+import { estimate, loadCoefficients } from "../plugin/src/estimate.js";
+import { tshirt } from "../plugin/src/size.js";
 
 const coeff = loadCoefficients();
 const at = (n) => estimate(tshirt(n, coeff), n, coeff);

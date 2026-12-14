@@ -8,12 +8,12 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { displayOrigin, repoInfo, staleWarning } from "../src/git.js";
-import { runReport, writeReport } from "../src/commands/report.js";
-import { loadCoefficients } from "../src/estimate.js";
+import { displayOrigin, repoInfo, staleWarning } from "../plugin/src/git.js";
+import { runReport, writeReport } from "../plugin/src/commands/report.js";
+import { loadCoefficients } from "../plugin/src/estimate.js";
 import { baseEnv } from "./git-env.js";
 
-const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../plugin/cli/msl-estimate.js", import.meta.url));
 const TOKEN = "YOUR_TOKEN_DO_NOT_PRINT";
 const ORIGIN_WITH_TOKEN = "https://x-access-token:YOUR_TOKEN_DO_NOT_PRINT@github.com/acme/widgets.git";
 let tmp, repo, shallow;

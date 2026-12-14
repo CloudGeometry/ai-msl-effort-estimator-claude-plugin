@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { classify, globToRegex, ownModuleRules, probe } from "../src/size.js";
-import { codeFiles, trackedFiles } from "../src/health/files.js";
-import { ownRootsOf } from "../src/health/jscpd.js";
+import { classify, globToRegex, ownModuleRules, probe } from "../plugin/src/size.js";
+import { codeFiles, trackedFiles } from "../plugin/src/health/files.js";
+import { ownRootsOf } from "../plugin/src/health/jscpd.js";
 import { baseEnv } from "./git-env.js";
 
 let tmp, repo;
