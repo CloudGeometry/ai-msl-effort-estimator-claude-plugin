@@ -11,12 +11,14 @@ import { fileURLToPath } from "node:url";
 import { displayOrigin, repoInfo, staleWarning } from "../src/git.js";
 import { runReport, writeReport } from "../src/commands/report.js";
 import { loadCoefficients } from "../src/estimate.js";
+import { baseEnv } from "./git-env.js";
 
 const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
-const TOKEN = "ghs_DoNotPrintThisToken42";
+const TOKEN = "YOUR_TOKEN_DO_NOT_PRINT";
+const ORIGIN_WITH_TOKEN = "https://x-access-token:YOUR_TOKEN_DO_NOT_PRINT@github.com/acme/widgets.git";
 let tmp, repo, shallow;
 const cfg = () => path.join(tmp, "empty.gitconfig");
-const env = () => ({ ...process.env, GIT_CONFIG_GLOBAL: cfg(), GIT_CONFIG_NOSYSTEM: "1",
+const env = () => ({ ...baseEnv(), GIT_CONFIG_GLOBAL: cfg(), GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: "a", GIT_AUTHOR_EMAIL: "a@example.com", GIT_COMMITTER_NAME: "a", GIT_COMMITTER_EMAIL: "a@example.com",
   GIT_AUTHOR_DATE: "2026-02-01T10:00:00Z", GIT_COMMITTER_DATE: "2026-02-01T10:00:00Z" });
 const g = (cwd, args) => execFileSync("git", args, { cwd, env: env(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -36,12 +38,12 @@ before(() => {
   write("src/b.py", 40); g(repo, ["add", "."]); g(repo, ["commit", "-q", "-m", "two"]);
   shallow = path.join(tmp, "shallow");
   g(tmp, ["clone", "-q", "--depth", "1", "--branch", "main", `file://${repo.replace(/\\/g, "/")}`, shallow]);
-  g(repo, ["remote", "add", "origin", `https://x-access-token:${TOKEN}@github.com/acme/widgets.git`]);
+  g(repo, ["remote", "add", "origin", ORIGIN_WITH_TOKEN]);
 });
 after(() => { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); });
 
 test("origin is shown without user, password, token or query", () => {
-  assert.equal(displayOrigin(`https://x-access-token:${TOKEN}@github.com/acme/widgets.git`), "github.com/acme/widgets");
+  assert.equal(displayOrigin(ORIGIN_WITH_TOKEN), "github.com/acme/widgets");
   assert.equal(displayOrigin("git@github.com:acme/widgets.git"), "github.com/acme/widgets");
   assert.equal(displayOrigin("https://user:secret@gitlab.example.com/group/sub/repo.git?private_token=x"), "gitlab.example.com/group/sub/repo");
   assert.equal(displayOrigin("ssh://git@host.example.com:2222/team/repo.git"), "host.example.com/team/repo");

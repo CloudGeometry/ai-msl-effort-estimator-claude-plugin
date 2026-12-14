@@ -10,9 +10,9 @@ Security reviewers: see [SECURITY.md](SECURITY.md) for exactly what the tool rea
 
 Requirements: Node.js 20 or newer and git. Optional, for higher confidence: [scc](https://github.com/boyter/scc), [lizard](https://github.com/terryyin/lizard) and [jscpd](https://github.com/kucherenko/jscpd).
 
+Get a copy of this repository, then, in its folder, check what is installed:
+
 ```
-git clone <this repository> ai-msl-estimator
-cd ai-msl-estimator
 ./setup.sh
 ```
 
