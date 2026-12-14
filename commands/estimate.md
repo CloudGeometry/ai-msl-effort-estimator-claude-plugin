@@ -1,7 +1,7 @@
 ---
 description: Estimate AI-MSL effort and code health for a local git repository (runs locally, sends nothing)
 argument-hint: "[repo path] [--since <date>] [--range base..head] [--no-tools] [--no-exclude] [--name <text>]"
-allowed-tools: Bash(node:*), PowerShell(node:*), Bash(git fetch --unshallow), PowerShell(git fetch --unshallow)
+allowed-tools: Bash(git fetch --unshallow), PowerShell(git fetch --unshallow)
 ---
 
 Run the estimator on the repository the user named (default: the current working directory) and report its results.
@@ -19,7 +19,7 @@ Steps:
 3. If `repository.shallow` is true, the clone has no full history and the result would miss changes. Ask the user, in one short question, whether to download the full history with `git fetch --unshallow` (it contacts the clone's origin). Wait for the answer.
    - Yes: run exactly `git fetch --unshallow` inside the repository (if the repository is not the current folder, `git -C <repo> fetch --unshallow`), then go on.
    - No: go on, and say in the summary that the result is incomplete because the clone is shallow.
-4. If scc, lizard or jscpd is not found, list the missing ones with the `install` command the check printed, and say that the hours do not depend on them: they raise the confidence of the code-health part. Install only if the user asks you to, and never by any other command than the one printed. Do not hold up the estimate for this.
+4. If scc, lizard or jscpd is not found, list the missing ones with the link to that tool's own install instructions the check printed, and say that the hours do not depend on them: they raise the confidence of the code-health part. Do not install anything yourself. Do not hold up the estimate for this.
 5. Run the estimate, with the user's arguments passed through:
 
    `node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" report $ARGUMENTS -q`
