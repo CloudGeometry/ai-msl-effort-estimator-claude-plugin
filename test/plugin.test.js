@@ -3,41 +3,43 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-const pkg = JSON.parse(read("package.json"));
-const plugin = JSON.parse(read(".claude-plugin/plugin.json"));
+const at = (p) => new URL(`../${p}`, import.meta.url);
+const read = (p) => fs.readFileSync(at(p), "utf8");
+const pkg = JSON.parse(read("plugin/package.json"));
+const plugin = JSON.parse(read("plugin/.claude-plugin/plugin.json"));
 const market = JSON.parse(read(".claude-plugin/marketplace.json"));
 
 test("manifests agree on name; the version is in plugin.json only", () => {
   assert.equal(plugin.version, pkg.version);
   assert.equal(market.plugins[0].name, plugin.name);
   assert.equal(market.plugins[0].version, undefined, "the version is set once, in plugin.json");
-  assert.equal(market.plugins[0].source, "./", "the repository itself is the plugin, so the engine ships with it");
+  assert.equal(market.plugins[0].source, "./plugin", "the plugin is the plugin/ folder: tests, hooks and dev scripts stay out of it");
 });
 
 test("only fields the plugin directory accepts", () => {
-  assert.equal(plugin.network, undefined, "only fields the plugin directory accepts");
+  assert.equal(plugin.network, undefined);
+  const allowed = ["name", "displayName", "version", "description", "keywords", "homepage", "bugs", "license", "author", "contributors", "maintainers", "funding", "repository", "private", "type", "files", "engines", "$schema"];
+  for (const k of Object.keys(pkg)) assert.ok(allowed.includes(k), `package.json field ${k}`);
 });
 
-test("command and skill call the bundled CLI, nothing else", () => {
-  for (const f of ["commands/estimate.md", "skills/effort-estimate/SKILL.md"]) {
+test("the plugin folder holds only the plugin", () => {
+  const top = fs.readdirSync(at("plugin")).sort();
+  assert.deepEqual(top, [".claude-plugin", "LICENSE", "NOTICE", "README.md", "cli", "commands", "data", "package.json", "skills", "src"].sort());
+  assert.equal(fs.existsSync(at("plugin/bin")), false, "no bin directory, so claude.ai and Cowork can install the plugin");
+});
+
+test("command and skill call the bundled CLI and pre-approve nothing", () => {
+  for (const f of ["plugin/commands/estimate.md", "plugin/skills/effort-estimate/SKILL.md"]) {
     const text = read(f);
     assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/cli\/msl-estimate\.js/);
     assert.ok(!text.includes("://"), `${f} must not name any address`);
+    assert.doesNotMatch(text, /^allowed-?tools:/mi, `${f}: Claude asks before every command it runs`);
   }
-  // No broad shell pre-approval: Claude asks before it runs the bundled CLI. The one
-  // pre-approved command is the exact git fetch --unshallow, run only after the user
-  // agrees (the CLI itself never uses the network).
-  assert.match(read("commands/estimate.md"), /^allowed-tools: Bash\(git fetch --unshallow\), PowerShell\(git fetch --unshallow\)$/m);
-  assert.ok(fs.existsSync(new URL("../cli/msl-estimate.js", import.meta.url)));
-});
-
-test("no top-level bin directory, so claude.ai and Cowork can install the plugin", () => {
-  assert.equal(fs.existsSync(new URL("../bin", import.meta.url)), false);
+  assert.ok(fs.existsSync(at("plugin/cli/msl-estimate.js")));
 });
 
 test("the skill runs the tool once per question and never turns a period into one change", () => {
-  const text = read("skills/effort-estimate/SKILL.md");
+  const text = read("plugin/skills/effort-estimate/SKILL.md");
   assert.match(text, /run `report` exactly once/);
   assert.match(text, /Never estimate a whole period as one change/);
   assert.match(text, /pass it with `--out` exactly as given/);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { windowBound } from "../src/period.js";
+import { windowBound } from "../plugin/src/period.js";
 
 test("a bare date covers the whole day, so the window does not depend on the time of the run", () => {
   assert.equal(windowBound("2026-08-11"), "2026-08-11 00:00:00 +0000");
