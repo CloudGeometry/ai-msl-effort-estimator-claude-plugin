@@ -14,12 +14,12 @@ This page is for the person who reviews the tool before it runs on your code. Ev
 
 | What | How | Where in the code |
 |---|---|---|
-| The list of tracked files | `git ls-files` | `src/health/files.js` |
-| Diffs of landed changes (line counts per file, not contents) | `git diff --numstat`, `git log --first-parent` | `src/size.js`, `src/period.js` |
-| Commit times, author emails and changed file names, last 12 months | `git log --name-only` | `src/health/history.js` |
-| Source files, for line counts, complexity and duplication | scc, lizard, jscpd, or a plain line count | `src/health/` |
-| Dependency manifests (package.json, requirements.txt, go.mod and similar), to name main frameworks | file read | `src/health/frameworks.js` |
-| Coverage reports already in the repository (lcov, Cobertura, Istanbul), if any | file read; no tests are run | `src/health/coverage.js` |
+| The list of tracked files | `git ls-files` | `plugin/src/health/files.js` |
+| Diffs of landed changes (line counts per file, not contents) | `git diff --numstat`, `git log --first-parent` | `plugin/src/size.js`, `plugin/src/period.js` |
+| Commit times, author emails and changed file names, last 12 months | `git log --name-only` | `plugin/src/health/history.js` |
+| Source files, for line counts, complexity and duplication | scc, lizard, jscpd, or a plain line count | `plugin/src/health/` |
+| Dependency manifests (package.json, requirements.txt, go.mod and similar), to name main frameworks | file read | `plugin/src/health/frameworks.js` |
+| Coverage reports already in the repository (lcov, Cobertura, Istanbul), if any | file read; no tests are run | `plugin/src/health/coverage.js` |
 
 Author emails are turned into anonymous counters in memory and dropped. They are not written anywhere, not even in the local report.
 
@@ -41,7 +41,7 @@ Fields, all of them:
 
 - `profile_version`, `tool_version`, `generated_on` (a date)
 - `repository_name`: null unless you pass `--name`
-- `technology`: language names with their share of code lines; framework names from a fixed list in `src/health/frameworks.js`
+- `technology`: language names with their share of code lines; framework names from a fixed list in `plugin/src/health/frameworks.js`
 - `size`: code lines, code files, test files, directories (counts)
 - `history`: history length in days, contributors in the last 12 months (a count), commits in the last 12 months (a count)
 - `scores`: system change risk, Human Intervention Index with its terms, average composite risk, directories by risk level (counts), hotspot directories (a count), terms not measured
@@ -51,7 +51,7 @@ Fields, all of them:
 
 Never in the profile: source code, file or directory names, function names, commit messages, names or emails of people, dependency names with versions, vulnerability identifiers.
 
-How this is enforced (`src/profile.js`):
+How this is enforced (`plugin/src/profile.js`):
 
 1. The profile is built field by field from an allowlist. Nothing else can reach it.
 2. Before it is written, every text value is checked against the set of known labels, language names, framework names, the date and the version. Anything else stops the run with an error.
@@ -69,14 +69,14 @@ scripts/offline-check.sh /path/to/your/repo
 
 This runs the tests and a full report in a container started with `--network none`.
 
-The optional tools: scc and lizard work offline. jscpd 5 has an optional semantic mode that can download a model or call a service; this tool never passes those options (see `src/health/jscpd.js`).
+The optional tools: scc and lizard work offline. jscpd 5 has an optional semantic mode that can download a model or call a service; this tool never passes those options (see `plugin/src/health/jscpd.js`).
 
 ## Processes it starts
 
 All in two files, and never through a shell:
 
-- `src/git.js`: `git -C <your repo> <read-only command>`
-- `src/run.js`: runs scc, lizard or jscpd, only when `src/tools.js` found them on your PATH, and runs each of the four programs with `--version` to see whether it is installed. On Windows, tools installed by npm are `.cmd` scripts; these are run through `cmd.exe` with every argument quoted.
+- `plugin/src/git.js`: `git -C <your repo> <read-only command>`
+- `plugin/src/run.js`: runs scc, lizard or jscpd, only when `plugin/src/tools.js` found them on your PATH, and runs each of the four programs with `--version` to see whether it is installed. On Windows, tools installed by npm are `.cmd` scripts; these are run through `cmd.exe` with every argument quoted.
 
 `setup.sh` installs nothing. For a missing tool, it and `doctor` point to that tool's own install instructions.
 

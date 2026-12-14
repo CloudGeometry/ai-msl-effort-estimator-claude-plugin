@@ -7,9 +7,9 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildFixture } from "./parity/build-fixture.js";
-import { assertSafe } from "../src/profile.js";
+import { assertSafe } from "../plugin/src/profile.js";
 
-const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../plugin/cli/msl-estimate.js", import.meta.url));
 
 const SECRETS = [
   "zebrapayments", "handler_quokka", "processRefundQuokka", "Jane Marblewood", "jane.marblewood",

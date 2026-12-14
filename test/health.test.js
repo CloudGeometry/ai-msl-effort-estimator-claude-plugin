@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { buildFixture } from "./parity/build-fixture.js";
 import { HEALTH_RECIPE } from "./parity/health-recipe.js";
-import { analyzeHealth } from "../src/health/analyze.js";
-import { detectTools } from "../src/tools.js";
+import { analyzeHealth } from "../plugin/src/health/analyze.js";
+import { detectTools } from "../plugin/src/tools.js";
 import {
   changeRisk, systemChangeRisk, crsBand, compositeRisk, testGapScore,
   humanInterventionIndex, surfaceComplexity, debtSeverity,
-} from "../src/health/score.js";
+} from "../plugin/src/health/score.js";
 
 const NOW = "2026-07-01T00:00:00Z";
 let repo;

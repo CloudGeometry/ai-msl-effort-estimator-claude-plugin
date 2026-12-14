@@ -10,7 +10,7 @@ import { spawnSync, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { buildFixture } from "./parity/build-fixture.js";
 
-const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../plugin/cli/msl-estimate.js", import.meta.url));
 let repo, outside;
 
 const report = (out, ...extra) => {

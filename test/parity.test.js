@@ -3,10 +3,10 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { buildFixture, RECIPE } from "./parity/build-fixture.js";
-import { probe, tshirt, classify } from "../src/size.js";
-import { sizeLabel } from "../src/outlook.js";
-import { estimate, loadCoefficients } from "../src/estimate.js";
-import { estimatePeriod } from "../src/period.js";
+import { probe, tshirt, classify } from "../plugin/src/size.js";
+import { sizeLabel } from "../plugin/src/outlook.js";
+import { estimate, loadCoefficients } from "../plugin/src/estimate.js";
+import { estimatePeriod } from "../plugin/src/period.js";
 
 const EXPECTED = JSON.parse(fs.readFileSync(new URL("./parity/expected.json", import.meta.url), "utf8"));
 const coeff = loadCoefficients();
@@ -71,7 +71,7 @@ test("shared cases with the website: classes, sizes and hours", () => {
 // website; both render these cases to exactly this HTML and Markdown.
 test("shared summary cases: the same blocks, scores and words as the website", async () => {
   const { createRequire } = await import("node:module");
-  const S = createRequire(import.meta.url)("../src/summary.cjs");
+  const S = createRequire(import.meta.url)("../plugin/src/summary.cjs");
   const fs = await import("node:fs");
   const all = JSON.parse(fs.readFileSync(new URL("./parity/summary-cases.json", import.meta.url), "utf8"));
   for (const [k, d] of Object.entries(all.cases)) {

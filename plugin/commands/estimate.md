@@ -1,7 +1,6 @@
 ---
 description: Estimate AI-MSL effort and code health for a local git repository (runs locally, sends nothing)
 argument-hint: "[repo path] [--since <date>] [--range base..head] [--no-tools] [--no-exclude] [--name <text>]"
-allowed-tools: Bash(git fetch --unshallow), PowerShell(git fetch --unshallow)
 ---
 
 Run the estimator on the repository the user named (default: the current working directory) and report its results.

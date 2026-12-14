@@ -5,13 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { changeRiskOf, multiplierFor, adjustPeriod } from "../src/adjust.js";
-import { loadCoefficients } from "../src/estimate.js";
+import { changeRiskOf, multiplierFor, adjustPeriod } from "../plugin/src/adjust.js";
+import { loadCoefficients } from "../plugin/src/estimate.js";
 import { buildFixture } from "./parity/build-fixture.js";
 import { HEALTH_RECIPE } from "./parity/health-recipe.js";
 
 const coeff = loadCoefficients();
-const BIN = fileURLToPath(new URL("../cli/msl-estimate.js", import.meta.url));
+const BIN = fileURLToPath(new URL("../plugin/cli/msl-estimate.js", import.meta.url));
 let repo;
 before(() => { repo = buildFixture(HEALTH_RECIPE); });
 after(() => { if (repo) fs.rmSync(repo, { recursive: true, force: true }); });

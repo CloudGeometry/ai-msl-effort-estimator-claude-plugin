@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = fileURLToPath(new URL("../plugin", import.meta.url));
 const sources = [];
 for (const dir of ["src", "cli"]) {
   const walk = (d) => {

@@ -6,9 +6,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { runReport, writeReport } from "../src/commands/report.js";
-import { loadCoefficients } from "../src/estimate.js";
-import { webUrl } from "../src/html.js";
+import { runReport, writeReport } from "../plugin/src/commands/report.js";
+import { loadCoefficients } from "../plugin/src/estimate.js";
+import { webUrl } from "../plugin/src/html.js";
 import { baseEnv } from "./git-env.js";
 
 let tmp, repo;
