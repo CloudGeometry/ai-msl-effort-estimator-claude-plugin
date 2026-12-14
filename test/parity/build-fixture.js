@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { baseEnv } from "../git-env.js";
 
 export const RECIPE = JSON.parse(fs.readFileSync(new URL("./fixture-repo.json", import.meta.url), "utf8"));
 
@@ -21,7 +22,7 @@ export function buildFixture(recipe = RECIPE) {
   const emptyConfig = path.join(dir, ".git-empty-config");
   fs.writeFileSync(emptyConfig, "");
   const env = {
-    ...process.env,
+    ...baseEnv(),
     GIT_AUTHOR_NAME: "Fixture", GIT_AUTHOR_EMAIL: "fixture@example.com",
     GIT_COMMITTER_NAME: "Fixture", GIT_COMMITTER_EMAIL: "fixture@example.com",
     GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: emptyConfig,

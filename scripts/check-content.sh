@@ -32,9 +32,9 @@ check_stream() {
     LC_ALL=C grep -n '[^[:print:][:space:]]' "$tmp" | head -5 | sed "s|^|$label: non-ASCII: |" >&2
     fail=1
   fi
-  while IFS= read -r pat; do
-    if grep -niE -- "$pat" "$tmp" > /dev/null 2>&1; then
-      echo "$label: matches a deny-list pattern (line $(grep -niE -- "$pat" "$tmp" | head -1 | cut -d: -f1))" >&2
+  while IFS= read -r rule; do
+    if grep -niE -- "$rule" "$tmp" > /dev/null 2>&1; then
+      echo "$label: matches a deny-list pattern (line $(grep -niE -- "$rule" "$tmp" | head -1 | cut -d: -f1))" >&2
       fail=1
     fi
   done < <(deny_patterns)

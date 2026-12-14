@@ -9,10 +9,11 @@ import { execFileSync } from "node:child_process";
 import { runReport, writeReport } from "../src/commands/report.js";
 import { loadCoefficients } from "../src/estimate.js";
 import { webUrl } from "../src/html.js";
+import { baseEnv } from "./git-env.js";
 
 let tmp, repo;
 const cfg = () => path.join(tmp, "empty.gitconfig");
-const env = (date) => ({ ...process.env, GIT_CONFIG_GLOBAL: cfg(), GIT_CONFIG_NOSYSTEM: "1",
+const env = (date) => ({ ...baseEnv(), GIT_CONFIG_GLOBAL: cfg(), GIT_CONFIG_NOSYSTEM: "1",
   GIT_AUTHOR_NAME: "a", GIT_AUTHOR_EMAIL: "a@example.com", GIT_COMMITTER_NAME: "a", GIT_COMMITTER_EMAIL: "a@example.com",
   GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
 const g = (args, date = "2026-02-01T10:00:00Z") => execFileSync("git", args, { cwd: repo, env: env(date), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
