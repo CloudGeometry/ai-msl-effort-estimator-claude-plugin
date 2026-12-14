@@ -4,10 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { classify, probe } from "../src/size.js";
-import { mainline, isShallow } from "../src/git.js";
-import { runReport } from "../src/commands/report.js";
-import { loadCoefficients } from "../src/estimate.js";
+import { classify, probe } from "../plugin/src/size.js";
+import { mainline, isShallow } from "../plugin/src/git.js";
+import { runReport } from "../plugin/src/commands/report.js";
+import { loadCoefficients } from "../plugin/src/estimate.js";
 import { baseEnv } from "./git-env.js";
 
 let tmp, repo, shallow;

@@ -7,10 +7,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { narrowRange, supervisorTable, windowWeeks, bySize, sizeLabel, OUTLOOK } from "../src/outlook.js";
-import { runReport } from "../src/commands/report.js";
-import { contributorsOfChanges, countPeople } from "../src/period.js";
-import { loadCoefficients } from "../src/estimate.js";
+import { narrowRange, supervisorTable, windowWeeks, bySize, sizeLabel, OUTLOOK } from "../plugin/src/outlook.js";
+import { runReport } from "../plugin/src/commands/report.js";
+import { contributorsOfChanges, countPeople } from "../plugin/src/period.js";
+import { loadCoefficients } from "../plugin/src/estimate.js";
 import { baseEnv } from "./git-env.js";
 
 test("sizes are shown as S, M, L, XL over the same bands", () => {
@@ -114,7 +114,7 @@ test("contributors: bots left out, one person with several emails counts once", 
 });
 
 test("scores 1 to 10: working formulas, a missing input leaves the score out", async () => {
-  const { summary: S } = await import("../src/client.js");
+  const { summary: S } = await import("../plugin/src/client.js");
   const f = (critical, high, medium, low) => ({ critical, high, medium, low });
   const p = { code_files: 1000, test_files: 500, directories: 100, languages: ["TypeScript"],
     complexity: f(10, 50, 100, 140), coupling: f(0, 30, 30, 40), ownership: f(0, 0, 10, 10),
