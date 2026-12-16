@@ -79,7 +79,7 @@
 
   // ---- Words ----
   var fmt = function (x) { return x == null ? "n/a" : Math.round(x).toLocaleString("en-US"); };
-  var range = function (a) { return fmt(a[0]) + " to " + fmt(a[1]); };
+  var range = function (a) { return fmt(a[0]) === fmt(a[1]) ? fmt(a[0]) : fmt(a[0]) + " to " + fmt(a[1]); };
   var wk = function (w) { return w[0] === w[1] ? String(w[0]) : w[0] + " to " + w[1]; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
   var count = function (n, one, many) { return fmt(n) + " " + (n === 1 ? one : many); };

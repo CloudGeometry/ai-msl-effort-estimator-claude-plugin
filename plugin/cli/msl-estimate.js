@@ -44,6 +44,8 @@ Options:
   --no-exclude           report: when --out is inside a git repository, do not add it to
                          that repository's .git/info/exclude (added by default, so the
                          results stay out of git status; local to the clone, nothing pushed)
+  --service              report: the reports say they were made by a hosted service
+                         that cloned the repository, not on this machine
   -q, --quiet            report: no progress lines
   --version, --help
 `;
@@ -75,7 +77,7 @@ function main(argv) {
         range: { type: "string" }, since: { type: "string" }, until: { type: "string" },
         ref: { type: "string" }, tshirt: { type: "string" }, coefficients: { type: "string" },
         json: { type: "boolean" }, out: { type: "string" }, "no-tools": { type: "boolean" },
-        "no-exclude": { type: "boolean" }, quiet: { type: "boolean", short: "q" }, name: { type: "string" },
+        "no-exclude": { type: "boolean" }, quiet: { type: "boolean", short: "q" }, name: { type: "string" }, service: { type: "boolean" },
         version: { type: "boolean" }, help: { type: "boolean", short: "h" },
       },
     });
@@ -118,7 +120,7 @@ function main(argv) {
     const coeff = o.coefficients ? loadCoefficients(o.coefficients) : loadCoefficients();
     const since = windowBound(o.since || "6 months ago");
     const log = o.quiet ? () => {} : (m) => process.stderr.write(`.. ${m}\n`);
-    const result = runReport(repo, { since, until: windowBound(o.until, true) || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log, toolVersion: VERSION, name: o.name || null });
+    const result = runReport(repo, { since, until: windowBound(o.until, true) || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log, toolVersion: VERSION, name: o.name || null, service: !!o.service });
     const outDir = o.out || "msl-estimate-out";
     const written = writeReport(outDir, result);
     const excluded = o["no-exclude"] ? null : excludeFromGit(outDir);

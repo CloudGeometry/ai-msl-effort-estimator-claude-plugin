@@ -82,5 +82,5 @@ export const NOTES = (o) => [
 ];
 
 export const fmt = (x) => (x == null ? "n/a" : Math.round(x).toLocaleString("en-US"));
-export const fmtRange = (r) => `${fmt(r[0])} to ${fmt(r[1])}`;
+export const fmtRange = (r) => (fmt(r[0]) === fmt(r[1]) ? fmt(r[0]) : `${fmt(r[0])} to ${fmt(r[1])}`);
 export const wk = (w) => (w[0] === w[1] ? String(w[0]) : `${w[0]} to ${w[1]}`);

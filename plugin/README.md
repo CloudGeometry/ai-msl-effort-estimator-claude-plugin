@@ -63,6 +63,7 @@ Open Claude Code in the repository you want to estimate (in the desktop app, sta
 | `--out <dir>` | where to write the results; default `./msl-estimate-out` |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
 | `--no-exclude` | do not add the output folder to `.git/info/exclude` |
+| `--service` | for a hosted service: the reports say the repository was cloned and analysed by the service, not on this machine |
 | `--name <text>` | add a repository name to the shareable profile |
 
 Or ask in plain words, for example: "How many hours would the changes merged in this repository in the last 3 months take through AI-MSL?" The plugin's skill picks the question up and runs the same tool.

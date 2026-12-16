@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { git } from "./git.js";
 import { classify } from "./size.js";
 import { showBound } from "./period.js";
+import { sourceText } from "./source.js";
 
 const S = createRequire(import.meta.url)("./summary.cjs");
 export const summary = S;
@@ -18,7 +19,7 @@ export function filesAt(repo, ref) {
   return S.filesProfile(paths, (p) => classify(p), (p) => path.extname(p).toLowerCase());
 }
 
-export function summaryData({ name, est, health, files }) {
+export function summaryData({ name, est, health, files, source = sourceText().line }) {
   const o = est.outlook, h = health;
   const levels = h.scores.risk_levels || {};
   const scored = Object.values(levels).reduce((a, b) => a + b, 0);
@@ -26,7 +27,7 @@ export function summaryData({ name, est, health, files }) {
   for (const s of o.sizes) sizes[s.size] = { n: s.changes, median: s.median_code_lines };
   return {
     repo: name, ref: est.ref, from: showBound(est.since), to: est.until ? showBound(est.until) : new Date().toISOString().slice(0, 10),
-    source: "Generated on this machine by msl-estimate. Nothing was sent anywhere.",
+    source,
     profile: {
       ...files,
       frameworks: h.technology.frameworks || [],
