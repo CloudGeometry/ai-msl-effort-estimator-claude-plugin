@@ -3,6 +3,7 @@
 import { showBound } from "./period.js";
 import { rng } from "./estimate.js";
 import { sizeLabel, SIZE_ORDER } from "./outlook.js";
+import { sourceText } from "./source.js";
 
 const pct = (x) => (x == null ? "not measured" : String(x));
 
@@ -77,8 +78,8 @@ export function periodSection(adj, since, until, line = null) {
   return lines.join("\n");
 }
 
-export function fullReport({ title, summaryMd = null, periodMd, healthMd }) {
-  return [...(summaryMd ? [summaryMd, "---", "", "# Detail", ""] : [`# ${title}`, "", "Generated on this machine by msl-estimate. Nothing was sent anywhere.", ""]),
+export function fullReport({ title, summaryMd = null, periodMd, healthMd, source = sourceText().line }) {
+  return [...(summaryMd ? [summaryMd, "---", "", "# Detail", ""] : [`# ${title}`, "", source, ""]),
     periodMd, healthMd,
     "## How to read this", "",
     "- The estimate is model-free: change size from git, mapped to calibrated ranges of measured AI-MSL runs. Ranges are provisional.",

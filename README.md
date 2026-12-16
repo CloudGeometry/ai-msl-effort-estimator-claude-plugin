@@ -36,6 +36,7 @@ By default this looks at the changes landed in the last 6 months. Options:
 | `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
 | `--no-exclude` | do not add the output directory to `.git/info/exclude` (see below) |
+| `--service` | for a hosted service: the reports say the repository was cloned and analysed by the service, not on this machine |
 | `--name <text>` | add a repository name to the shareable profile (left out by default) |
 | `--json` | print JSON instead of the markdown report |
 
