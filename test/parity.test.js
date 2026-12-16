@@ -81,3 +81,20 @@ test("shared summary cases: the same blocks, scores and words as the website", a
     assert.deepEqual(S.readiness(d.profile), all.expected[k].readiness, `${k} readiness`);
   }
 });
+
+test("a range whose ends are equal is shown as one figure", async () => {
+  const { createRequire } = await import("node:module");
+  const S = createRequire(import.meta.url)("../plugin/src/summary.cjs");
+  const fs = await import("node:fs");
+  const all = JSON.parse(fs.readFileSync(new URL("./parity/summary-cases.json", import.meta.url), "utf8"));
+  const d = structuredClone(Object.values(all.cases)[0]);
+  d.msl.range = [2, 2.2]; d.msl.full = [2, 2];
+  d.supervisors = d.supervisors.map((s) => ({ ...s, hours: [2, 2] }));
+  for (const text of [S.md(d), S.html(d)]) {
+    assert.doesNotMatch(text, /\b(\d[\d,]*) to \1\b/);
+    assert.match(text, /\b2 hours\b|\b2 h\b|>2</);
+  }
+  const { fmtRange } = await import("../plugin/src/outlook.js");
+  assert.equal(fmtRange([2, 2.4]), "2");
+  assert.equal(fmtRange([2, 3]), "2 to 3");
+});
