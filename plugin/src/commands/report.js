@@ -5,7 +5,7 @@ import path from "node:path";
 import { estimatePeriod, contributorsOfChanges } from "../period.js";
 import { outlook } from "../outlook.js";
 import { probe } from "../size.js";
-import { estimate } from "../estimate.js";
+import { estimate, rng } from "../estimate.js";
 import { analyzeHealth } from "../health/analyze.js";
 import { adjustPeriod, adjustSingle } from "../adjust.js";
 import { healthSection, periodSection, fullReport } from "../report.js";
@@ -14,8 +14,10 @@ import { buildProfile, profileMarkdown } from "../profile.js";
 import { mainline, isShallow, SHALLOW_WARNING, repoInfo, staleWarning } from "../git.js";
 import { reportHtml, webUrl } from "../html.js";
 import { summary, summaryData, filesAt } from "../client.js";
+import { sourceText } from "../source.js";
 
-export function runReport(repo, { since, until = null, ref = null, range = null, coeff, useTools = true, now = null, log = () => {}, toolVersion = "0", name = null }) {
+export function runReport(repo, { since, until = null, ref = null, range = null, coeff, useTools = true, now = null, log = () => {}, toolVersion = "0", name = null, service = false }) {
+  const source = sourceText(service, toolVersion).line;
   const repository = repoInfo(repo, range ? null : ref || mainline(repo));
   const stale = staleWarning(repository, now || new Date());
   const warnings = [...(repository.shallow ? [SHALLOW_WARNING] : []), ...(stale ? [stale] : [])];
@@ -32,7 +34,7 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     estimateJson = { mode: "range", range, size: sizeSummary, estimate: est, adjusted: adj };
     periodMd = ["## Estimate: one change", "", "```", renderChange(size, est), "```", "",
       `Debt score of the touched code: ${adj.touched_debt == null ? "n/a" : `${adj.touched_debt} (${adj.touched_debt_band})`}, multiplier ${adj.health_multiplier}.`,
-      `Adjusted full MSL run: ${adj.adjusted_full_run_h ? adj.adjusted_full_run_h.join(" to ") : "n/a"} h; implementation ${adj.adjusted_agent_compute_h.join(" to ")} h. Calendar days are not adjusted.`,
+      `Adjusted full MSL run: ${adj.adjusted_full_run_h ? rng(adj.adjusted_full_run_h) : "n/a"} h; implementation ${rng(adj.adjusted_agent_compute_h)} h. Calendar days are not adjusted.`,
       adj.note, ""].join("\n");
   } else {
     const line = ref || mainline(repo);
@@ -43,7 +45,7 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
     estimateJson.outlook = outlook(estimateJson, { contributors: contributorsOfChanges(repo, adj.changes.map((c) => c.commit)), now: now || new Date() });
     const url = webUrl(repo);
     const repoName = url ? url.replace("https://github.com/", "") : path.basename(path.resolve(repo));
-    estimateJson.summary = summaryData({ name: repoName, est: estimateJson, health, files: filesAt(repo, line) });
+    estimateJson.summary = summaryData({ name: repoName, est: estimateJson, health, files: filesAt(repo, line), source });
     estimateJson.outlook.complexity = summary.complexity(estimateJson.summary.profile);
     estimateJson.outlook.readiness = summary.readiness(estimateJson.summary.profile);
     summaryMd = summary.md(estimateJson.summary);
@@ -51,9 +53,9 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
   }
   const repoMd = `Repository: origin ${repository.origin || "not set"}; last commit on ${repository.line}: ${repository.last_commit || "n/a"}${repository.shallow ? "; shallow clone" : ""}.\n\n`;
   const warnMd = repoMd + warnings.map((w) => `> WARNING: ${w}\n\n`).join("");
-  const md = fullReport({ title: "AI-MSL effort estimate and code health", summaryMd, periodMd: warnMd + periodMd, healthMd: healthSection(health) });
+  const md = fullReport({ title: "AI-MSL effort estimate and code health", summaryMd, periodMd: warnMd + periodMd, healthMd: healthSection(health), source });
   const profile = buildProfile({ health, estimate: estimateJson, toolVersion, name });
-  const html = reportHtml(repo, { estimate: estimateJson, health, warnings, toolVersion, repository });
+  const html = reportHtml(repo, { estimate: estimateJson, health, warnings, toolVersion, repository, service });
   return { estimate: estimateJson, health, repository, md, html, profile, warnings };
 }
 
