@@ -13,7 +13,7 @@ export const sizeLabel = (k) => SIZE_LABEL[k] || k;
 // DOUBLING_CUT: each doubling of supervisors cuts the time by this share
 // (working assumption, not measured). HOURS_PER_WEEK: 8 hours, 5 days.
 // RATE_USD: the AI-MSL service price per hour; the cost is the hours range times it.
-export const OUTLOOK = { RANGE_PCT: 0.09, DOUBLING_CUT: 0.45, HOURS_PER_WEEK: 40, SUPERVISORS: [1, 2, 4, 8], RATE_USD: 90 };
+export const OUTLOOK = { RANGE_PCT: 0.09, DOUBLING_CUT: 0.45, HOURS_PER_WEEK: 40, SUPERVISORS: [1, 2, 4, 8], RATE_USD: 40 };
 
 // The midpoint of a calibrated range: geometric mean, as the calibration is on a
 // log scale.

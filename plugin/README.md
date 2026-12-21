@@ -77,7 +77,7 @@ The rest of this document covers how the estimator runs, what it reads and write
 - A change is one change landed on the main line in the period: for a pull-request workflow, one merged pull request. Tests, lockfiles, generated, vendored and build output files do not count toward the size of a change.
 - A bare date covers the whole day in UTC, so a period means the same on any machine.
 - Code health uses git history, and scc, lizard and jscpd when they are installed. Without them the estimate still runs and the report states a lower confidence.
-- The cost is the AI-MSL hours range times $90 an hour, the AI-MSL service rate.
+- The cost is the AI-MSL hours range times $40 an hour, the AI-MSL service rate.
 - The result is an estimate, not a quote.
 - Your team's side of the comparison is what the history shows, the calendar time of the period. The hours your team spent, and the time before the first pull request, are known to you, not to the tool.
 - The estimator needs the full history. On a shallow clone it says so and asks before downloading the rest.
