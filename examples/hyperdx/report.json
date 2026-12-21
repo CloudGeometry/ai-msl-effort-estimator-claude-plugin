@@ -12835,10 +12835,10 @@
         "range_pct": 0.09
       },
       "msl_cost_usd": [
-        138780,
-        166230
+        61680,
+        73880
       ],
-      "rate_usd_per_hour": 90,
+      "rate_usd_per_hour": 40,
       "full_calibrated_range_h": [
         959.7,
         2992.1
@@ -12993,10 +12993,10 @@
         ],
         "pct": 0.09,
         "cost": [
-          138780,
-          166230
+          61680,
+          73880
         ],
-        "rate": 90
+        "rate": 40
       },
       "supervisors": [
         {
