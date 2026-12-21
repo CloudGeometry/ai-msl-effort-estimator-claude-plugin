@@ -1,8 +1,8 @@
 {
   "name": "ai-msl-estimator",
-  "displayName": "AI-MSL Effort Estimator",
-  "version": "0.2.4",
-  "description": "Model-free AI-MSL effort estimate and code-health profile for a local git repository. Runs on your machine, sends nothing over the network.",
+  "displayName": "AI-MSL Savings Estimator",
+  "version": "0.2.5",
+  "description": "Check in 5 minutes how much you might save if your team's changes ran through AI-MSL. Runs on your machine, sends nothing over the network.",
   "icon": "./.claude-plugin/icon.png",
   "author": {
     "name": "CloudGeometry"
