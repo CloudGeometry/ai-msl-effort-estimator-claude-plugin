@@ -1,12 +1,12 @@
 # Example reports
 
-The AI-MSL Savings Estimator run on three open-source repositories, for the same three months: 2026-09-21 to 2026-12-20, the main line of history. Plugin 0.2.5, with scc, lizard and jscpd installed. The cost is the hours times $90 an hour, the AI-MSL service rate.
+The AI-MSL Savings Estimator run on three open-source repositories, for the same three months: 2026-09-21 to 2026-12-20, the main line of history. Run with plugin 0.2.5, with scc, lizard and jscpd installed. The cost is the hours times $40 an hour, the AI-MSL service rate (plugin 0.2.6; the hours are unchanged from the 0.2.5 run).
 
 | Repository | Changes | S / M / L / XL | With AI-MSL | Cost with AI-MSL | Report |
 |---|---|---|---|---|---|
-| [hyperdxio/hyperdx](https://github.com/hyperdxio/hyperdx) | 425 | 115 / 163 / 138 / 9 | 1,542 to 1,847 hours | $138,780 to $166,230 | [md](hyperdx/report.md), [html](hyperdx/report.html), [json](hyperdx/report.json) |
-| [sindresorhus/ky](https://github.com/sindresorhus/ky) | 44 | 22 / 19 / 3 / 0 | 139 to 166 hours | $12,510 to $14,940 | [md](ky/report.md), [html](ky/report.html), [json](ky/report.json) |
-| [pmndrs/zustand](https://github.com/pmndrs/zustand) | 6 | 4 / 1 / 1 / 0 | 19 to 23 hours | $1,710 to $2,070 | [md](zustand/report.md), [html](zustand/report.html), [json](zustand/report.json) |
+| [hyperdxio/hyperdx](https://github.com/hyperdxio/hyperdx) | 425 | 115 / 163 / 138 / 9 | 1,542 to 1,847 hours | $61,680 to $73,880 | [md](hyperdx/report.md), [html](hyperdx/report.html), [json](hyperdx/report.json) |
+| [sindresorhus/ky](https://github.com/sindresorhus/ky) | 44 | 22 / 19 / 3 / 0 | 139 to 166 hours | $5,560 to $6,640 | [md](ky/report.md), [html](ky/report.html), [json](ky/report.json) |
+| [pmndrs/zustand](https://github.com/pmndrs/zustand) | 6 | 4 / 1 / 1 / 0 | 19 to 23 hours | $760 to $920 | [md](zustand/report.md), [html](zustand/report.html), [json](zustand/report.json) |
 
 Each folder has:
 

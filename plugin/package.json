@@ -1,6 +1,6 @@
 {
   "name": "ai-msl-estimator",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "AI-MSL Savings Estimator. Check in 5 minutes how much you might save if your team's changes ran through AI-MSL. Reads a local git repository, sends nothing over the network.",
   "type": "module",
   "engines": {

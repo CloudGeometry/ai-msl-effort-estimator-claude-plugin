@@ -11,7 +11,7 @@ What your last 3 months of changes would take with AI-MSL, next to what they too
 | Changes in 3 months | **425** | S 115, M 163, L 138, XL 9 | Measured |
 | Your team | **13 weeks** | 55 contributors | Measured |
 | With MSL | **1,542 to 1,847 h** | MSL time plus supervisor time | Estimated |
-| Cost with MSL | **$138,780 to $166,230** | 1,542 to 1,847 hours at $90 an hour | Estimated |
+| Cost with MSL | **$61,680 to $73,880** | 1,542 to 1,847 hours at $40 an hour | Estimated |
 | With 8 MSL supervisors | **6 to 8 weeks** | 257 to 307 hours | Estimated |
 
 ## 1. Project complexity
@@ -67,9 +67,9 @@ MSL time plus supervisor time. (Estimated)
 
 and would cost
 
-**$138,780 to $166,230**
+**$61,680 to $73,880**
 
-1,542 to 1,847 hours at $90 an hour, the AI-MSL service rate. (Estimated)
+1,542 to 1,847 hours at $40 an hour, the AI-MSL service rate. (Estimated)
 
 ## 6. MSL supervisors
 
