@@ -1,4 +1,6 @@
-# AI-MSL Historical Savings Estimator
+# AI-MSL Savings Estimator
+
+Check in 5 minutes how much you might save if your team's changes ran through AI-MSL.
 
 **See what the work your team already shipped would have taken, and cost, through AI-MSL.** Point the estimator at your own git repository and pick a period. It evaluates every change merged in that period and reports the time the same changes would take through AI-MSL and the cost of the AI-MSL service for them, in dollars.
 
@@ -44,7 +46,7 @@ The estimator gives you the first picture. During onboarding, AI-MSL runs a full
 
 ## Examples
 
-See the estimator run on well-known open-source projects on the CloudGeometry blog: https://www.cloudgeometry.com/blog
+See the estimator run on well-known open-source projects (HyperDX, ky, zustand), with the full reports: https://github.com/CloudGeometry/ai-msl-effort-estimator-claude-plugin/tree/main/examples. More on the CloudGeometry blog: https://www.cloudgeometry.com/blog
 
 ## Quick start
 
@@ -75,6 +77,7 @@ The rest of this document covers how the estimator runs, what it reads and write
 - A change is one change landed on the main line in the period: for a pull-request workflow, one merged pull request. Tests, lockfiles, generated, vendored and build output files do not count toward the size of a change.
 - A bare date covers the whole day in UTC, so a period means the same on any machine.
 - Code health uses git history, and scc, lizard and jscpd when they are installed. Without them the estimate still runs and the report states a lower confidence.
+- The cost is the AI-MSL hours range times $90 an hour, the AI-MSL service rate.
 - The result is an estimate, not a quote.
 - Your team's side of the comparison is what the history shows, the calendar time of the period. The hours your team spent, and the time before the first pull request, are known to you, not to the tool.
 - The estimator needs the full history. On a shallow clone it says so and asks before downloading the rest.

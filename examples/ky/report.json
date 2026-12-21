@@ -1,0 +1,1793 @@
+{
+  "repository": {
+    "git_repository": true,
+    "origin": "github.com/sindresorhus/ky",
+    "line": "origin/main",
+    "last_commit": "2026-12-09",
+    "shallow": false
+  },
+  "estimate": {
+    "mode": "window",
+    "since": "2026-09-21 00:00:00 +0000",
+    "until": "2026-12-20 23:59:59 +0000",
+    "ref": "origin/main",
+    "changes": [
+      {
+        "commit": "1feef4d077",
+        "subject": "Fix flaky retry timeout tests",
+        "tshirt": "XS",
+        "code_loc": 0,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": null,
+        "touched_debt_band": "unknown",
+        "health_multiplier": 1,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "7b7dab8ea1",
+        "subject": "Accept a `Request` that is not an instance of a subclassed global `Req",
+        "tshirt": "S",
+        "code_loc": 36,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          5.9
+        ],
+        "agent_compute_h": [
+          0.26,
+          1.21
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          5.9
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.2
+        ]
+      },
+      {
+        "commit": "e75f7fc0e8",
+        "subject": "Simplify state",
+        "tshirt": "M",
+        "code_loc": 224,
+        "outside_calibration": false,
+        "full_run_h": [
+          2.5,
+          7.9
+        ],
+        "agent_compute_h": [
+          0.78,
+          3.22
+        ],
+        "calendar_days": [
+          3,
+          7
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2.5,
+          7.8
+        ],
+        "adjusted_agent_compute_h": [
+          0.8,
+          3.1
+        ]
+      },
+      {
+        "commit": "242c32728a",
+        "subject": "Let a `beforeRetry` hook change per-attempt options",
+        "tshirt": "S",
+        "code_loc": 126,
+        "outside_calibration": false,
+        "full_run_h": [
+          2.3,
+          7.1
+        ],
+        "agent_compute_h": [
+          0.55,
+          2.4
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 9,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2.3,
+          7
+        ],
+        "adjusted_agent_compute_h": [
+          0.5,
+          2.3
+        ]
+      },
+      {
+        "commit": "d9ddb03b44",
+        "subject": "Fix CI",
+        "tshirt": "XS",
+        "code_loc": 1,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 0,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "a5ed57b189",
+        "subject": "Refactor",
+        "tshirt": "M",
+        "code_loc": 519,
+        "outside_calibration": false,
+        "full_run_h": [
+          2.9,
+          9.4
+        ],
+        "agent_compute_h": [
+          1.18,
+          4.71
+        ],
+        "calendar_days": [
+          3,
+          7
+        ],
+        "touched_debt": 24,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2.9,
+          9.3
+        ],
+        "adjusted_agent_compute_h": [
+          1.1,
+          4.6
+        ]
+      },
+      {
+        "commit": "7f0137dc42",
+        "subject": "Report the sent request for a hook's response, and finish the cross-re",
+        "tshirt": "S",
+        "code_loc": 48,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6
+        ],
+        "agent_compute_h": [
+          0.28,
+          1.34
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 20,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.3
+        ]
+      },
+      {
+        "commit": "13c8da559c",
+        "subject": "Stop surfacing progress callback errors",
+        "tshirt": "XS",
+        "code_loc": 22,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.7
+        ],
+        "agent_compute_h": [
+          0.23,
+          0.98
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 20,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.7
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          1
+        ]
+      },
+      {
+        "commit": "55599c8980",
+        "subject": "Run `beforeError` for a `beforeRetry` abort and share the body-wrappin",
+        "tshirt": "S",
+        "code_loc": 48,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6
+        ],
+        "agent_compute_h": [
+          0.28,
+          1.34
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 23,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.3
+        ]
+      },
+      {
+        "commit": "3ded2aad45",
+        "subject": "Tweaks",
+        "tshirt": "M",
+        "code_loc": 320,
+        "outside_calibration": false,
+        "full_run_h": [
+          2.6,
+          8.4
+        ],
+        "agent_compute_h": [
+          0.92,
+          3.73
+        ],
+        "calendar_days": [
+          3,
+          7
+        ],
+        "touched_debt": 22,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2.6,
+          8.3
+        ],
+        "adjusted_agent_compute_h": [
+          0.9,
+          3.6
+        ]
+      },
+      {
+        "commit": "692c435754",
+        "subject": "Restore the retry-only marker condition and cover the remaining cases",
+        "tshirt": "S",
+        "code_loc": 87,
+        "outside_calibration": false,
+        "full_run_h": [
+          2.1,
+          6.6
+        ],
+        "agent_compute_h": [
+          0.4,
+          1.87
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2.1,
+          6.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.4,
+          1.8
+        ]
+      },
+      {
+        "commit": "58233f1320",
+        "subject": "Explain both causes of a missing response and document the new validat",
+        "tshirt": "S",
+        "code_loc": 32,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          5.9
+        ],
+        "agent_compute_h": [
+          0.25,
+          1.15
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 8,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          5.9
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          1.1
+        ]
+      },
+      {
+        "commit": "33462fcbf8",
+        "subject": "Reject a nullish hook list instead of treating it as absent",
+        "tshirt": "XS",
+        "code_loc": 13,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 22,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "4cc6698cf3",
+        "subject": "Recognise a cross-realm `beforeRetry` error and keep the retried error",
+        "tshirt": "XS",
+        "code_loc": 12,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "deb5a331d0",
+        "subject": "Release the body when a predicate throws, an abort wins, or a response",
+        "tshirt": "S",
+        "code_loc": 64,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6.2
+        ],
+        "agent_compute_h": [
+          0.3,
+          1.48
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6.2
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.4
+        ]
+      },
+      {
+        "commit": "6e275943bf",
+        "subject": "Type-check `onDownloadProgress` before the request is sent",
+        "tshirt": "XS",
+        "code_loc": 1,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "d4ce7b12c5",
+        "subject": "Fix docs",
+        "tshirt": "S",
+        "code_loc": 44,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6
+        ],
+        "agent_compute_h": [
+          0.27,
+          1.3
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 8,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.3
+        ]
+      },
+      {
+        "commit": "16b5936d6a",
+        "subject": "Check the callbacks before the constructor uses them and reject an arr",
+        "tshirt": "XS",
+        "code_loc": 20,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.6
+        ],
+        "agent_compute_h": [
+          0.22,
+          0.93
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 24,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.6
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.9
+        ]
+      },
+      {
+        "commit": "74224d8b27",
+        "subject": "Make a non-Error progress-callback throw non-retriable too",
+        "tshirt": "XS",
+        "code_loc": 6,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "619c42765f",
+        "subject": "Name the request that was sent on every `TimeoutError`",
+        "tshirt": "XS",
+        "code_loc": 16,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.83
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "8a3a9cfecc",
+        "subject": "Advertise the shortcut media type on the attempt that produced the res",
+        "tshirt": "XS",
+        "code_loc": 5,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "6b6756935c",
+        "subject": "Validate the callbacks and the input",
+        "tshirt": "S",
+        "code_loc": 60,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6.1
+        ],
+        "agent_compute_h": [
+          0.29,
+          1.45
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6.1
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.4
+        ]
+      },
+      {
+        "commit": "01b0839916",
+        "subject": "Recognise another copy of Ky: the stop symbol and the retry marker",
+        "tshirt": "XS",
+        "code_loc": 13,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "0b1f462c6d",
+        "subject": "Progress from a declared content-length, and a throwing callback is ne",
+        "tshirt": "S",
+        "code_loc": 30,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.8
+        ],
+        "agent_compute_h": [
+          0.25,
+          1.12
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 23,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.8
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          1.1
+        ]
+      },
+      {
+        "commit": "bd0e26f27c",
+        "subject": "Accept a cross-realm `beforeError` error and validate a `ky.retry({del",
+        "tshirt": "XS",
+        "code_loc": 23,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.7
+        ],
+        "agent_compute_h": [
+          0.23,
+          1
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 20,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.7
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          1
+        ]
+      },
+      {
+        "commit": "0a9cbb1a3f",
+        "subject": "Report a `hooks` option that is not an object",
+        "tshirt": "XS",
+        "code_loc": 20,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.6
+        ],
+        "agent_compute_h": [
+          0.22,
+          0.93
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.6
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.9
+        ]
+      },
+      {
+        "commit": "3f0e330dba",
+        "subject": "Honour a late abort, count a no-op `content-encoding`, and keep wrappe",
+        "tshirt": "XS",
+        "code_loc": 18,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.6
+        ],
+        "agent_compute_h": [
+          0.21,
+          0.89
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.6
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.9
+        ]
+      },
+      {
+        "commit": "a0eeae216e",
+        "subject": "Resolve leftover `replaceOption()` wrappers, name the request behind a",
+        "tshirt": "S",
+        "code_loc": 66,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6.2
+        ],
+        "agent_compute_h": [
+          0.3,
+          1.49
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6.2
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.4
+        ]
+      },
+      {
+        "commit": "23ca56439a",
+        "subject": "Skip wrapping a body a hook read, and read a past reset epoch as a tim",
+        "tshirt": "XS",
+        "code_loc": 9,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 23,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "d89c8c8d70",
+        "subject": "Count a compressed response as unknown, deep-copy context, and isolate",
+        "tshirt": "S",
+        "code_loc": 68,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6.2
+        ],
+        "agent_compute_h": [
+          0.31,
+          1.52
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 24,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6.2
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.5
+        ]
+      },
+      {
+        "commit": "5b7080a135",
+        "subject": "Explain a missing response and give `extend(fn)` a deep copy of the pa",
+        "tshirt": "XS",
+        "code_loc": 9,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 18,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "f3b1f7d9c6",
+        "subject": "Skip upload progress wrapping for Request-like results and use the cro",
+        "tshirt": "XS",
+        "code_loc": 8,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "38bbe4ede3",
+        "subject": "Treat a null `searchParams` assigned by an `init` hook as absent",
+        "tshirt": "XS",
+        "code_loc": 2,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "d9774cf8d5",
+        "subject": "Validate the retry options and forward every fetch-only extension",
+        "tshirt": "S",
+        "code_loc": 30,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.8
+        ],
+        "agent_compute_h": [
+          0.25,
+          1.12
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.8
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          1.1
+        ]
+      },
+      {
+        "commit": "f44674586a",
+        "subject": "Reject invalid `timeout` and `totalTimeout` values",
+        "tshirt": "XS",
+        "code_loc": 18,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.6
+        ],
+        "agent_compute_h": [
+          0.21,
+          0.89
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.6
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.9
+        ]
+      },
+      {
+        "commit": "8d8e7a4db6",
+        "subject": "Harden",
+        "tshirt": "S",
+        "code_loc": 67,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6.2
+        ],
+        "agent_compute_h": [
+          0.3,
+          1.5
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 23,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6.2
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.5
+        ]
+      },
+      {
+        "commit": "ff0155d6e9",
+        "subject": "Normalize mutable init hook options",
+        "tshirt": "S",
+        "code_loc": 40,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6
+        ],
+        "agent_compute_h": [
+          0.27,
+          1.26
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 18,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.2
+        ]
+      },
+      {
+        "commit": "8778439c9f",
+        "subject": "Improve docs",
+        "tshirt": "XS",
+        "code_loc": 24,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.7
+        ],
+        "agent_compute_h": [
+          0.23,
+          1.02
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 12,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.7
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          1
+        ]
+      },
+      {
+        "commit": "fa0eac4cee",
+        "subject": "Skip a needless request rebuild, report an unknown total as zero, and ",
+        "tshirt": "S",
+        "code_loc": 33,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          5.9
+        ],
+        "agent_compute_h": [
+          0.25,
+          1.17
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          5.9
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          1.1
+        ]
+      },
+      {
+        "commit": "a2dfbd7ec1",
+        "subject": "Surface progress callback errors instead of a NetworkError",
+        "tshirt": "S",
+        "code_loc": 58,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6.1
+        ],
+        "agent_compute_h": [
+          0.29,
+          1.43
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6.1
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.4
+        ]
+      },
+      {
+        "commit": "83c711cb7f",
+        "subject": "Detect request stream support in Bun and Deno, and cover the pipeline ",
+        "tshirt": "XS",
+        "code_loc": 10,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "de278ae6e0",
+        "subject": "Preserve a user cancellation across retry decisions and report the byt",
+        "tshirt": "S",
+        "code_loc": 44,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6
+        ],
+        "agent_compute_h": [
+          0.27,
+          1.3
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 24,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.3
+        ]
+      },
+      {
+        "commit": "ec3d17f909",
+        "subject": "Release the bodies a caller cannot reach and stop sharing search param",
+        "tshirt": "S",
+        "code_loc": 40,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6
+        ],
+        "agent_compute_h": [
+          0.27,
+          1.26
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 25,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.2
+        ]
+      },
+      {
+        "commit": "d1c921f3b8",
+        "subject": "Honour a server retry-timing header when `shouldRetry` allows the retr",
+        "tshirt": "XS",
+        "code_loc": 9,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 18,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      }
+    ],
+    "totals": {
+      "changes": 44,
+      "by_size": {
+        "XS": 22,
+        "S": 19,
+        "M": 3
+      },
+      "outside_calibration": 0,
+      "full_run_h": [
+        88,
+        263.7
+      ],
+      "agent_compute_h": [
+        13.1,
+        57
+      ],
+      "calendar_days_sequential": [
+        39,
+        100
+      ],
+      "adjusted_full_run_h": [
+        88,
+        263.2
+      ],
+      "adjusted_agent_compute_h": [
+        12.8,
+        55.8
+      ],
+      "by_touched_debt_band": {
+        "unknown": 1,
+        "low": 43
+      }
+    },
+    "adjustment": {
+      "confidence": "high",
+      "note": "The adjustment changes implementation hours only, by -3% to +5% by the debt of the touched code, as measured task times show. Code health mostly tells where risk sits, not how many hours a change takes."
+    },
+    "outlook": {
+      "sizes": [
+        {
+          "size": "S",
+          "changes": 22,
+          "median_code_lines": 11
+        },
+        {
+          "size": "M",
+          "changes": 19,
+          "median_code_lines": 48
+        },
+        {
+          "size": "L",
+          "changes": 3,
+          "median_code_lines": 320
+        },
+        {
+          "size": "XL",
+          "changes": 0,
+          "median_code_lines": null
+        }
+      ],
+      "msl_estimate": {
+        "midpoint_sum_h": 152,
+        "range_h": [
+          139,
+          166
+        ],
+        "range_pct": 0.09
+      },
+      "msl_cost_usd": [
+        12510,
+        14940
+      ],
+      "rate_usd_per_hour": 90,
+      "full_calibrated_range_h": [
+        88,
+        263.7
+      ],
+      "supervisors": [
+        {
+          "supervisors": 1,
+          "hours": [
+            139,
+            166
+          ],
+          "calendar_weeks": [
+            3,
+            4
+          ]
+        },
+        {
+          "supervisors": 2,
+          "hours": [
+            76,
+            91
+          ],
+          "calendar_weeks": [
+            2,
+            2
+          ]
+        },
+        {
+          "supervisors": 4,
+          "hours": [
+            42,
+            50
+          ],
+          "calendar_weeks": [
+            1,
+            1
+          ]
+        },
+        {
+          "supervisors": 8,
+          "hours": [
+            23,
+            28
+          ],
+          "calendar_weeks": [
+            0.6,
+            0.7
+          ]
+        }
+      ],
+      "supervisor_doubling_cut": 0.45,
+      "hours_per_week": 40,
+      "window_weeks": 13,
+      "contributors": 1,
+      "reviewers": null,
+      "pr_to_acceptance_days_by_size": null,
+      "complexity": {
+        "score": 3,
+        "size": 3,
+        "complexity": 5,
+        "coupling": 1
+      },
+      "readiness": {
+        "score": null,
+        "hotspots": 1,
+        "debt": 7,
+        "tests": 9,
+        "ownership": null
+      }
+    },
+    "summary": {
+      "repo": "sindresorhus/ky",
+      "ref": "origin/main",
+      "from": "2026-09-21",
+      "to": "2026-12-20",
+      "source": "Generated on this machine by msl-estimate. Nothing was sent anywhere.",
+      "profile": {
+        "code_files": 52,
+        "test_files": 47,
+        "directories": 8,
+        "languages": [
+          "TypeScript"
+        ],
+        "frameworks": [
+          "Express"
+        ],
+        "complexity": {
+          "critical": 1,
+          "high": 0,
+          "medium": 2,
+          "low": 4
+        },
+        "coupling": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 5
+        },
+        "ownership": null,
+        "debt": {
+          "critical": 1,
+          "high": 1,
+          "total": 13
+        },
+        "hotspots": {
+          "count": 2,
+          "of": 6
+        }
+      },
+      "sizes": {
+        "S": {
+          "n": 22,
+          "median": 11
+        },
+        "M": {
+          "n": 19,
+          "median": 48
+        },
+        "L": {
+          "n": 3,
+          "median": 320
+        },
+        "XL": {
+          "n": 0,
+          "median": null
+        }
+      },
+      "team": {
+        "weeks": 13,
+        "contributors": 1,
+        "reviewers": null,
+        "days": null,
+        "needs": "not measured: needs pull request data from GitHub; this tool reads only the local clone"
+      },
+      "msl": {
+        "range": [
+          139,
+          166
+        ],
+        "full": [
+          88,
+          263.7
+        ],
+        "pct": 0.09,
+        "cost": [
+          12510,
+          14940
+        ],
+        "rate": 90
+      },
+      "supervisors": [
+        {
+          "n": 1,
+          "hours": [
+            139,
+            166
+          ],
+          "weeks": [
+            3,
+            4
+          ]
+        },
+        {
+          "n": 2,
+          "hours": [
+            76,
+            91
+          ],
+          "weeks": [
+            2,
+            2
+          ]
+        },
+        {
+          "n": 4,
+          "hours": [
+            42,
+            50
+          ],
+          "weeks": [
+            1,
+            1
+          ]
+        },
+        {
+          "n": 8,
+          "hours": [
+            23,
+            28
+          ],
+          "weeks": [
+            0.6,
+            0.7
+          ]
+        }
+      ],
+      "doubling_cut": 0.45,
+      "hours_per_day": 8,
+      "full_range_where": "the estimate detail below and in report.json, next to the hours adjusted for code health",
+      "missing": "not measured"
+    }
+  },
+  "health": {
+    "tools_used": [
+      "scc",
+      "lizard",
+      "jscpd"
+    ],
+    "notes": [],
+    "confidence": {
+      "level": "high",
+      "method": "partial",
+      "crs_dimensions_scored": [
+        "churn",
+        "complexity",
+        "coupling",
+        "ownership",
+        "duplication",
+        "size"
+      ],
+      "crs_dimensions_unscored": [],
+      "crs_scored_weight": 1
+    },
+    "technology": {
+      "languages": [
+        {
+          "name": "TypeScript",
+          "share_pct": 100
+        }
+      ],
+      "frameworks": [
+        "Express"
+      ]
+    },
+    "size": {
+      "code_files": 52,
+      "code_loc": 3155,
+      "test_files": 48,
+      "directories": 6,
+      "size_source": "scc"
+    },
+    "history": {
+      "history_days": 3018,
+      "contributors_12mo": 10,
+      "commits_12mo": 147,
+      "coupled_file_pairs": 18
+    },
+    "scores": {
+      "system_change_risk": 64,
+      "system_change_risk_band": "elevated",
+      "average_composite_risk": 44.5,
+      "hii": {
+        "value": 51,
+        "band": "moderate",
+        "terms": {
+          "complexity": 57,
+          "risk": 45,
+          "coverage_gap": null
+        },
+        "degraded": [
+          "coverage_gap"
+        ]
+      },
+      "hotspots": 2,
+      "risk_levels": {
+        "low": 3,
+        "high": 2,
+        "medium": 1
+      },
+      "composite_terms_not_measured": [
+        "security",
+        "api_exposure",
+        "integrations",
+        "test_gap"
+      ]
+    },
+    "debt": {
+      "complexity": {
+        "critical": 1,
+        "high": 0,
+        "medium": 2,
+        "low": 4
+      },
+      "coupling": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 5
+      },
+      "size": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    "single_owner_directories": 3,
+    "directories": [
+      {
+        "path": "source",
+        "loc": 88,
+        "change_risk_score": 13,
+        "crs_interpretation": "low",
+        "debt_score": 5,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 13,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "source/core",
+        "loc": 1573,
+        "change_risk_score": 73,
+        "crs_interpretation": "high",
+        "debt_score": 25,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 73,
+        "scored_weight": 0.4,
+        "risk_level": "high",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "source/errors",
+        "loc": 122,
+        "change_risk_score": 28,
+        "crs_interpretation": "low",
+        "debt_score": 10,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 28,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "source/types",
+        "loc": 223,
+        "change_risk_score": 44,
+        "crs_interpretation": "moderate",
+        "debt_score": 5,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 44,
+        "scored_weight": 0.4,
+        "risk_level": "medium",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "source/utils",
+        "loc": 775,
+        "change_risk_score": 79,
+        "crs_interpretation": "high",
+        "debt_score": 25,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 79,
+        "scored_weight": 0.4,
+        "risk_level": "high",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "test-d",
+        "loc": 374,
+        "change_risk_score": 30,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 30,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      }
+    ]
+  }
+}

@@ -1,4 +1,6 @@
-# AI-MSL effort estimator (local)
+# AI-MSL Savings Estimator
+
+Check in 5 minutes how much you might save if your team's changes ran through AI-MSL.
 
 Estimate how much AI-MSL effort your recent changes would have taken, and get a code-health profile of your repository. Everything runs on your own machine. The tool reads a local git repository, writes its results to local files, and sends nothing over the network.
 

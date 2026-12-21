@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-MSL Project Estimate: sindresorhus/ky</title>
+<style>
+  :root{
+    --bg:#fafafa; --surface:#ffffff; --surface-2:#f5f5f5; --ink:#171717; --muted:#525252; --line:#e5e5e5; --navy:#0c2340;
+    --accent:#c2410c; --accent-soft:#fff7ed; --accent-soft-line:#fed7aa; --warn:#b45309; --warn-soft:#fffbeb;
+    --shadow:0 1px 2px rgba(3,19,40,.05),0 6px 20px rgba(3,19,40,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#031328; --surface:#0c2340; --surface-2:#163456; --ink:#ffffff; --muted:#94a3b8; --line:#163456; --navy:#ffffff;
+      --accent:#ff9900; --accent-soft:#163456; --accent-soft-line:#3d6a90; --warn:#fbbf24; --warn-soft:#2a2112;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#031328; --surface:#0c2340; --surface-2:#163456; --ink:#ffffff; --muted:#94a3b8; --line:#163456; --navy:#ffffff;
+    --accent:#ff9900; --accent-soft:#163456; --accent-soft-line:#3d6a90; --warn:#fbbf24; --warn-soft:#2a2112;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 16px 64px}
+  .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px}
+  .brand svg{width:28px;height:28px;display:block;flex:none}
+  .brand .name{font-size:18px;font-weight:700;color:var(--navy)}
+  h1{font-size:clamp(22px,4.5vw,30px);line-height:1.2;margin:0 0 10px;color:var(--navy)}
+  .lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:34px 0 12px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  .kpi .value{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:21px;font-weight:600;color:var(--navy);margin-top:4px}
+  .kpi .sub{color:var(--muted);font-size:13px}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:0}
+  .meta td:first-child{color:var(--muted);width:30%}
+  .num{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.9em;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+  .pill{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-soft-line);color:var(--accent)}
+  .warn{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:10px;padding:12px 16px;margin:14px 0}
+  .warn b{color:var(--warn)}
+  a{color:var(--accent);font-weight:600}
+  .muted{color:var(--muted);font-size:13.5px}
+  .kpi.hl{background:var(--accent-soft);border-color:var(--accent-soft-line)}
+  .big{font-size:26px;font-weight:700;color:var(--navy);margin:6px 0}
+  .basis{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--surface-2);white-space:nowrap}
+  ul{padding-left:22px;margin:4px 0}
+  footer{margin-top:36px;color:var(--muted);font-size:13px}
+  h2.part{font-size:15px;color:var(--navy);border-top:1px solid var(--line);padding-top:26px;margin-top:44px}
+.mslsum{--bg:#fafafa;--surface:#ffffff;--surface-2:#f5f5f5;--ink:#171717;--muted:#525252;--line:#e5e5e5;--navy:#0c2340;--accent:#c2410c;--accent-soft:#fff7ed;--accent-soft-line:#fed7aa;--shadow:0 1px 2px rgba(3,19,40,.05),0 6px 20px rgba(3,19,40,.06);color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mslsum{--bg:#031328;--surface:#0c2340;--surface-2:#163456;--ink:#ffffff;--muted:#94a3b8;--line:#163456;--navy:#ffffff;--accent:#ff9900;--accent-soft:#163456;--accent-soft-line:#3d6a90;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35)}}
+.mslsum h1{font-size:clamp(22px,4.5vw,30px);line-height:1.2;margin:0 0 10px;color:var(--navy)}
+.mslsum .lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.mslsum h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:34px 0 12px}
+.mslsum .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.mslsum .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0}
+.mslsum .kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.mslsum .kpis.six{grid-template-columns:1fr 1fr}}
+.mslsum .kpis.three{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.mslsum .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.mslsum .kpi.hl{border-color:var(--accent-soft-line);background:var(--accent-soft)}
+.mslsum .kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.mslsum .kpi .value{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:21px;font-weight:600;color:var(--navy);margin-top:4px}
+.mslsum .kpi .sub{color:var(--muted);font-size:13px}.mslsum .kpi .sub+.sub{margin-top:4px}
+.mslsum .of{color:var(--muted);font-size:14px;font-weight:500}
+.mslsum .bar{height:6px;background:var(--surface-2);border-radius:99px;margin:8px 0 4px;overflow:hidden}.mslsum .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.mslsum .tablewrap{overflow-x:auto}.mslsum table{border-collapse:collapse;width:100%;font-size:14px}
+.mslsum th,.mslsum td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.mslsum th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.mslsum tr:last-child td{border-bottom:0}
+.mslsum .num{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mslsum code{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:.9em;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+.mslsum .pill{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-soft-line);color:var(--accent)}
+.mslsum .muted{color:var(--muted);font-size:13.5px}.mslsum ul{padding-left:22px;margin:4px 0}
+.mslsum .note{background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin:0 0 18px;font-size:13.5px;color:var(--muted)}
+.mslsum .b{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.mslsum .b.m{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}.mslsum .b.e{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mslsum .b.m{background:#064e3b;color:#a7f3d0;border-color:#047857}:root:not([data-theme="light"]) .mslsum .b.e{background:#1e3a8a;color:#bfdbfe;border-color:#1d4ed8}}
+.mslsum .score{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}.mslsum .score .big{font-size:40px;font-weight:700;color:var(--navy);line-height:1}.mslsum .score .b{margin-left:6px}
+.mslsum .cta{margin:12px 0 2px;font-size:14px}
+.mslsum .stack{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:4px 0 12px;font-size:11px;font-weight:700;color:#fff}
+.mslsum .stack i{display:flex;align-items:center;justify-content:center;font-style:normal}
+.mslsum .stack .s{background:#fdba74;color:#7c2d12}.mslsum .stack .mm{background:#fb923c}.mslsum .stack .l{background:#ea580c}.mslsum .stack .xl{background:#9a3412}
+.mslsum tr.total td{font-weight:700}
+.mslsum .hero{text-align:center;padding:26px 18px}.mslsum .hero p{margin:0}.mslsum .hero .costlead{margin-top:18px}
+.mslsum .hero .range{font-size:clamp(28px,6vw,42px);font-weight:700;color:var(--accent);margin:6px 0 8px;font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+.mslsum .barcell{width:28%}.mslsum .barcell i{display:block;height:10px;border-radius:99px;background:var(--accent)}.mslsum .barcell i.team{background:var(--muted)}
+.mslsum tr.best td{background:var(--accent-soft)}.mslsum tr.ref td{color:var(--muted);border-top:2px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="brand"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M22.9414 13.6185C22.7909 12.0248 22.9414 10.2623 22.5086 8.74363C21.6996 5.8937 18.708 4 15.7917 4C12.9319 4 10.2978 5.81871 9.20651 8.51864C8.98074 9.17487 9.056 10.4123 9.43229 10.6373C10.5236 11.3686 10.8246 10.4123 11.2573 9.47486C11.6901 8.0874 12.8002 7.07492 14.0984 6.56869C15.4154 6.06245 16.9394 6.21245 18.1812 6.86868C19.423 7.52491 20.3073 8.68738 20.6648 10.0749C20.9658 11.3873 20.74 12.8498 19.931 14.0123C18.2565 16.5622 15.1144 16.9184 12.5556 15.0247C11.4643 14.1435 10.2978 13.4873 9.056 12.981C7.23095 12.4748 5.33065 12.681 3.65612 13.5623C2.05686 14.406 0.890335 15.9435 0.363518 17.6872C-0.878264 21.3996 1.17256 25.337 4.82265 26.5744C8.47273 27.8869 12.4991 26.0682 13.8162 22.4308C14.0419 21.8496 13.9667 20.7621 13.5904 20.4621C12.3486 19.5809 12.1981 20.6871 11.8406 21.5496C11.4079 22.937 10.2978 24.0245 8.99955 24.5307C7.60725 25.037 6.1585 24.887 4.91672 24.1745C3.59968 23.5933 2.71538 22.4308 2.3579 21.0433C2.00041 19.7309 2.28264 18.2684 3.01642 17.1059C4.7662 14.556 7.90829 14.1247 10.4671 16.0935C15.4342 19.8059 19.2348 19.0746 22.6027 13.8435C22.6592 13.6748 22.8661 13.6748 22.9414 13.6185ZM22.9414 13.6185C23.2989 14.4247 24.1079 14.931 24.9169 14.781C27.3252 14.781 29.3761 16.5247 29.7336 18.8496C30.091 21.0246 28.9998 23.2183 27.0242 24.1558C24.9734 25.0932 22.6403 24.662 21.0975 23.0683C20.74 22.712 20.2132 22.412 19.7805 22.1871C19.3477 23.0683 18.614 23.7245 19.7052 24.737C21.756 26.7807 24.8229 27.3619 27.5322 26.3307C30.3168 25.1682 32.1419 22.3933 31.9913 19.3371C31.8596 16.3747 29.8088 13.7498 26.9678 12.8873C25.5755 12.306 23.9762 12.5873 22.9414 13.6185Z" fill="#F89900"/></svg><span class="name">CloudGeometry</span></span>
+
+</header>
+
+<div class="mslsum">
+<h1>AI-MSL project estimate: sindresorhus/ky</h1>
+<p class="lede">What your last 3 months of changes would take with AI-MSL, next to what they took your team. Window 2026-09-21 to 2026-12-20, line of history <code>origin/main</code>. Generated on this machine by msl-estimate. Nothing was sent anywhere.</p>
+<div class="note"><b>Basis.</b> Every figure carries its basis: <span class="b m">Measured</span> counted from git or GitHub, <span class="b e">Estimated</span> calculated by the estimator.</div>
+<div class="kpis">
+<div class="kpi"><div class="label">Project complexity</div><div class="value">3<span class="of"> / 10</span></div><div class="bar"><i style="width:30%"></i></div><div class="sub">size, code complexity, coupling</div><div class="sub"><span class="b e">Estimated</span></div></div>
+<div class="kpi"><div class="label">Changes in 3 months</div><div class="value">44</div><div class="sub">S 22, M 19, L 3, XL 0</div><div class="sub"><span class="b m">Measured</span></div></div>
+<div class="kpi"><div class="label">Your team</div><div class="value">13 weeks</div><div class="sub">1 contributor</div><div class="sub"><span class="b m">Measured</span></div></div>
+<div class="kpi hl"><div class="label">With MSL</div><div class="value">139 to 166 h</div><div class="sub">MSL time plus supervisor time</div><div class="sub">cost $12,510 to $14,940 at $90 an hour</div><div class="sub"><span class="b e">Estimated</span></div></div>
+<div class="kpi hl"><div class="label">With 8 MSL supervisors</div><div class="value">0.6 to 0.7 weeks</div><div class="sub">23 to 28 hours</div><div class="sub"><span class="b e">Estimated</span></div></div>
+</div>
+<h2>1. Project complexity</h2>
+<div class="card">
+<div class="score"><span class="big">3</span><span class="of">/ 10</span><span class="b e">Estimated</span></div>
+<div class="tablewrap"><table><tr><th>Dimension</th><th>Score</th><th>Based on</th><th>Basis (data, score)</th></tr>
+<tr><td>Size</td><td class="num">3 / 10</td><td>52 code files and 47 test files in 8 directories, 1 language (TypeScript)</td><td><span class="b m">Measured</span> <span class="b e">Estimated</span></td></tr>
+<tr><td>Code complexity</td><td class="num">5 / 10</td><td>1 high or critical complexity findings out of 7</td><td><span class="b m">Measured</span> <span class="b e">Estimated</span></td></tr>
+<tr><td>Coupling</td><td class="num">1 / 10</td><td>0 high or critical coupling findings out of 5</td><td><span class="b m">Measured</span> <span class="b e">Estimated</span></td></tr>
+</table></div>
+<p class="cta">For more detail, run our Optimization Discovery.</p>
+</div>
+<h2>2. Readiness for AI development</h2>
+<div class="card">
+
+<div class="tablewrap"><table><tr><th>Factor</th><th>Finding</th><th>Basis</th></tr>
+<tr><td>Hotspots</td><td>2 directories with change risk above 70 of 100, out of 6</td><td><span class="b m">Measured</span></td></tr>
+<tr><td>Technical debt</td><td>1 critical and 1 high findings out of 13 (complexity, coupling, ownership, duplication, size)</td><td><span class="b m">Measured</span></td></tr>
+<tr><td>Tests</td><td>47 test files among 52 code files</td><td><span class="b m">Measured</span></td></tr>
+<tr><td>Dependencies</td><td>TypeScript stack (Express); end of life versions not checked, not scored</td><td><span class="b m">Measured</span></td></tr>
+</table></div>
+<p class="cta">Check more in our optimization assessment.</p>
+</div>
+<h2>3. Project history, last 3 months</h2>
+<div class="kpis three">
+<div class="kpi"><div class="label">Contributors</div><div class="value">1</div><div class="sub">authors of the changes, bots left out</div><div class="sub"><span class="b m">Measured</span></div></div>
+<div class="kpi"><div class="label">Changes merged</div><div class="value">44</div><div class="sub"><span class="b m">Measured</span></div></div>
+</div>
+<h2>4. Changes in the last 3 months, by size</h2>
+<div class="card">
+<div class="stack" aria-hidden="true"><i class="s" style="width:50.0%">S</i><i class="mm" style="width:43.2%">M</i><i class="l" style="width:6.8%">L</i></div>
+<div class="tablewrap"><table><tr><th>Size</th><th>Changes</th><th>Median code lines</th><th>Basis</th></tr>
+<tr><td><span class="pill">S</span></td><td class="num">22</td><td class="num">11</td><td><span class="b m">Measured</span></td></tr>
+<tr><td><span class="pill">M</span></td><td class="num">19</td><td class="num">48</td><td><span class="b m">Measured</span></td></tr>
+<tr><td><span class="pill">L</span></td><td class="num">3</td><td class="num">320</td><td><span class="b m">Measured</span></td></tr>
+<tr><td><span class="pill">XL</span></td><td class="num">0</td><td class="num"></td><td><span class="b m">Measured</span></td></tr>
+<tr class="total"><td>Total</td><td class="num">44</td><td></td><td></td></tr>
+</table></div></div>
+<h2>5. MSL estimate</h2>
+<div class="card hero"><p>If those changes were developed with MSL, that would take</p>
+<div class="range">139 to 166 hours</div><p class="muted">MSL time plus supervisor time. <span class="b e">Estimated</span></p><p class="costlead">and would cost</p><div class="range">$12,510 to $14,940</div><p class="muted">139 to 166 hours at $90 an hour, the AI-MSL service rate. <span class="b e">Estimated</span></p></div>
+<h2>6. MSL supervisors</h2>
+<div class="card"><div class="tablewrap"><table><tr><th>MSL supervisors</th><th>Hours</th><th>Calendar weeks</th><th></th><th>Basis</th></tr>
+<tr><td class="num">1</td><td class="num">139 to 166</td><td class="num">3 to 4</td><td class="barcell"><i style="width:100%"></i></td><td><span class="b e">Estimated</span></td></tr>
+<tr><td class="num">2</td><td class="num">76 to 91</td><td class="num">2</td><td class="barcell"><i style="width:50%"></i></td><td><span class="b e">Estimated</span></td></tr>
+<tr><td class="num">4</td><td class="num">42 to 50</td><td class="num">1</td><td class="barcell"><i style="width:25%"></i></td><td><span class="b e">Estimated</span></td></tr>
+<tr class="best"><td class="num">8</td><td class="num">23 to 28</td><td class="num">0.6 to 0.7</td><td class="barcell"><i style="width:18%"></i></td><td><span class="b e">Estimated</span></td></tr>
+<tr class="ref"><td>Your team</td><td></td><td class="num">13</td><td class="barcell"><i class="team" style="width:325%"></i></td><td><span class="b m">Measured</span></td></tr>
+</table></div><p class="muted">Calendar weeks assume 8 hours a day, 5 days a week. Adding supervisors does not scale linearly.</p></div>
+<h2>7. Notes</h2>
+<div class="card"><ul><li>We cannot see the time your team spent before the first pull request (planning, discussion with a product manager, working out the task). Time from pull request to acceptance is therefore a lower bound of your team's time.</li><li>The estimate treats every change as one of the first changes MSL makes in this project. MSL tunes itself to the project after every change, so later changes take less effort.</li><li>Range: the midpoint of each change's calibrated range, plus or minus 9%. The full calibrated range, 88 to 264 hours, is in the estimate detail below and in report.json, next to the hours adjusted for code health.</li><li>Sizes follow the estimator's measured bands, renamed S to XL.</li><li>Supervisor rows: one supervisor equals the MSL estimate in section 5, and each doubling of supervisors cuts the time by 45%. The 45% is our working assumption; it is not measured yet.</li><li>Complexity and readiness, 1 to 10, use our working formulas over the measured findings; they are not calibrated yet.</li></ul></div>
+</div>
+<h2 class="part">Detail: repository, every change, code health</h2>
+<div class="card"><div class="tablewrap"><table class="meta">
+<tr><td>Repository</td><td><a href="https://github.com/sindresorhus/ky">sindresorhus/ky</a></td></tr>
+<tr><td>Origin</td><td>github.com/sindresorhus/ky</td></tr>
+<tr><td>Last commit</td><td>2026-12-09 on <code>origin/main</code></td></tr>
+<tr><td>Line of history</td><td><code>origin/main</code>, first-parent commits</td></tr>
+<tr><td>Window</td><td>2026-09-21 to 2026-12-20, whole days in UTC</td></tr>
+<tr><td>Analysis confidence</td><td>high; tools used: scc, lizard, jscpd</td></tr>
+</table></div></div>
+<h2>Estimate detail</h2>
+<div class="kpis">
+  <div class="kpi"><div class="label">Changes</div><div class="value">44</div><div class="sub">S 22, M 19, L 3</div></div>
+  <div class="kpi"><div class="label">Full MSL run, clean</div><div class="value">88 to 263.7 h</div><div class="sub">adjusted for code health: 88 to 263.2 h</div></div>
+  <div class="kpi"><div class="label">Implementation, agent compute</div><div class="value">13.1 to 57 h</div><div class="sub">adjusted: 12.8 to 55.8 h</div></div>
+  <div class="kpi"><div class="label">Calendar days, one at a time</div><div class="value">39 to 100</div><div class="sub">not adjusted</div></div>
+</div>
+
+<h2>By size</h2>
+<div class="card"><div class="tablewrap"><table>
+<tr><th>Size</th><th>Changes</th><th>Median code lines</th><th>MSL run h</th></tr>
+<tr><td><span class="pill">S</span></td><td class="num">22</td><td class="num">11</td><td class="num">41.8 to 122</td></tr>
+<tr><td><span class="pill">M</span></td><td class="num">19</td><td class="num">48</td><td class="num">38.2 to 116</td></tr>
+<tr><td><span class="pill">L</span></td><td class="num">3</td><td class="num">320</td><td class="num">8 to 25.7</td></tr>
+</table></div></div>
+<h2>All changes</h2>
+<div class="card"><div class="tablewrap"><table>
+<tr><th>Merged</th><th>PR</th><th>Title</th><th>Size</th><th>Code lines</th><th>MSL run h</th><th>Adjusted h</th><th>Debt of touched code</th></tr>
+<tr><td class="num">2026-12-09</td><td><code>1feef4d077</code></td><td>Fix flaky retry timeout tests</td><td><span class="pill">S</span></td><td class="num">0</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">n/a</td></tr>
+<tr><td class="num">2026-12-09</td><td><code>7b7dab8ea1</code></td><td>Accept a `Request` that is not an instance of a subclassed global `Request`</td><td><span class="pill">M</span></td><td class="num">36</td><td class="num">2 to 5.9</td><td class="num">2 to 5.9</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-12-09</td><td><code>e75f7fc0e8</code></td><td>Simplify state</td><td><span class="pill">L</span></td><td class="num">224</td><td class="num">2.5 to 7.9</td><td class="num">2.5 to 7.8</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-09</td><td><code>242c32728a</code></td><td>Let a `beforeRetry` hook change per-attempt options</td><td><span class="pill">M</span></td><td class="num">126</td><td class="num">2.3 to 7.1</td><td class="num">2.3 to 7</td><td class="num">9 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-09</td><td><code>d9ddb03b44</code></td><td>Fix CI</td><td><span class="pill">S</span></td><td class="num">1</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">0 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-09</td><td><code>a5ed57b189</code></td><td>Refactor</td><td><span class="pill">L</span></td><td class="num">519</td><td class="num">2.9 to 9.4</td><td class="num">2.9 to 9.3</td><td class="num">24 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>7f0137dc42</code></td><td>Report the sent request for a hook's response, and finish the cross-realm and `null` checks</td><td><span class="pill">M</span></td><td class="num">48</td><td class="num">2 to 6</td><td class="num">2 to 6</td><td class="num">20 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>13c8da559c</code></td><td>Stop surfacing progress callback errors</td><td><span class="pill">S</span></td><td class="num">22</td><td class="num">1.9 to 5.7</td><td class="num">1.9 to 5.7</td><td class="num">20 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>55599c8980</code></td><td>Run `beforeError` for a `beforeRetry` abort and share the body-wrapping check</td><td><span class="pill">M</span></td><td class="num">48</td><td class="num">2 to 6</td><td class="num">2 to 6</td><td class="num">23 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>3ded2aad45</code></td><td>Tweaks</td><td><span class="pill">L</span></td><td class="num">320</td><td class="num">2.6 to 8.4</td><td class="num">2.6 to 8.3</td><td class="num">22 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>692c435754</code></td><td>Restore the retry-only marker condition and cover the remaining cases</td><td><span class="pill">M</span></td><td class="num">87</td><td class="num">2.1 to 6.6</td><td class="num">2.1 to 6.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>58233f1320</code></td><td>Explain both causes of a missing response and document the new validation</td><td><span class="pill">M</span></td><td class="num">32</td><td class="num">2 to 5.9</td><td class="num">2 to 5.9</td><td class="num">8 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>33462fcbf8</code></td><td>Reject a nullish hook list instead of treating it as absent</td><td><span class="pill">S</span></td><td class="num">13</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">22 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>4cc6698cf3</code></td><td>Recognise a cross-realm `beforeRetry` error and keep the retried error as the cause</td><td><span class="pill">S</span></td><td class="num">12</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>deb5a331d0</code></td><td>Release the body when a predicate throws, an abort wins, or a response cannot be decorated</td><td><span class="pill">M</span></td><td class="num">64</td><td class="num">2 to 6.2</td><td class="num">2 to 6.2</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>6e275943bf</code></td><td>Type-check `onDownloadProgress` before the request is sent</td><td><span class="pill">S</span></td><td class="num">1</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>d4ce7b12c5</code></td><td>Fix docs</td><td><span class="pill">M</span></td><td class="num">44</td><td class="num">2 to 6</td><td class="num">2 to 6</td><td class="num">8 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>16b5936d6a</code></td><td>Check the callbacks before the constructor uses them and reject an array `hooks`</td><td><span class="pill">S</span></td><td class="num">20</td><td class="num">1.9 to 5.6</td><td class="num">1.9 to 5.6</td><td class="num">24 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>74224d8b27</code></td><td>Make a non-Error progress-callback throw non-retriable too</td><td><span class="pill">S</span></td><td class="num">6</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>619c42765f</code></td><td>Name the request that was sent on every `TimeoutError`</td><td><span class="pill">S</span></td><td class="num">16</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>8a3a9cfecc</code></td><td>Advertise the shortcut media type on the attempt that produced the response</td><td><span class="pill">S</span></td><td class="num">5</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>6b6756935c</code></td><td>Validate the callbacks and the input</td><td><span class="pill">M</span></td><td class="num">60</td><td class="num">2 to 6.1</td><td class="num">2 to 6.1</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>01b0839916</code></td><td>Recognise another copy of Ky: the stop symbol and the retry marker</td><td><span class="pill">S</span></td><td class="num">13</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>0b1f462c6d</code></td><td>Progress from a declared content-length, and a throwing callback is never retried</td><td><span class="pill">M</span></td><td class="num">30</td><td class="num">1.9 to 5.8</td><td class="num">1.9 to 5.8</td><td class="num">23 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>bd0e26f27c</code></td><td>Accept a cross-realm `beforeError` error and validate a `ky.retry({delay})`</td><td><span class="pill">S</span></td><td class="num">23</td><td class="num">1.9 to 5.7</td><td class="num">1.9 to 5.7</td><td class="num">20 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>0a9cbb1a3f</code></td><td>Report a `hooks` option that is not an object</td><td><span class="pill">S</span></td><td class="num">20</td><td class="num">1.9 to 5.6</td><td class="num">1.9 to 5.6</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>3f0e330dba</code></td><td>Honour a late abort, count a no-op `content-encoding`, and keep wrapped headers immutable</td><td><span class="pill">S</span></td><td class="num">18</td><td class="num">1.9 to 5.6</td><td class="num">1.9 to 5.6</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>a0eeae216e</code></td><td>Resolve leftover `replaceOption()` wrappers, name the request behind a response, and advertise the media types</td><td><span class="pill">M</span></td><td class="num">66</td><td class="num">2 to 6.2</td><td class="num">2 to 6.2</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>23ca56439a</code></td><td>Skip wrapping a body a hook read, and read a past reset epoch as a timestamp</td><td><span class="pill">S</span></td><td class="num">9</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">23 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>d89c8c8d70</code></td><td>Count a compressed response as unknown, deep-copy context, and isolate `init` hook assignments</td><td><span class="pill">M</span></td><td class="num">68</td><td class="num">2 to 6.2</td><td class="num">2 to 6.2</td><td class="num">24 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>5b7080a135</code></td><td>Explain a missing response and give `extend(fn)` a deep copy of the parent defaults</td><td><span class="pill">S</span></td><td class="num">9</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">18 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>f3b1f7d9c6</code></td><td>Skip upload progress wrapping for Request-like results and use the cross-realm guards</td><td><span class="pill">S</span></td><td class="num">8</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>38bbe4ede3</code></td><td>Treat a null `searchParams` assigned by an `init` hook as absent</td><td><span class="pill">S</span></td><td class="num">2</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>d9774cf8d5</code></td><td>Validate the retry options and forward every fetch-only extension</td><td><span class="pill">M</span></td><td class="num">30</td><td class="num">1.9 to 5.8</td><td class="num">1.9 to 5.8</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>f44674586a</code></td><td>Reject invalid `timeout` and `totalTimeout` values</td><td><span class="pill">S</span></td><td class="num">18</td><td class="num">1.9 to 5.6</td><td class="num">1.9 to 5.6</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>8d8e7a4db6</code></td><td>Harden</td><td><span class="pill">M</span></td><td class="num">67</td><td class="num">2 to 6.2</td><td class="num">2 to 6.2</td><td class="num">23 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>ff0155d6e9</code></td><td>Normalize mutable init hook options</td><td><span class="pill">M</span></td><td class="num">40</td><td class="num">2 to 6</td><td class="num">2 to 6</td><td class="num">18 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>8778439c9f</code></td><td>Improve docs</td><td><span class="pill">S</span></td><td class="num">24</td><td class="num">1.9 to 5.7</td><td class="num">1.9 to 5.7</td><td class="num">12 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>fa0eac4cee</code></td><td>Skip a needless request rebuild, report an unknown total as zero, and fix two stale tests</td><td><span class="pill">M</span></td><td class="num">33</td><td class="num">2 to 5.9</td><td class="num">2 to 5.9</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>a2dfbd7ec1</code></td><td>Surface progress callback errors instead of a NetworkError</td><td><span class="pill">M</span></td><td class="num">58</td><td class="num">2 to 6.1</td><td class="num">2 to 6.1</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>83c711cb7f</code></td><td>Detect request stream support in Bun and Deno, and cover the pipeline with tests</td><td><span class="pill">S</span></td><td class="num">10</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>de278ae6e0</code></td><td>Preserve a user cancellation across retry decisions and report the bytes that arrived</td><td><span class="pill">M</span></td><td class="num">44</td><td class="num">2 to 6</td><td class="num">2 to 6</td><td class="num">24 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>ec3d17f909</code></td><td>Release the bodies a caller cannot reach and stop sharing search parameters</td><td><span class="pill">M</span></td><td class="num">40</td><td class="num">2 to 6</td><td class="num">2 to 6</td><td class="num">25 <span class="muted">low</span></td></tr>
+<tr><td class="num">2026-10-08</td><td><code>d1c921f3b8</code></td><td>Honour a server retry-timing header when `shouldRetry` allows the retry</td><td><span class="pill">S</span></td><td class="num">9</td><td class="num">1.9 to 5.5</td><td class="num">1.9 to 5.5</td><td class="num">18 <span class="muted">low</span></td></tr>
+</table></div></div>
+<h2>Code health</h2>
+<div class="kpis">
+  <div class="kpi"><div class="label">System change risk</div><div class="value">64</div><div class="sub">elevated, 0 to 100</div></div>
+  <div class="kpi"><div class="label">Human Intervention Index</div><div class="value">51</div><div class="sub">moderate, coverage_gap not measured</div></div>
+  <div class="kpi"><div class="label">Hotspot directories</div><div class="value">2</div><div class="sub">change risk above 70</div></div>
+  <div class="kpi"><div class="label">Average composite risk</div><div class="value">44.5</div><div class="sub">0 to 100</div></div>
+</div>
+<p class="muted">Confidence: high (method: partial). Tools used: scc, lizard, jscpd. Size: 3155 code lines in 52 files, 6 directories, 48 test files. History: 10 contributors and 147 commits in the last 12 months. Languages: TypeScript 100%. Frameworks: Express. Not measured by this tool: security, api_exposure, integrations, test_gap.</p>
+
+<div class="card"><div class="tablewrap"><table>
+<tr><th>Top directories by change risk</th><th>Code lines</th><th>Change risk</th><th>Level</th></tr>
+<tr><td><code>source/utils</code></td><td class="num">775</td><td class="num">79 <span class="muted">high</span></td><td>high</td></tr>
+<tr><td><code>source/core</code></td><td class="num">1573</td><td class="num">73 <span class="muted">high</span></td><td>high</td></tr>
+<tr><td><code>source/types</code></td><td class="num">223</td><td class="num">44 <span class="muted">moderate</span></td><td>medium</td></tr>
+<tr><td><code>test-d</code></td><td class="num">374</td><td class="num">30 <span class="muted">low</span></td><td>low</td></tr>
+<tr><td><code>source/errors</code></td><td class="num">122</td><td class="num">28 <span class="muted">low</span></td><td>low</td></tr>
+<tr><td><code>source</code></td><td class="num">88</td><td class="num">13 <span class="muted">low</span></td><td>low</td></tr>
+</table></div></div>
+<div class="card"><div class="tablewrap"><table>
+<tr><th>Debt category</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th></tr>
+<tr><td>complexity</td><td class="num">1</td><td class="num">0</td><td class="num">2</td><td class="num">4</td></tr>
+<tr><td>coupling</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">5</td></tr>
+<tr><td>size</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
+</table></div></div>
+<h2>How to read this</h2>
+<div class="card"><ul>
+<li>The estimate is model-free: change size from git, mapped to calibrated ranges of measured AI-MSL runs. Ranges are provisional.</li>
+<li>Implementation hours grow smoothly with the code lines of a change; the size label (S, M, L, XL) is for reading only. Calendar days still follow the size label.</li>
+<li>The code-health adjustment changes implementation hours only, by -3% to +5% by the debt of the touched code. Read the health scores as a map of where risk sits, not as a source of hours.</li>
+<li>Changes without code or tests, such as dependency bumps or documentation, are not counted.</li>
+<li>Scores use the same 0 to 100 scales as the AI-MSL assessment. A term that was not measured is left out, never counted as zero.</li>
+</ul></div>
+<footer>Generated on this machine by msl-estimate 0.2.5. This page loads nothing from the network. It names your repository, directories and commits: it is for you, not for sharing. The shareable profile is msl-profile.json.</footer>
+</main>
+</body>
+</html>

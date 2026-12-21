@@ -12,7 +12,8 @@ export const sizeLabel = (k) => SIZE_LABEL[k] || k;
 // plus or minus this share (9% keeps max - min under 20% of min).
 // DOUBLING_CUT: each doubling of supervisors cuts the time by this share
 // (working assumption, not measured). HOURS_PER_WEEK: 8 hours, 5 days.
-export const OUTLOOK = { RANGE_PCT: 0.09, DOUBLING_CUT: 0.45, HOURS_PER_WEEK: 40, SUPERVISORS: [1, 2, 4, 8] };
+// RATE_USD: the AI-MSL service price per hour; the cost is the hours range times it.
+export const OUTLOOK = { RANGE_PCT: 0.09, DOUBLING_CUT: 0.45, HOURS_PER_WEEK: 40, SUPERVISORS: [1, 2, 4, 8], RATE_USD: 90 };
 
 // The midpoint of a calibrated range: geometric mean, as the calibration is on a
 // log scale.
@@ -62,6 +63,8 @@ export function outlook(est, { contributors = null, now = new Date(), p = OUTLOO
   return {
     sizes: bySize(est.changes),
     msl_estimate: narrow,
+    msl_cost_usd: narrow.range_h.map((h) => h * p.RATE_USD),
+    rate_usd_per_hour: p.RATE_USD,
     full_calibrated_range_h: est.totals.full_run_h,
     supervisors: supervisorTable(narrow.range_h, p),
     supervisor_doubling_cut: p.DOUBLING_CUT,
