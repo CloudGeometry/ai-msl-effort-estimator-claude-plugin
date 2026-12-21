@@ -37,7 +37,7 @@ export function summaryData({ name, est, health, files, source = sourceText().li
     sizes,
     team: { weeks: o.window_weeks, contributors: o.contributors, reviewers: null, days: null,
       needs: "not measured: needs pull request data from GitHub; this tool reads only the local clone" },
-    msl: { range: o.msl_estimate.range_h, full: o.full_calibrated_range_h, pct: o.msl_estimate.range_pct },
+    msl: { range: o.msl_estimate.range_h, full: o.full_calibrated_range_h, pct: o.msl_estimate.range_pct, cost: o.msl_cost_usd, rate: o.rate_usd_per_hour },
     supervisors: o.supervisors.map((r) => ({ n: r.supervisors, hours: r.hours, weeks: r.calendar_weeks })),
     doubling_cut: o.supervisor_doubling_cut, hours_per_day: o.hours_per_week / 5,
     full_range_where: "the estimate detail below and in report.json, next to the hours adjusted for code health",

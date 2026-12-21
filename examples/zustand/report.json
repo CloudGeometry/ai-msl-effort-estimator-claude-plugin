@@ -1,0 +1,735 @@
+{
+  "repository": {
+    "git_repository": true,
+    "origin": "github.com/pmndrs/zustand",
+    "line": "origin/main",
+    "last_commit": "2026-12-03",
+    "shallow": false
+  },
+  "estimate": {
+    "mode": "window",
+    "since": "2026-09-21 00:00:00 +0000",
+    "until": "2026-12-20 23:59:59 +0000",
+    "ref": "origin/main",
+    "changes": [
+      {
+        "commit": "bf6e60aa0f",
+        "subject": "fix: devtools action dispatching (#3595)",
+        "tshirt": "M",
+        "code_loc": 338,
+        "outside_calibration": false,
+        "full_run_h": [
+          2.6,
+          8.5
+        ],
+        "agent_compute_h": [
+          0.95,
+          3.81
+        ],
+        "calendar_days": [
+          3,
+          7
+        ],
+        "touched_debt": 15,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2.6,
+          8.4
+        ],
+        "adjusted_agent_compute_h": [
+          0.9,
+          3.7
+        ]
+      },
+      {
+        "commit": "e33b194cb2",
+        "subject": "fix(middleware): persist migration supporting promise-like (#3583)",
+        "tshirt": "S",
+        "code_loc": 41,
+        "outside_calibration": false,
+        "full_run_h": [
+          2,
+          6
+        ],
+        "agent_compute_h": [
+          0.27,
+          1.27
+        ],
+        "calendar_days": [
+          1,
+          3
+        ],
+        "touched_debt": 15,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          2,
+          6
+        ],
+        "adjusted_agent_compute_h": [
+          0.3,
+          1.2
+        ]
+      },
+      {
+        "commit": "da2706c3ed",
+        "subject": "fix(persist): preserve external devtools action arguments (#3592)",
+        "tshirt": "XS",
+        "code_loc": 2,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 15,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "a1fea2e2a2",
+        "subject": "fix(devtools): preserve shared connections during store cleanup (#3580",
+        "tshirt": "XS",
+        "code_loc": 8,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 15,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "d867e6f22a",
+        "subject": "fix(devtools): apply serialize.reviver when parsing devtools messages ",
+        "tshirt": "XS",
+        "code_loc": 13,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 15,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      },
+      {
+        "commit": "dac22e1ca7",
+        "subject": "perf(react): don't memoize getServerSnapshot in useStore (#3563)",
+        "tshirt": "XS",
+        "code_loc": 1,
+        "outside_calibration": false,
+        "full_run_h": [
+          1.9,
+          5.5
+        ],
+        "agent_compute_h": [
+          0.2,
+          0.8
+        ],
+        "calendar_days": [
+          0.5,
+          1
+        ],
+        "touched_debt": 0,
+        "touched_debt_band": "low",
+        "health_multiplier": 0.97,
+        "adjusted_full_run_h": [
+          1.9,
+          5.5
+        ],
+        "adjusted_agent_compute_h": [
+          0.2,
+          0.8
+        ]
+      }
+    ],
+    "totals": {
+      "changes": 6,
+      "by_size": {
+        "M": 1,
+        "S": 1,
+        "XS": 4
+      },
+      "outside_calibration": 0,
+      "full_run_h": [
+        12.2,
+        36.5
+      ],
+      "agent_compute_h": [
+        2,
+        8.3
+      ],
+      "calendar_days_sequential": [
+        6,
+        14
+      ],
+      "adjusted_full_run_h": [
+        12.2,
+        36.4
+      ],
+      "adjusted_agent_compute_h": [
+        2,
+        8.1
+      ],
+      "by_touched_debt_band": {
+        "low": 6
+      }
+    },
+    "adjustment": {
+      "confidence": "high",
+      "note": "The adjustment changes implementation hours only, by -3% to +5% by the debt of the touched code, as measured task times show. Code health mostly tells where risk sits, not how many hours a change takes."
+    },
+    "outlook": {
+      "sizes": [
+        {
+          "size": "S",
+          "changes": 4,
+          "median_code_lines": 5
+        },
+        {
+          "size": "M",
+          "changes": 1,
+          "median_code_lines": 41
+        },
+        {
+          "size": "L",
+          "changes": 1,
+          "median_code_lines": 338
+        },
+        {
+          "size": "XL",
+          "changes": 0,
+          "median_code_lines": null
+        }
+      ],
+      "msl_estimate": {
+        "midpoint_sum_h": 21,
+        "range_h": [
+          19,
+          23
+        ],
+        "range_pct": 0.09
+      },
+      "msl_cost_usd": [
+        1710,
+        2070
+      ],
+      "rate_usd_per_hour": 90,
+      "full_calibrated_range_h": [
+        12.2,
+        36.5
+      ],
+      "supervisors": [
+        {
+          "supervisors": 1,
+          "hours": [
+            19,
+            23
+          ],
+          "calendar_weeks": [
+            0.5,
+            0.6
+          ]
+        },
+        {
+          "supervisors": 2,
+          "hours": [
+            10,
+            13
+          ],
+          "calendar_weeks": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "supervisors": 4,
+          "hours": [
+            6,
+            7
+          ],
+          "calendar_weeks": [
+            0.2,
+            0.2
+          ]
+        },
+        {
+          "supervisors": 8,
+          "hours": [
+            3,
+            4
+          ],
+          "calendar_weeks": [
+            0.1,
+            0.1
+          ]
+        }
+      ],
+      "supervisor_doubling_cut": 0.45,
+      "hours_per_week": 40,
+      "window_weeks": 13,
+      "contributors": 1,
+      "reviewers": null,
+      "pr_to_acceptance_days_by_size": null,
+      "complexity": {
+        "score": null,
+        "size": 3,
+        "complexity": null,
+        "coupling": null
+      },
+      "readiness": {
+        "score": 8,
+        "hotspots": 8,
+        "debt": 10,
+        "tests": 5,
+        "ownership": 10
+      }
+    },
+    "summary": {
+      "repo": "pmndrs/zustand",
+      "ref": "origin/main",
+      "from": "2026-09-21",
+      "to": "2026-12-20",
+      "source": "Generated on this machine by msl-estimate. Nothing was sent anywhere.",
+      "profile": {
+        "code_files": 33,
+        "test_files": 16,
+        "directories": 14,
+        "languages": [
+          "TypeScript",
+          "JavaScript"
+        ],
+        "frameworks": [
+          "React"
+        ],
+        "complexity": null,
+        "coupling": null,
+        "ownership": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 1
+        },
+        "debt": {
+          "critical": 0,
+          "high": 0,
+          "total": 2
+        },
+        "hotspots": {
+          "count": 1,
+          "of": 12
+        }
+      },
+      "sizes": {
+        "S": {
+          "n": 4,
+          "median": 5
+        },
+        "M": {
+          "n": 1,
+          "median": 41
+        },
+        "L": {
+          "n": 1,
+          "median": 338
+        },
+        "XL": {
+          "n": 0,
+          "median": null
+        }
+      },
+      "team": {
+        "weeks": 13,
+        "contributors": 1,
+        "reviewers": null,
+        "days": null,
+        "needs": "not measured: needs pull request data from GitHub; this tool reads only the local clone"
+      },
+      "msl": {
+        "range": [
+          19,
+          23
+        ],
+        "full": [
+          12.2,
+          36.5
+        ],
+        "pct": 0.09,
+        "cost": [
+          1710,
+          2070
+        ],
+        "rate": 90
+      },
+      "supervisors": [
+        {
+          "n": 1,
+          "hours": [
+            19,
+            23
+          ],
+          "weeks": [
+            0.5,
+            0.6
+          ]
+        },
+        {
+          "n": 2,
+          "hours": [
+            10,
+            13
+          ],
+          "weeks": [
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "n": 4,
+          "hours": [
+            6,
+            7
+          ],
+          "weeks": [
+            0.2,
+            0.2
+          ]
+        },
+        {
+          "n": 8,
+          "hours": [
+            3,
+            4
+          ],
+          "weeks": [
+            0.1,
+            0.1
+          ]
+        }
+      ],
+      "doubling_cut": 0.45,
+      "hours_per_day": 8,
+      "full_range_where": "the estimate detail below and in report.json, next to the hours adjusted for code health",
+      "missing": "not measured"
+    }
+  },
+  "health": {
+    "tools_used": [
+      "scc",
+      "lizard",
+      "jscpd"
+    ],
+    "notes": [],
+    "confidence": {
+      "level": "high",
+      "method": "partial",
+      "crs_dimensions_scored": [
+        "churn",
+        "complexity",
+        "ownership",
+        "size"
+      ],
+      "crs_dimensions_unscored": [
+        "coupling (same value everywhere)",
+        "duplication (same value everywhere)"
+      ],
+      "crs_scored_weight": 0.75
+    },
+    "technology": {
+      "languages": [
+        {
+          "name": "TypeScript",
+          "share_pct": 73
+        },
+        {
+          "name": "JSX",
+          "share_pct": 21
+        },
+        {
+          "name": "JavaScript",
+          "share_pct": 6
+        }
+      ],
+      "frameworks": [
+        "React"
+      ]
+    },
+    "size": {
+      "code_files": 33,
+      "code_loc": 2115,
+      "test_files": 16,
+      "directories": 12,
+      "size_source": "scc"
+    },
+    "history": {
+      "history_days": 2795,
+      "contributors_12mo": 10,
+      "commits_12mo": 18,
+      "coupled_file_pairs": 0
+    },
+    "scores": {
+      "system_change_risk": 69,
+      "system_change_risk_band": "elevated",
+      "average_composite_risk": 25.5,
+      "hii": {
+        "value": 36,
+        "band": "low",
+        "terms": {
+          "complexity": 46,
+          "risk": 26,
+          "coverage_gap": null
+        },
+        "degraded": [
+          "coverage_gap"
+        ]
+      },
+      "hotspots": 1,
+      "risk_levels": {
+        "low": 10,
+        "high": 1,
+        "critical": 1
+      },
+      "composite_terms_not_measured": [
+        "security",
+        "api_exposure",
+        "integrations",
+        "test_gap"
+      ]
+    },
+    "debt": {
+      "ownership": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 1
+      },
+      "size": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0
+      }
+    },
+    "single_owner_directories": 0,
+    "directories": [
+      {
+        "path": "examples/demo",
+        "loc": 48,
+        "change_risk_score": 4,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 4,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "examples/demo/src",
+        "loc": 38,
+        "change_risk_score": 14,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 14,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "examples/demo/src/components",
+        "loc": 408,
+        "change_risk_score": 30,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 30,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "examples/demo/src/materials",
+        "loc": 39,
+        "change_risk_score": 3,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 3,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "examples/demo/src/resources",
+        "loc": 37,
+        "change_risk_score": 2,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 2,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "examples/demo/src/utils",
+        "loc": 3,
+        "change_risk_score": 12,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 12,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "examples/starter",
+        "loc": 5,
+        "change_risk_score": 1,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 1,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "examples/starter/src",
+        "loc": 51,
+        "change_risk_score": 16,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 16,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "src",
+        "loc": 234,
+        "change_risk_score": 66,
+        "crs_interpretation": "elevated",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 66,
+        "scored_weight": 0.4,
+        "risk_level": "high",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "src/middleware",
+        "loc": 1174,
+        "change_risk_score": 97,
+        "crs_interpretation": "critical",
+        "debt_score": 15,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 97,
+        "scored_weight": 0.4,
+        "risk_level": "critical",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "src/react",
+        "loc": 11,
+        "change_risk_score": 23,
+        "crs_interpretation": "low",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 23,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      },
+      {
+        "path": "src/vanilla",
+        "loc": 67,
+        "change_risk_score": 38,
+        "crs_interpretation": "moderate",
+        "debt_score": 0,
+        "test_gap_score": null,
+        "test_gap_basis": "unmeasured",
+        "coverage_pct": null,
+        "composite_risk": 38,
+        "scored_weight": 0.4,
+        "risk_level": "low",
+        "risk_level_basis": "composite"
+      }
+    ]
+  }
+}
