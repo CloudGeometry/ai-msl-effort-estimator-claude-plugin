@@ -107,13 +107,13 @@ test("the cost: the hours range times the rate, shown only when given", async ()
   const base = Object.values(all.cases)[0];
   assert.doesNotMatch(S.md(base) + S.html(base), /\$\d/, "no cost without msl.cost");
   const d = structuredClone(base);
-  d.msl.range = [139, 166]; d.msl.cost = [12510, 14940]; d.msl.rate = 90;
+  d.msl.range = [139, 166]; d.msl.cost = [5560, 6640]; d.msl.rate = 40;
   for (const text of [S.md(d), S.html(d)]) {
-    assert.match(text, /\$12,510 to \$14,940/);
-    assert.match(text, /139 to 166 hours at \$90 an hour/);
+    assert.match(text, /\$5,560 to \$6,640/);
+    assert.match(text, /139 to 166 hours at \$40 an hour/);
   }
   const { outlook, OUTLOOK } = await import("../plugin/src/outlook.js");
   const o = outlook({ changes: [{ full_run_h: [100, 144], tshirt: "S", code_loc: 50 }], totals: { full_run_h: [100, 144] }, since: "2026-01-01", until: "2026-01-31" });
-  assert.equal(OUTLOOK.RATE_USD, 90);
-  assert.deepEqual(o.msl_cost_usd, o.msl_estimate.range_h.map((h) => h * 90));
+  assert.equal(OUTLOOK.RATE_USD, 40);
+  assert.deepEqual(o.msl_cost_usd, o.msl_estimate.range_h.map((h) => h * 40));
 });
