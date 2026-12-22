@@ -77,7 +77,7 @@ The rest of this document covers how the estimator runs, what it reads and write
 - A change is one change landed on the main line in the period: for a pull-request workflow, one merged pull request. Tests, lockfiles, generated, vendored and build output files do not count toward the size of a change.
 - A bare date covers the whole day in UTC, so a period means the same on any machine.
 - Code health uses git history, and scc, lizard and jscpd when they are installed. Without them the estimate still runs and the report states a lower confidence.
-- The cost is the AI-MSL hours range times $40 an hour, the AI-MSL service rate.
+- The cost is the AI-MSL hours range at Pro Plan pricing.
 - The result is an estimate, not a quote.
 - Your team's side of the comparison is what the history shows, the calendar time of the period. The hours your team spent, and the time before the first pull request, are known to you, not to the tool.
 - The estimator needs the full history. On a shallow clone it says so and asks before downloading the rest.
@@ -87,8 +87,8 @@ The rest of this document covers how the estimator runs, what it reads and write
 | | |
 |---|---|
 | **Reads** | The local git repository: history, diffs and the files in the working tree |
-| **Runs** | `node` on its own scripts, `git` on the local repository, and scc, lizard and jscpd if installed |
-| **Writes** | `report.html`, `report.md`, `report.json`, `msl-profile.json`, `msl-profile.md` in the output folder (default `./msl-estimate-out`), and one line in that clone's `.git/info/exclude` so the folder stays out of `git status` (`--no-exclude` turns this off) |
+| **Runs** | `node` on its own scripts, `git` on the local repository, scc, lizard and jscpd if installed, and Chrome, Edge or Chromium if installed, headless with the network blocked, only to print report.pdf (`--no-pdf` turns it off) |
+| **Writes** | `report.html`, `report.pdf` (when a browser for it is installed), `report.md`, `report.json`, `msl-profile.json`, `msl-profile.md` in the output folder (default `./msl-estimate-out`), and one line in that clone's `.git/info/exclude` so the folder stays out of `git status` (`--no-exclude` turns this off) |
 | **Network** | None. The only network step is `git fetch --unshallow` on a shallow clone, run by Claude only after you say yes |
 | **Never** | Commits, pushes, uploads, or installs anything |
 
@@ -96,7 +96,7 @@ Full detail for a security review: `SECURITY.md` in the repository, https://gith
 
 **The two kinds of output**
 
-- `report.html`, `report.md` and `report.json` are the full report. They name your directories and commits and are for you only. Open `report.html` in a browser.
+- `report.html`, `report.pdf`, `report.md` and `report.json` are the full report. They name your directories and commits and are for you only. Open `report.html` in a browser; `report.pdf` is the same page, printed.
 - `msl-profile.json` and `msl-profile.md` are a shareable profile: technology, size, length of history, the codebase profile and the estimate totals, as counts and scores only. It holds no code, no file, directory or function names, no commit messages, no people, no dependency versions and no vulnerability identifiers. The repository name appears only if you pass `--name`. The tool never sends it; sharing it with CloudGeometry for a pricing and fit conversation is your decision.
 
 ## Requirements
@@ -105,6 +105,7 @@ Full detail for a security review: `SECURITY.md` in the repository, https://gith
 - Node.js 20 or newer. Claude Code does not install it.
 - A local git clone with its full history. A cloud session clones without full history, so run `git fetch --unshallow` there first.
 - Optional, for higher confidence: scc, lizard and jscpd.
+- Optional, for report.pdf: Chrome, Edge or Chromium.
 
 ## Install
 
@@ -142,6 +143,7 @@ In a session that was already open, run `/reload-plugins`. Claude Code shows a t
 | `--range base..head` | estimate one change instead of a period |
 | `--out <dir>` | where to write the results; default `./msl-estimate-out` |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
+| `--no-pdf` | do not write report.pdf |
 | `--no-exclude` | do not add the output folder to `.git/info/exclude` |
 | `--name <text>` | add a repository name to the shareable profile |
 | `--service` | for a hosted service: the reports say the repository was analysed by the service, not on this machine |

@@ -12838,7 +12838,6 @@
         61680,
         73880
       ],
-      "rate_usd_per_hour": 40,
       "full_calibrated_range_h": [
         959.7,
         2992.1
@@ -12995,8 +12994,7 @@
         "cost": [
           61680,
           73880
-        ],
-        "rate": 40
+        ]
       },
       "supervisors": [
         {

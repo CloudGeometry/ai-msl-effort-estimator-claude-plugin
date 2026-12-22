@@ -55,7 +55,7 @@ export function runReport(repo, { since, until = null, ref = null, range = null,
   const warnMd = repoMd + warnings.map((w) => `> WARNING: ${w}\n\n`).join("");
   const md = fullReport({ title: "AI-MSL effort estimate and code health", summaryMd, periodMd: warnMd + periodMd, healthMd: healthSection(health), source });
   const profile = buildProfile({ health, estimate: estimateJson, toolVersion, name });
-  const html = reportHtml(repo, { estimate: estimateJson, health, warnings, toolVersion, repository, service });
+  const html = reportHtml(repo, { estimate: estimateJson, health, warnings, toolVersion, repository, service, md });
   return { estimate: estimateJson, health, repository, md, html, profile, warnings };
 }
 

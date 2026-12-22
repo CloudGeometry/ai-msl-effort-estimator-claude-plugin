@@ -11,7 +11,7 @@ What your last 3 months of changes would take with AI-MSL, next to what they too
 | Changes in 3 months | **425** | S 115, M 163, L 138, XL 9 | Measured |
 | Your team | **13 weeks** | 55 contributors | Measured |
 | With MSL | **1,542 to 1,847 h** | MSL time plus supervisor time | Estimated |
-| Cost with MSL | **$61,680 to $73,880** | 1,542 to 1,847 hours at $40 an hour | Estimated |
+| Cost with MSL | **$61,680 to $73,880** | 1,542 to 1,847 hours at Pro Plan pricing | Estimated |
 | With 8 MSL supervisors | **6 to 8 weeks** | 257 to 307 hours | Estimated |
 
 ## 1. Project complexity
@@ -69,7 +69,7 @@ and would cost
 
 **$61,680 to $73,880**
 
-1,542 to 1,847 hours at $40 an hour, the AI-MSL service rate. (Estimated)
+1,542 to 1,847 hours at Pro Plan pricing, the AI-MSL service rate. (Estimated)
 
 ## 6. MSL supervisors
 
@@ -91,6 +91,14 @@ Calendar weeks assume 8 hours a day, 5 days a week. Adding supervisors does not 
 - Sizes follow the estimator's measured bands, renamed S to XL.
 - Supervisor rows: one supervisor equals the MSL estimate in section 5, and each doubling of supervisors cuts the time by 45%. The 45% is our working assumption; it is not measured yet.
 - Complexity and readiness, 1 to 10, use our working formulas over the measured findings; they are not calibrated yet.
+
+## 8. What AI-MSL targets
+
+These are targets, not measured results. Actual results depend on the work and your review requirements.
+
+- **10 to 20% faster delivery each month.** AI-MSL is tuned to your application after every accepted change, so later changes take less effort.
+- **Automatic approval for 20 to 50% of changes by month 12**, under rules you have approved. Start with low-risk work in noncritical components.
+- **A prioritized roadmap within 24 hours** of receiving your inputs, with an estimate for every item in DevCredits (one DevCredit is one US dollar). Nothing starts until you approve it.
 
 ---
 
