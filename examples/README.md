@@ -1,6 +1,6 @@
 # Example reports
 
-The AI-MSL Savings Estimator run on three open-source repositories, for the same three months: 2026-09-21 to 2026-12-20, the main line of history. Run with plugin 0.2.5, with scc, lizard and jscpd installed. The cost is the hours times $40 an hour, the AI-MSL service rate (plugin 0.2.6; the hours are unchanged from the 0.2.5 run).
+The AI-MSL Savings Estimator run on three open-source repositories, for the same three months: 2026-09-21 to 2026-12-20, the main line of history. Run with plugin 0.2.5, with scc, lizard and jscpd installed; the reports are laid out with plugin 0.2.7 from the same run, so the figures are unchanged. The cost is the hours at Pro Plan pricing.
 
 | Repository | Changes | S / M / L / XL | With AI-MSL | Cost with AI-MSL | Report |
 |---|---|---|---|---|---|
@@ -11,7 +11,7 @@ The AI-MSL Savings Estimator run on three open-source repositories, for the same
 Each folder has:
 
 - `report.md`: the full report; GitHub shows it formatted.
-- `report.html`: the same report as one page. GitHub shows its source: download it and open it in a browser.
+- `report.html`: the report as one page, with a savings calculator. GitHub shows its source: download it and open it in a browser.
 - `report.json`: every figure, for your own tools.
 - `msl-profile.md`: the shareable profile, counts and scores only.
 

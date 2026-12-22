@@ -1405,7 +1405,6 @@
         5560,
         6640
       ],
-      "rate_usd_per_hour": 40,
       "full_calibrated_range_h": [
         88,
         263.7
@@ -1553,8 +1552,7 @@
         "cost": [
           5560,
           6640
-        ],
-        "rate": 40
+        ]
       },
       "supervisors": [
         {

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { displayOrigin, repoInfo, staleWarning } from "../plugin/src/git.js";
 import { runReport, writeReport } from "../plugin/src/commands/report.js";
 import { loadCoefficients } from "../plugin/src/estimate.js";
+import { renderTemplate } from "../plugin/src/html.js";
 import { baseEnv } from "./git-env.js";
 
 const BIN = fileURLToPath(new URL("../plugin/cli/msl-estimate.js", import.meta.url));
@@ -71,8 +72,9 @@ test("the report names origin and last commit in md, json and html, never the to
   const r = report("2026-06-01T00:00:00Z");
   assert.match(r.md, /Repository: origin github\.com\/acme\/widgets; last commit on main: 2026-02-01\./);
   assert.match(r.md, /WARNING: The last commit on main is from 2026-02-01/);
-  assert.match(r.html, /<td>Origin<\/td><td>github\.com\/acme\/widgets<\/td>/);
-  assert.match(r.html, /<td>Last commit<\/td><td>2026-02-01 on <code>main<\/code><\/td>/);
+  const page = renderTemplate(r.html);
+  assert.match(page, /origin github\.com\/acme\/widgets, last commit 2026-02-01/);
+  assert.match(page, /<b>Warning\.<\/b> The last commit on main is from 2026-02-01/);
   const out = path.join(tmp, "out");
   writeReport(out, r);
   const json = JSON.parse(fs.readFileSync(path.join(out, "report.json"), "utf8"));

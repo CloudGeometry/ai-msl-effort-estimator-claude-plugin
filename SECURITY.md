@@ -29,7 +29,7 @@ Only into the output directory:
 
 | File | Contents | Leaves your machine? |
 |---|---|---|
-| `report.html` | the same report as one self-contained page: no scripts, fonts or images, so opening it makes no network request. Pull requests are plain links to your repository's GitHub address, read from your local git config | no, it is for you |
+| `report.html` | the same report as one self-contained page. report.md is embedded in it, and an inline script in the page lays it out and does the savings arithmetic as you type. It loads no scripts, fonts or images from anywhere (its one photo is inside the file) and makes no network request. Commits are plain links to your repository's GitHub address, read from your local git config; the other links go to cloudgeometry.com | no, it is for you |
 | `report.md`, `report.json` | estimates, scores, and the names of your riskiest directories and the subjects of your commits | no, it is for you |
 | `msl-profile.json`, `msl-profile.md` | counts and scores only | only if you send it yourself |
 
