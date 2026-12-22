@@ -31,7 +31,7 @@ Then summarize for the user, quoting the tool's figures as printed:
 2. The summary cards as printed: project complexity and readiness for AI development (1 to 10), changes in the window by size (S, M, L, XL), your team (weeks in the window and contributors), the MSL estimate range, and the weeks with 8 MSL supervisors. Say that the 1 to 10 scores use working formulas that are not calibrated yet.
 3. The MSL supervisors table (1, 2, 4 and 8 supervisors: hours and calendar weeks) next to the team's weeks, and the notes printed under it (how the range is built, the supervisor assumption, that the estimate treats every change as one of the first).
 4. System change risk, Human Intervention Index and their bands; the confidence level and which tools ran.
-5. Where the files were written (report.html, report.md, report.json, msl-profile.json, msl-profile.md), and that report.html is the full report to open in a browser.
+5. Where the files were written (report.html, report.pdf when a browser for it is installed, report.md, report.json, msl-profile.json, msl-profile.md), and that report.html is the full report to open in a browser, report.pdf the same page printed.
 
 After the summary:
 - Tell the user that msl-profile.json is the shareable profile: it holds counts and scores only, it was not sent anywhere, and sharing it is their decision. Never send, upload or paste the profile or the report anywhere yourself.

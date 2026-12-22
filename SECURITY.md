@@ -5,9 +5,9 @@ This page is for the person who reviews the tool before it runs on your code. Ev
 ## Summary
 
 - It reads one local git repository: the one you name.
-- It writes four files to one output directory: the one you name (default `./msl-estimate-out`).
+- It writes five files, six with report.pdf, to one output directory: the one you name (default `./msl-estimate-out`).
 - It sends nothing over the network. It contains no network code.
-- It runs only `git` and, if installed, `scc`, `lizard` and `jscpd`.
+- It runs only `git` and, if installed, `scc`, `lizard` and `jscpd`; and, only to print report.pdf, an installed Chrome, Edge or Chromium, headless with the network blocked (`--no-pdf` turns this off).
 - It uses no AI model and no API key. The Claude Code plugin only runs this same tool.
 
 ## What it reads
@@ -30,10 +30,11 @@ Only into the output directory:
 | File | Contents | Leaves your machine? |
 |---|---|---|
 | `report.html` | the same report as one self-contained page. report.md is embedded in it, and an inline script in the page lays it out and does the savings arithmetic as you type. It loads no scripts, fonts or images from anywhere (its one photo is inside the file) and makes no network request. Commits are plain links to your repository's GitHub address, read from your local git config; the other links go to cloudgeometry.com | no, it is for you |
+| `report.pdf` | `report.html` printed to PDF by the browser, the way its own "Save as PDF" prints it | no, it is for you |
 | `report.md`, `report.json` | estimates, scores, and the names of your riskiest directories and the subjects of your commits | no, it is for you |
 | `msl-profile.json`, `msl-profile.md` | counts and scores only | only if you send it yourself |
 
-Temporary files: jscpd writes its JSON report to a new directory under the system temp directory, which is removed right after it is read. Tests build small repositories in the temp directory and remove them.
+Temporary files: for report.pdf the browser gets a new empty profile directory under the system temp directory, removed when it exits. jscpd writes its JSON report to a new directory under the system temp directory, which is removed right after it is read. Tests build small repositories in the temp directory and remove them.
 
 ## The shareable profile
 
@@ -77,6 +78,7 @@ All in two files, and never through a shell:
 
 - `plugin/src/git.js`: `git -C <your repo> <read-only command>`
 - `plugin/src/run.js`: runs scc, lizard or jscpd, only when `plugin/src/tools.js` found them on your PATH, and runs each of the four programs with `--version` to see whether it is installed. On Windows, tools installed by npm are `.cmd` scripts; these are run through `cmd.exe` with every argument quoted.
+- `plugin/src/pdf.js` (through `run.js`): prints report.html to report.pdf with Chrome, Edge or Chromium, only one found at its usual install path (or the path in `MSL_BROWSER`). It runs headless with a new empty profile, background networking, updates, sync and extensions off, every host name mapped to nothing (`--host-resolver-rules=MAP * ~NOTFOUND`) and a proxy that goes nowhere, so the browser cannot reach the network; the page itself loads nothing. `--no-pdf` skips it.
 
 `setup.sh` installs nothing. For a missing tool, it and `doctor` point to that tool's own install instructions.
 

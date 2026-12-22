@@ -10,6 +10,7 @@ import { estimatePeriod, windowBound } from "../src/period.js";
 import { renderChange, renderPeriod } from "../src/render.js";
 import { doctorText, detectTools, platformKey } from "../src/tools.js";
 import { runReport, writeReport } from "../src/commands/report.js";
+import { findBrowser, writePdf } from "../src/pdf.js";
 import { mainline, isShallow, SHALLOW_WARNING, excludeFromGit, exclusionNote, repoInfo, staleWarning } from "../src/git.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
@@ -44,6 +45,8 @@ Options:
   --no-exclude           report: when --out is inside a git repository, do not add it to
                          that repository's .git/info/exclude (added by default, so the
                          results stay out of git status; local to the clone, nothing pushed)
+  --no-pdf               report: do not write report.pdf (written by default when Chrome,
+                         Edge or Chromium is installed; see SECURITY.md)
   --service              report: the reports say they were made by a hosted service
                          that cloned the repository, not on this machine
   -q, --quiet            report: no progress lines
@@ -77,7 +80,7 @@ function main(argv) {
         range: { type: "string" }, since: { type: "string" }, until: { type: "string" },
         ref: { type: "string" }, tshirt: { type: "string" }, coefficients: { type: "string" },
         json: { type: "boolean" }, out: { type: "string" }, "no-tools": { type: "boolean" },
-        "no-exclude": { type: "boolean" }, quiet: { type: "boolean", short: "q" }, name: { type: "string" }, service: { type: "boolean" },
+        "no-exclude": { type: "boolean" }, "no-pdf": { type: "boolean" }, quiet: { type: "boolean", short: "q" }, name: { type: "string" }, service: { type: "boolean" },
         version: { type: "boolean" }, help: { type: "boolean", short: "h" },
       },
     });
@@ -99,10 +102,13 @@ function main(argv) {
       process.stdout.write(JSON.stringify({
         ok: d.ok, node: process.versions.node,
         tools: found.map((t) => ({ name: t.name, required: t.required, found: t.found, version: t.version, install: t.found ? null : t.install[key] })),
+        pdf_browser: findBrowser(),
         repository, warnings: repository ? doctorWarnings(repository) : [],
       }, null, 2) + "\n");
     } else {
       process.stdout.write(d.text + "\n");
+      const browser = findBrowser();
+      process.stdout.write(browser ? `report.pdf: ${browser}\n` : "report.pdf: no Chrome, Edge or Chromium found (optional, only for report.pdf)\n");
       if (repository && !repository.git_repository) process.stdout.write(`\nNot a git repository: ${target}\n`);
       else if (repository) {
         process.stdout.write(`\nRepository: origin ${repository.origin || "not set"}; last commit on ${repository.line}: ${repository.last_commit || "n/a"}; ` +
@@ -123,6 +129,12 @@ function main(argv) {
     const result = runReport(repo, { since, until: windowBound(o.until, true) || null, ref: o.ref || null, range: o.range || null, coeff, useTools: !o["no-tools"], log, toolVersion: VERSION, name: o.name || null, service: !!o.service });
     const outDir = o.out || "msl-estimate-out";
     const written = writeReport(outDir, result);
+    if (!o["no-pdf"]) {
+      const browser = findBrowser();
+      const pdf = browser ? writePdf(path.join(outDir, "report.html"), path.join(outDir, "report.pdf"), browser) : null;
+      if (pdf) written.push(pdf);
+      else log(browser ? `report.pdf not written: ${browser} did not print the page` : "report.pdf not written: no Chrome, Edge or Chromium found (optional)");
+    }
     const excluded = o["no-exclude"] ? null : excludeFromGit(outDir);
     if (o.json) process.stdout.write(JSON.stringify({ repository: result.repository, estimate: result.estimate, health: result.health }, null, 2) + "\n");
     else process.stdout.write(result.md + "\n");
