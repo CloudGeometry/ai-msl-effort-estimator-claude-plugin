@@ -10,7 +10,7 @@ Security reviewers: see [SECURITY.md](SECURITY.md) for exactly what the tool rea
 
 ## Install
 
-Requirements: Node.js 20 or newer and git. Optional, for higher confidence: [scc](https://github.com/boyter/scc), [lizard](https://github.com/terryyin/lizard) and [jscpd](https://github.com/kucherenko/jscpd).
+Requirements: Node.js 20 or newer and git. Optional, for higher confidence: [scc](https://github.com/boyter/scc), [lizard](https://github.com/terryyin/lizard) and [jscpd](https://github.com/kucherenko/jscpd). Optional, for report.pdf: Chrome, Edge or Chromium.
 
 Get a copy of this repository, then, in its folder, check what is installed:
 
@@ -37,6 +37,7 @@ By default this looks at the changes landed in the last 6 months. Options:
 | `--ref <ref>` | the line of history to walk, for example `origin/main`. Default: the remote default branch, else `main` or `master`, else `HEAD`, so a checked-out feature branch does not change the result |
 | `--out <dir>` | where to write the results (default `./msl-estimate-out`) |
 | `--no-tools` | git only, skip scc, lizard and jscpd |
+| `--no-pdf` | do not write report.pdf |
 | `--no-exclude` | do not add the output directory to `.git/info/exclude` (see below) |
 | `--service` | for a hosted service: the reports say the repository was cloned and analysed by the service, not on this machine |
 | `--name <text>` | add a repository name to the shareable profile (left out by default) |
@@ -53,11 +54,12 @@ node plugin/cli/msl-estimate.js <repo> --since "1 month ago"   estimate only, no
 
 ## What you get
 
-Five files in the output directory:
+Five files in the output directory, and a sixth, report.pdf, when a browser for it is installed:
 
 | File | For | Contents |
 |---|---|---|
 | `report.html` | you | the report as one page to open in a browser: complexity and readiness scores, the business case with a savings calculator, what the team shipped, the method, every change with a link to its commit. Everything is inside the file; it loads nothing from the network |
+| `report.pdf` | you | the same page printed to PDF, A4, written when Chrome, Edge or Chromium is installed (`--no-pdf` turns it off). The browser runs headless with the network blocked |
 | `report.md`, `report.json` | you | the same summary, every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
 | `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
 

@@ -44,10 +44,15 @@ test("child processes only in the two runner modules, never through a shell", ()
   for (const f of sources) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /shell:\s*(true|process)/, f);
 });
 
-test("external programs are limited to git, scc, lizard and jscpd", () => {
+test("external programs are limited to git, scc, lizard, jscpd and, for report.pdf, Chrome, Edge or Chromium", () => {
   const tools = fs.readFileSync(path.join(ROOT, "src/tools.js"), "utf8");
   const names = [...tools.matchAll(/name: "([a-z]+)"/g)].map((m) => m[1]).sort();
   assert.deepEqual(names, ["git", "jscpd", "lizard", "scc"]);
+  const pdf = fs.readFileSync(path.join(ROOT, "src/pdf.js"), "utf8");
+  const lits = [...pdf.matchAll(/"([^"\n]*)"/g)].map((m) => m[1]).filter((t) => /chrom|edge/i.test(t) && !t.startsWith("--"));
+  const ok = /^(Google|Microsoft|Chrome|Edge|Application|Chromium|chrome\.exe|msedge\.exe|(Google Chrome|Microsoft Edge|Chromium)\.app\/Contents\/MacOS\/(Google Chrome|Microsoft Edge|Chromium)|google-chrome(-stable)?|chromium(-browser)?|microsoft-edge(-stable)?)$/;
+  assert.ok(lits.length >= 8, lits.join(", "));
+  for (const t of lits) assert.match(t, ok, t);
   const git = fs.readFileSync(path.join(ROOT, "src/git.js"), "utf8");
   assert.match(git, /execFileSync\("git"/);
   for (const f of sources) {
