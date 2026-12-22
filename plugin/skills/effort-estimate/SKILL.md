@@ -15,7 +15,7 @@ node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" doctor <repo> --json
 node "${CLAUDE_PLUGIN_ROOT}/cli/msl-estimate.js" --tshirt <XS|S|M|L>
 ```
 
-- `report` estimates every change landed in the window (default: the last 6 months), analyzes code health, and writes report.html, report.md, report.json, msl-profile.json and msl-profile.md (default directory: ./msl-estimate-out). report.html is the full report as one page to open in a browser.
+- `report` estimates every change landed in the window (default: the last 6 months), analyzes code health, and writes report.html, report.md, report.json, msl-profile.json and msl-profile.md, plus report.pdf when Chrome, Edge or Chromium is installed (default directory: ./msl-estimate-out). report.html is the full report as one page to open in a browser; report.pdf is the same page printed.
 - `doctor` lists which optional analysis tools (scc, lizard, jscpd) are installed, with a link to its own install instructions for each missing one. Without them the estimate still runs, with lower stated confidence; the hours do not depend on them. Given a repository, it also says whether the clone is shallow, the origin and the date of the last commit on the main line.
 
 ## Before the run

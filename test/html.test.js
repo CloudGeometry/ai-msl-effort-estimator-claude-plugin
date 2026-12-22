@@ -1,5 +1,6 @@
 // report.html: written next to the other files, self-contained (loads nothing),
-// links pull requests of a GitHub origin and escapes everything from git.
+// laid out by the report template from the embedded report.md; links commits of a
+// GitHub origin and escapes everything from git.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { runReport, writeReport } from "../plugin/src/commands/report.js";
 import { loadCoefficients } from "../plugin/src/estimate.js";
-import { webUrl } from "../plugin/src/html.js";
+import { webUrl, renderTemplate, reportHtml } from "../plugin/src/html.js";
 import { baseEnv } from "./git-env.js";
 
 let tmp, repo;
@@ -56,18 +57,35 @@ test("report.html is written with the other files", () => {
 
 test("the page loads nothing from anywhere", () => {
   const { html } = run();
-  assert.match(html, /^<!doctype html>/);
-  for (const re of [/<script/i, /\ssrc=/i, /<link/i, /@import/i, /url\(/i, /<img/i, /<iframe/i]) assert.doesNotMatch(html, re);
+  assert.match(html, /^<!doctype html>/i);
+  for (const re of [/<script[^>]*\ssrc=/i, /\ssrc=(?!["']?data:)/i, /<link/i, /@import/i, /(^|[^\w.])url\((?!["']?data:)/, /<iframe/i, /fetch\(|XMLHttpRequest|WebSocket|sendBeacon/]) assert.doesNotMatch(html, re);
+  assert.ok([...html].every((c) => c.charCodeAt(0) < 128), "ASCII only");
 });
 
-test("pull requests link to the GitHub origin; git text is escaped", () => {
+test("the report template lays out the embedded report.md", () => {
+  const { html, md } = run();
+  const page = renderTemplate(html);
+  assert.ok(page, "the template renders");
+  assert.ok(html.includes(JSON.stringify(md).slice(1, 40)), "report.md is embedded");
+  for (const s of ["Project scores", "Business case", "Calendar time with MSL supervisors", "What the team shipped", "Evidence appendix"]) assert.ok(page.includes(s), s);
+  assert.doesNotMatch(page + md, /an hour|\$40\b/);
+});
+
+test("commits link to the GitHub origin; git text is escaped", () => {
   const { html } = run();
+  const page = renderTemplate(html);
   assert.equal(webUrl(repo), "https://github.com/acme/widgets");
-  assert.match(html, /<a href="https:\/\/github\.com\/acme\/widgets\/pull\/12">#12<\/a>/);
-  assert.ok(html.includes("Add &lt;b&gt;bold&lt;/b&gt; &amp; more"));
-  assert.ok(!html.includes("<b>bold</b>"));
-  assert.ok(html.includes("2026-02-03"), "merge date of the change");
-  assert.ok(html.includes("No pull request number"));
+  assert.match(page, /href="https:\/\/github\.com\/acme\/widgets\/commit\/[0-9a-f]{10}"/);
+  assert.ok(page.includes("Add &lt;b&gt;bold&lt;/b&gt; &amp; more"));
+  assert.ok(!html.includes("<b>bold</b>") && !page.includes("<b>bold</b>"));
+  assert.ok(page.includes("No pull request number"));
+});
+
+test("a report the template cannot lay out gets the plain page", () => {
+  const r = run();
+  const plain = reportHtml(repo, { estimate: r.estimate, health: r.health, toolVersion: "test", md: "# not a report" });
+  assert.doesNotMatch(plain, /<script/i);
+  assert.match(plain, /<a href="https:\/\/github\.com\/acme\/widgets\/pull\/12">#12<\/a>/);
 });
 
 test("the page is the same on every run", () => {
