@@ -57,7 +57,7 @@ Five files in the output directory:
 
 | File | For | Contents |
 |---|---|---|
-| `report.html` | you | the report as one page to open in a browser: the summary for a client (see below), every change with its date and a link to its pull request, health scores, the riskiest directories. It loads nothing from the network |
+| `report.html` | you | the report as one page to open in a browser: complexity and readiness scores, the business case with a savings calculator, what the team shipped, the method, every change with a link to its commit. Everything is inside the file; it loads nothing from the network |
 | `report.md`, `report.json` | you | the same summary, every change in the window with its size and estimate, the totals unadjusted and adjusted for code health, health scores, the riskiest directories by name |
 | `msl-profile.json`, `msl-profile.md` | you to share, if you choose | counts and scores only (see below) |
 
