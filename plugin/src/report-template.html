@@ -101,11 +101,11 @@ const html=`
 </div>
 <div class=grid><div><b>Target improvement with AI-MSL</b><h3>10\u201320% faster delivery each month</h3><small>After each accepted change, supervisors tune AI-MSL to your application. The goal is to deliver more comparable changes per supervisor at a lower cost per change. Actual gains depend on the work and your review requirements.</small></div><div><b>Self-improving software</b><h3>Start with noncritical components</h3><small>Connect your bug tracker, customer support tickets and production monitoring to AI-MSL. Supervisors can designate routine fixes in noncritical components for future automation. Only fixes that pass your approved checks would proceed automatically.</small></div></div></article>
 
-<section id=scores><b>01 &nbsp; / &nbsp; ${boxes?'Project scores':'Delivery time'}</b><h2>${boxes?'Complexity and readiness for AI development':'Calendar time with AI-MSL supervisors'}</h2>
-${boxes?'<div class=grid>'+boxes+'</div>':''}
+<section id=scores><b>01 &nbsp; / &nbsp; ${health?'Project scores':'Delivery time'}</b><h2>${health?'Complexity and readiness for AI development':'Calendar time with AI-MSL supervisors'}</h2>
+${health?'<div class=grid>'+boxes+'</div>':''}
 <div class=grid><div id=calendar><h3>Calendar time with AI-MSL supervisors</h3><table><tr><th>Supervisors</th><th>Hours</th><th>Calendar weeks</th></tr>${staff.map(a=>'<tr><td>'+esc(a[0])+'</td><td>'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join('')}<tr><td>Your team</td><td></td><td>${time}</td></tr></table><small>8 hours a day, 5 days a week. Each doubling of supervisors cuts the time by ${esc((md.match(/cuts the time by (\d+)%/)||[,'?'])[1])}%, a working assumption not yet measured.</small></div>
 ${health?`<div>${risk.length?'<h3>Where the risk sits</h3><table><tr><th>Directory</th><th>Change risk</th></tr>'+risk.slice(0,5).map(a=>'<tr><td><code>'+esc(a[0])+'</code></td><td>'+esc(a[2])+'</td></tr>').join('')+'</table>':''}<small>${risk.length?'Top '+Math.min(5,risk.length)+' of '+esc((md.match(/\| Hotspot directories \(change risk above 70\) \| (\d+)/)||[,'?'])[1])+' hotspot directories. ':''}Analysis confidence: <strong>${esc((md.match(/Analysis confidence: (\w+)/)||[,'not stated'])[1])}</strong>.</small></div>`:''}</div>
-${boxes?'<small>Scores 1 to 10 use our working formulas over the measured findings; they are not calibrated yet.</small>':''}</section>
+${health?'<small>Scores 1 to 10 use our working formulas over the measured findings; they are not calibrated yet.</small>':''}</section>
 <section><b>02 &nbsp; / &nbsp; Business Case</b><h2>Compare with your development budget</h2>
 <p>Enter what your company spent on these ${n} changes during the ${time}-week period. Include salaries, benefits, paid time off, recruiting and management costs.</p>
 <form class="box comparison" id=budgetForm>
