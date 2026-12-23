@@ -119,3 +119,17 @@ test("the cost: the hours range times the rate, shown only when given; the rate 
   assert.deepEqual(o.msl_cost_usd, o.msl_estimate.range_h.map((h) => h * 40));
   assert.ok(!("rate_usd_per_hour" in o), "report.json does not carry the rate");
 });
+
+test("supervisor bars share one scale: no bar wider than its cell, the team's included", async () => {
+  const { createRequire } = await import("node:module");
+  const S = createRequire(import.meta.url)("../plugin/src/summary.cjs");
+  const all = JSON.parse(fs.readFileSync(new URL("./parity/summary-cases.json", import.meta.url), "utf8"));
+  const d = structuredClone(Object.values(all.cases)[0]);
+  // A short window: the team took 4 weeks, every supervisor row is 0.1 week.
+  d.team.weeks = 4;
+  d.supervisors = d.supervisors.map((x) => ({ ...x, weeks: [0.1, 0.1] }));
+  const widths = [...S.html(d).matchAll(/<i (?:class="team" )?style="width:(\d+)%"><\/i>/g)].map((m) => +m[1]);
+  assert.ok(widths.length >= 2, "bars found");
+  assert.ok(widths.every((w) => w <= 100), `widths ${widths}`);
+  assert.equal(widths[widths.length - 1], 100, "the team, the longest, is full width");
+});
