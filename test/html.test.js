@@ -9,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { runReport, writeReport } from "../plugin/src/commands/report.js";
 import { loadCoefficients } from "../plugin/src/estimate.js";
-import { webUrl, renderTemplate, reportHtml } from "../plugin/src/html.js";
+import { webUrl, renderTemplate, reportHtml, templatePage } from "../plugin/src/html.js";
 import { baseEnv } from "./git-env.js";
 
 let tmp, repo;
@@ -91,4 +91,16 @@ test("a report the template cannot lay out gets the plain page", () => {
 
 test("the page is the same on every run", () => {
   assert.equal(run().html, run().html);
+});
+
+test("the template lays out a report without code health (the website) and leaves the health parts out", () => {
+  const { md } = run();
+  const noHealth = md.replace(/\n## Code health[\s\S]*?(?=\n## How to read this)/, "\n");
+  assert.ok(!/^## Code health/m.test(noHealth), "health section removed");
+  const page = renderTemplate(templatePage(noHealth, "Made in the browser.", []));
+  assert.ok(page, "renders");
+  for (const s of ["Calendar time with AI-MSL supervisors", "Business Case", "What the team shipped", "Estimation method", "Evidence appendix", "<th>Hours</th>"]) assert.ok(page.includes(s), s);
+  for (const s of ["Analysis confidence", "Where the risk sits", "code-health adjustment", "<th>Debt</th>", "Scores 1 to 10"]) assert.ok(!page.includes(s), s);
+  const withHealth = renderTemplate(templatePage(md, "x", []));
+  for (const s of ["Analysis confidence", "code-health adjustment", "<th>Debt</th>"]) assert.ok(withHealth.includes(s), s);
 });
