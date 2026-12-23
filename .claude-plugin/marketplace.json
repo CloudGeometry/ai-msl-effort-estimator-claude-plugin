@@ -8,7 +8,7 @@
     {
       "name": "ai-msl-estimator",
       "source": "./plugin",
-      "description": "Check in 5 minutes how much you might save if your team's changes ran through AI-MSL. Runs on your machine, sends nothing over the network."
+      "description": "Check in 5 minutes how much you might save if your team's changes ran through AI-MSL. Runs on your machine, sends nothing over the network. The report includes CloudGeometry's offers for AI-MSL."
     }
   ]
 }
