@@ -196,7 +196,11 @@ const TEMPLATE = fs.readFileSync(new URL("./report-template.html", import.meta.u
 const scriptJson = (x) => JSON.stringify(x).replace(/[<>&\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
 export function templatePage(md, footer, warnings = []) {
-  return TEMPLATE.replace("__MSL_DATA__", () => scriptJson({ md, footer, warnings }));
+  const name = (String(md).match(/project estimate: ([\w.-]+\/[\w.-]+)/i) || [])[1];
+  const project = !name ? "" : name.toLowerCase() === "hyperdxio/hyperdx" ? "HyperDX" : name.split("/")[1];
+  const title = project ? `${project}: Delivery Estimates with AI-MSL` : "AI-MSL | Delivery Estimates";
+  return TEMPLATE.replace("<title>AI-MSL | Delivery Estimates</title>", () => `<title>${esc(title)}</title>`)
+    .replace("__MSL_DATA__", () => scriptJson({ md, footer, warnings }));
 }
 
 // Runs the page's own script on a minimal stand-in for the document and returns
