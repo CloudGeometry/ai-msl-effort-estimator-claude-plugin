@@ -1,6 +1,6 @@
 # Example reports
 
-The AI-MSL Savings Estimator run on three open-source repositories, for the same three months: 2026-09-21 to 2026-12-20, the main line of history. Run with plugin 0.2.5, with scc, lizard and jscpd installed; the reports are laid out with plugin 0.2.8 from the same run, so the figures are unchanged. The cost is the hours at Pro Plan pricing.
+The AI-MSL Savings Estimator run on three open-source repositories, for the same three months: 2026-09-21 to 2026-12-20, the main line of history. Run with plugin 0.2.5, with scc, lizard and jscpd installed; the reports are laid out with plugin 0.2.9 from the same run, so the figures are unchanged. The cost is the hours at Pro Plan pricing.
 
 | Repository | Changes | S / M / L / XL | With AI-MSL | Cost with AI-MSL | Report |
 |---|---|---|---|---|---|

@@ -42,6 +42,7 @@ test("--no-pdf writes no report.pdf", () => {
   assert.equal(report(out, "--no-pdf").status, 0);
   assert.ok(!fs.existsSync(path.join(out, "report.pdf")));
   assert.ok(fs.existsSync(path.join(out, "report.html")));
+  assert.doesNotMatch(fs.readFileSync(path.join(out, "report.html"), "utf8"), /"pdf":true/, "no report.pdf button");
 });
 
 test("with no browser the run still succeeds, without report.pdf", () => {
@@ -52,6 +53,7 @@ test("with no browser the run still succeeds, without report.pdf", () => {
   assert.equal(r.status, 0);
   assert.ok(!fs.existsSync(path.join(out, "report.pdf")));
   assert.match(r.stderr, /report\.pdf not written: no Chrome, Edge or Chromium found/);
+  assert.doesNotMatch(fs.readFileSync(path.join(out, "report.html"), "utf8"), /"pdf":true/, "no report.pdf button");
 });
 
 test("with a browser, report.pdf is written next to report.html", { skip: findBrowser() ? false : "no Chrome, Edge or Chromium on this machine" }, () => {
@@ -60,4 +62,6 @@ test("with a browser, report.pdf is written next to report.html", { skip: findBr
   const pdf = fs.readFileSync(path.join(out, "report.pdf"));
   assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
   assert.ok(pdf.length > 1000);
+  const html = fs.readFileSync(path.join(out, "report.html"), "utf8");
+  if (html.includes('<script id="data"')) assert.match(html, /"pdf":true/, "the page offers report.pdf");
 });
