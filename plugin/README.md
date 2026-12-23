@@ -55,10 +55,6 @@ The estimate depends on three things the estimator measures in your repository:
 
 The estimator gives you the first picture. During onboarding, AI-MSL runs a full Optimization Discovery on your repository. It produces the full picture of the repository and a set of optimization projects: how to improve quality and reduce cost with AI-powered development. These modernization opportunities improve code health and AI coding readiness, which brings the estimates and the effort down.
 
-## Examples
-
-See the estimator run on well-known open-source projects (HyperDX, ky, zustand), with the full reports: https://github.com/CloudGeometry/ai-msl-effort-estimator-claude-plugin/tree/main/examples. More on the CloudGeometry blog: https://www.cloudgeometry.com/blog
-
 ## Quick start
 
 In Claude Code, opened in the repository you want to evaluate:
