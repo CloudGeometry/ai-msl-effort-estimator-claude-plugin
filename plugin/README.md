@@ -30,6 +30,17 @@ Run it on a repository for a period, for example the last three months, and the 
 
 With the time and the cost in hand, compare them with what you know from your side: the time those changes took your development team, and the budget you spent to get them.
 
+## CloudGeometry's own offers in the report
+
+The estimator is made by CloudGeometry, and its report promotes CloudGeometry's AI-MSL service. Besides the estimate, report.html and report.pdf include:
+
+- the cost at AI-MSL Pro Plan pricing;
+- an offer of a complimentary Optimization and Roadmap Assessment, and a link to schedule a meeting with CloudGeometry;
+- short descriptions of AI-MSL services, with links to cloudgeometry.com;
+- Free Sign Up and Contact Us links.
+
+report.md ends with a section on what AI-MSL targets, and the summary the plugin gives in Claude Code can mention these offers. The links open only when you click them: the report loads nothing from the network and sends nothing.
+
 ## What the estimate is based on
 
 The estimator uses a measured, repeatable method. It is calibrated on real AI-MSL runs, and no AI model computes the numbers: the same repository and period always give the same result. It has already been run on a number of well-known open-source projects.
