@@ -96,7 +96,7 @@ Full detail for a security review: `SECURITY.md` in the repository, https://gith
 
 **The two kinds of output**
 
-- `report.html`, `report.pdf`, `report.md` and `report.json` are the full report. They name your directories and commits and are for you only. Open `report.html` in a browser; `report.pdf` is the same page, printed.
+- `report.html`, `report.pdf`, `report.md` and `report.json` are the full report. They name your directories and commits and are for you only. Open `report.html` in a browser; `report.pdf` is the same page, printed, and the page offers it with a report.pdf button next to report.md.
 - `msl-profile.json` and `msl-profile.md` are a shareable profile: technology, size, length of history, the codebase profile and the estimate totals, as counts and scores only. It holds no code, no file, directory or function names, no commit messages, no people, no dependency versions and no vulnerability identifiers. The repository name appears only if you pass `--name`. The tool never sends it; sharing it with CloudGeometry for a pricing and fit conversation is your decision.
 
 ## Requirements
