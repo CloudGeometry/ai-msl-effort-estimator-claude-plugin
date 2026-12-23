@@ -71,12 +71,14 @@ h2,h3{break-after:avoid}
 <script id="data" type="application/json">__MSL_DATA__</script>
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}),num=s=>Number(s.replaceAll(',','')),range=s=>s.split(' to ').map(num),fmt=n=>n.toLocaleString('en-US')
-let state,rows,base,wide,weeks,rate,repo,teams
+let state,rows,base,wide,weeks,rate,repo,teams,withHealth
 function render(obj){
 const md=obj.md.replaceAll('\r',''),get=re=>md.match(re)[1],table=md.split('\n').filter(l=>l.startsWith('| ')).map(l=>l.slice(2,-2).split(' | ')),find=k=>table.find(a=>a[0]===k),val=k=>find(k)[1].replaceAll('**',''),changes=table.filter(a=>/^[a-f\d]{7,40}$/i.test(a[0])),sizes=['S','M','L','XL'],n=changes.length,counts=sizes.map(s=>changes.filter(a=>a[1].replace('*','')===s).length)
 if(!n||n!==num(val('Changes merged'))||sizes.some((s,i)=>counts[i]!==num(val(s)))||changes.some(a=>a.length<7))throw Error()
 const name=get(/project estimate: ([\w.-]+\/[\w.-]+)/i),period=get(/Window ([\d-]+ to [\d-]+)/),people=num(val('Contributors (authors of the changes, bots left out)')),cost=range(val('With MSL').replace(' h','')),full=range(val('Full MSL run, clean (h)')),price=num(val('Cost with MSL').split(' to ')[0].slice(1))/cost[0],time=parseFloat(val('Your team')),staff=table.filter(a=>/^(1|2|4|8)$/.test(a[0])&&a[3]==='Estimated'),risk=table.filter(a=>/^\d+ \((critical|high|moderate|low)\)$/.test(a[2])&&a.length===4),caps=changes.filter(a=>a[1].includes('*')),types=['fix','feat','refactor','perf','test'],mix=types.map(k=>changes.filter(a=>a.slice(6).join(' | ').toLowerCase().split(/[:( !]/)[0]===k).length),hyper=name==='hyperdxio/hyperdx'&&period==='2026-09-21 to 2026-12-20'&&n===425&&changes.some(a=>a[0]==='4188b80fe5')
 const origin=md.match(/Repository: origin ([^;]+); last commit on ([^:]+): ([\w-]+)/)
+// Code health comes from the plugin's code analysis; a report without it (the website) leaves its parts out.
+const health=/^## Code health/m.test(md)
 const score=(k,keys,based)=>{const top=find(k);if(!top)return '';return '<div class=box><small>'+esc(k)+'</small><div class=num>'+esc(top[1].replaceAll('**',''))+'</div><table><tr><th>'+(based?'Dimension</th><th>Score</th><th>Based on':'Factor</th><th>Finding')+'</th></tr>'+keys.map(find).filter(Boolean).map(a=>'<tr><td>'+esc(a[0])+'</td><td'+(based?' style="white-space:nowrap"':'')+'>'+esc(a[1])+'</td>'+(based?'<td>'+esc(a[2])+'</td>':'')+'</tr>').join('')+'</table></div>'}
 if(staff.length!==4||![...cost,...full,price,time,people].every(x=>x>0))throw Error()
 const link=a=>'<a target="_blank" rel="noopener noreferrer" href="https://github.com/'+name+'/commit/'+a[0]+'">'+a[0]+'</a>',example=(hash,title,check)=>{let a=changes.find(x=>x[0]===hash);return a?'<p><strong>'+title+'</strong> \u00b7 '+link(a)+' \u00b7 '+a[1]+'<br>'+check+'</p>':''}
@@ -85,6 +87,7 @@ const title=project+': Delivery Estimates with AI-MSL'
 document.title=title
 const [start,end]=period.split(' to ')
 const dateLabel=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
+const boxes=score('Project complexity',['Size','Code complexity','Coupling'],1)+score('Readiness for AI development',['Hotspots','Technical debt','Tests','Ownership','Dependencies'],0)
 const html=`
 <article class="report-hero">
 <div class=row><b>Historical change estimator</b><small>${esc(name)} \u00b7 ${esc(get(/Line of history: ([^ ]+)/))}${origin?' \u00b7 origin '+esc(origin[1])+', last commit '+esc(origin[3]):''}</small></div>
@@ -98,11 +101,11 @@ const html=`
 </div>
 <div class=grid><div><b>Target improvement with AI-MSL</b><h3>10\u201320% faster delivery each month</h3><small>After each accepted change, supervisors tune AI-MSL to your application. The goal is to deliver more comparable changes per supervisor at a lower cost per change. Actual gains depend on the work and your review requirements.</small></div><div><b>Self-improving software</b><h3>Start with noncritical components</h3><small>Connect your bug tracker, customer support tickets and production monitoring to AI-MSL. Supervisors can designate routine fixes in noncritical components for future automation. Only fixes that pass your approved checks would proceed automatically.</small></div></div></article>
 
-<section id=scores><b>01 &nbsp; / &nbsp; Project scores</b><h2>Complexity and readiness for AI development</h2>
-<div class=grid>${score('Project complexity',['Size','Code complexity','Coupling'],1)}${score('Readiness for AI development',['Hotspots','Technical debt','Tests','Ownership','Dependencies'],0)}</div>
+<section id=scores><b>01 &nbsp; / &nbsp; ${boxes?'Project scores':'Delivery time'}</b><h2>${boxes?'Complexity and readiness for AI development':'Calendar time with AI-MSL supervisors'}</h2>
+${boxes?'<div class=grid>'+boxes+'</div>':''}
 <div class=grid><div id=calendar><h3>Calendar time with AI-MSL supervisors</h3><table><tr><th>Supervisors</th><th>Hours</th><th>Calendar weeks</th></tr>${staff.map(a=>'<tr><td>'+esc(a[0])+'</td><td>'+esc(a[1])+'</td><td>'+esc(a[2])+'</td></tr>').join('')}<tr><td>Your team</td><td></td><td>${time}</td></tr></table><small>8 hours a day, 5 days a week. Each doubling of supervisors cuts the time by ${esc((md.match(/cuts the time by (\d+)%/)||[,'?'])[1])}%, a working assumption not yet measured.</small></div>
-<div>${risk.length?'<h3>Where the risk sits</h3><table><tr><th>Directory</th><th>Change risk</th></tr>'+risk.slice(0,5).map(a=>'<tr><td><code>'+esc(a[0])+'</code></td><td>'+esc(a[2])+'</td></tr>').join('')+'</table>':''}<small>${risk.length?'Top '+Math.min(5,risk.length)+' of '+esc((md.match(/\| Hotspot directories \(change risk above 70\) \| (\d+)/)||[,'?'])[1])+' hotspot directories. ':''}Analysis confidence: <strong>${esc((md.match(/Analysis confidence: (\w+)/)||[,'not stated'])[1])}</strong>.</small></div></div>
-<small>Scores 1 to 10 use our working formulas over the measured findings; they are not calibrated yet.</small></section>
+${health?`<div>${risk.length?'<h3>Where the risk sits</h3><table><tr><th>Directory</th><th>Change risk</th></tr>'+risk.slice(0,5).map(a=>'<tr><td><code>'+esc(a[0])+'</code></td><td>'+esc(a[2])+'</td></tr>').join('')+'</table>':''}<small>${risk.length?'Top '+Math.min(5,risk.length)+' of '+esc((md.match(/\| Hotspot directories \(change risk above 70\) \| (\d+)/)||[,'?'])[1])+' hotspot directories. ':''}Analysis confidence: <strong>${esc((md.match(/Analysis confidence: (\w+)/)||[,'not stated'])[1])}</strong>.</small></div>`:''}</div>
+${boxes?'<small>Scores 1 to 10 use our working formulas over the measured findings; they are not calibrated yet.</small>':''}</section>
 <section><b>02 &nbsp; / &nbsp; Business Case</b><h2>Compare with your development budget</h2>
 <p>Enter what your company spent on these ${n} changes during the ${time}-week period. Include salaries, benefits, paid time off, recruiting and management costs.</p>
 <form class="box comparison" id=budgetForm>
@@ -129,7 +132,7 @@ const detail=`
 <section class=page><b>04 &nbsp; / &nbsp; Estimation method</b><h2>From Git history to service hours</h2>
 <p><strong>1 &nbsp; Measure the work.</strong> The estimator reads the first-parent history of the main line, so each landed change is counted once. It sizes every change by its code lines and maps that to hours using calibrated ranges from measured AI-MSL runs. Size bands S to XL are for reading only. The hours follow the line count.</p>
 <p><strong>2 &nbsp; Check the bounds.</strong> The hours cover the full AI-MSL run, including expert supervision. ${caps.length} changes are larger than any measured change and are held at the largest calibrated value, which can understate effort. Every change is treated as one of the first AI-MSL makes in this project, so no learning benefit is credited.</p>
-<p>The code-health adjustment changes implementation hours only, by \u22123% to +5%. It uses complexity, coupling, duplication, ownership and file size in the code each change touches. Read the health scores as a map of where risk sits, more than as a source of hours.</p>
+${health?'<p>The code-health adjustment changes implementation hours only, by \u22123% to +5%. It uses complexity, coupling, duplication, ownership and file size in the code each change touches. Read the health scores as a map of where risk sits, more than as a source of hours.</p>':''}
 <p><strong>3 &nbsp; Estimate delivery effort.</strong> The estimator projects ${cost.map(fmt).join("\u2013")} hours for implementation and expert supervision: the sum of each change\u2019s midpoint, plus or minus 9%. Adding supervisors shortens calendar time, though not linearly. The appendix lists the range for every change.</p>
 <div class="box mint"><b>Recommended validation</b>The calibrated ranges are provisional. To confirm them on your code, replay a representative set of changes against their parent commits. Agree on acceptance tests first. Record elapsed time, reviewer hours, rework and total cost through acceptance. Compare with your own records before committing to a delivery target.</div></section>
 <section class=page><b>05 &nbsp; / &nbsp; AI-MSL onboarding \u2013 Immediate benefits</b><h2>Get a full Optimization Discovery and AI Readiness Tune-Up</h2>
@@ -146,10 +149,10 @@ const detail=`
 <section><b>07 &nbsp; / &nbsp; Evidence appendix</b><details id=ledger><summary>Explore ${n} commits and their hour ranges</summary>
 <nav><input id=q aria-label="Search commits" placeholder="Search subject or hash"><select id=size aria-label="Size"><option>All sizes</option><option>Capped</option>${sizes.map(s=>'<option>'+s+'</option>').join('')}</select><button onclick="csv()">Export filtered CSV</button></nav>
 <p id=total></p><small>Subjects are sometimes truncated in the source. Follow each hash to inspect the commit. Hours are rounded per row.</small>
-<div class=scroll><table id=logs><thead><tr><th>Subject / commit</th><th>Size</th><th>Debt</th><th>Factor</th><th>Base h</th><th>Adjusted h</th></tr></thead><tbody id=body></tbody></table></div></details>
+<div class=scroll><table id=logs><thead><tr><th>Subject / commit</th><th>Size</th>${health?'<th>Debt</th><th>Factor</th><th>Base h</th><th>Adjusted h</th>':'<th>Hours</th>'}</tr></thead><tbody id=body></tbody></table></div></details>
 </section>
 <footer>CloudGeometry &nbsp; / &nbsp; AI-MSL &nbsp; \u00b7 &nbsp; ${name} &nbsp; \u00b7 &nbsp; ${esc(obj.footer||'')} Saved HTML includes the source and any entered costs.</footer>`
-state={...obj,md:obj.md.replace(/\$[\d,.]+ an hour/g,"Pro Plan pricing")};rows=changes;base=cost;wide=full;weeks=time;rate=price;repo=name;teams=staff
+state={...obj,md:obj.md.replace(/\$[\d,.]+ an hour/g,"Pro Plan pricing")};rows=changes;withHealth=health;base=cost;wide=full;weeks=time;rate=price;repo=name;teams=staff
 $('report').innerHTML=(obj.warnings||[]).map(w=>'<section class="box" style="border-left:4px solid #e69546"><b>Warning.</b> '+esc(w)+'</section>').join('')+html+detail
 $('actual').value=obj.actual||'';$('extra').value=obj.extra||''
 for(const id of ['actual','extra'])$(id).oninput=calculate
@@ -167,9 +170,9 @@ const pct=budget?'<span>'+diff.map(x=>(100*x/budget).toFixed(1)+'%').join(' to '
 result.innerHTML='<strong>'+diff.map(money).join(' to ')+'</strong>'+pct+'<span>Budget \u00b7 '+money(budget)+'</span>'
 }
 function filtered(){return rows.filter(a=>a.join(' ').toLowerCase().includes($('q').value.toLowerCase())&&($('size').selectedIndex===0||($('size').value==='Capped'?a[1].includes('*'):a[1].replace('*','')===$('size').value)))}
-function list(){let set=filtered();$('total').textContent=set.length+' of '+rows.length+' changes';$('body').innerHTML=set.map(a=>'<tr><td>'+esc(a.slice(6).join(' | '))+'<br><a target="_blank" rel="noopener noreferrer" href="https://github.com/'+repo+'/commit/'+a[0]+'">'+a[0]+'</a></td>'+a.slice(1,6).map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')}
+function list(){let set=filtered();$('total').textContent=set.length+' of '+rows.length+' changes';$('body').innerHTML=set.map(a=>'<tr><td>'+esc(a.slice(6).join(' | '))+'<br><a target="_blank" rel="noopener noreferrer" href="https://github.com/'+repo+'/commit/'+a[0]+'">'+a[0]+'</a></td>'+(withHealth?[1,2,3,4,5]:[1,4]).map(i=>'<td>'+esc(a[i])+'</td>').join('')+'</tr>').join('')}
 function download(text,type,ext){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([text],{type}));el.download=ext==='md'?'report.md':repo.split('/')[1]+'-AI-MSL.'+ext;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)}
-function csv(){download('Commit,Size,Debt,Multiplier,Base hours,Adjusted hours,Subject\r\n'+filtered().map(a=>[...a.slice(0,6),a.slice(6).join(' | ')].map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":"")+v.replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv','csv')}
+function csv(){download((withHealth?'Commit,Size,Debt,Multiplier,Base hours,Adjusted hours,Subject':'Commit,Size,Hours,Subject')+'\r\n'+filtered().map(a=>[...(withHealth?a.slice(0,6):[a[0],a[1],a[4]]),a.slice(6).join(' | ')].map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":"")+v.replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv','csv')}
 function save(){let doc=document.documentElement.cloneNode(true);doc.querySelector('#report').innerHTML='';doc.querySelector('#error').textContent='';doc.querySelector('#data').textContent=JSON.stringify({md:state.md,footer:state.footer,warnings:state.warnings,actual:$('actual').value,extra:$('extra').value}).replaceAll('<','\\u003c');download('<!doctype html>'+doc.outerHTML,'text/html','html')}
 function dl(){download(state.md,'text/markdown','md')}
 try{render(JSON.parse($('data').textContent))}catch{$('error').textContent='This report could not be shown. Open report.md next to this file.'}
