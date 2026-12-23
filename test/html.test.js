@@ -118,5 +118,7 @@ test("report.pdf button: shown only on a page marked as having report.pdf next t
   assert.equal(renderTemplate(marked), renderTemplate(page), "same report laid out");
   // A saved copy has no report.pdf next to it: save() keeps only the report and the entered costs.
   assert.match(marked, /function save\(\)\{[^\n]*JSON\.stringify\(\{md:state\.md,footer:state\.footer,warnings:state\.warnings,actual:/);
+  // and the copy hides the button again, since the page script showed it.
+  assert.match(marked, /function save\(\)\{[^\n]*#pdfButton'\)\.hidden=true;doc\.querySelector\('#printButton'\)\.textContent='Print \/ PDF'/);
   assert.equal(withPdfButton("<html>plain</html>"), "<html>plain</html>");
 });
