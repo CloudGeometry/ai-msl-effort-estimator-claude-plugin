@@ -195,6 +195,16 @@ const TEMPLATE = fs.readFileSync(new URL("./report-template.html", import.meta.u
 // JSON for a <script> block, ASCII only: no "<" can close the block early.
 const scriptJson = (x) => JSON.stringify(x).replace(/[<>&\u007f-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
+// Marks a template page as having report.pdf next to it: the page then offers the file.
+// Called only after report.pdf is written; a page without the template is returned as is.
+export function withPdfButton(page) {
+  const re = /(<script id="data" type="application\/json">)([\s\S]*?)(<\/script>)/;
+  const m = page.match(re);
+  if (!m) return page;
+  const data = JSON.parse(m[2]);
+  return page.replace(re, (_, a, _b, c) => a + scriptJson({ ...data, pdf: true }) + c);
+}
+
 export function templatePage(md, footer, warnings = []) {
   const name = (String(md).match(/project estimate: ([\w.-]+\/[\w.-]+)/i) || [])[1];
   const project = !name ? "" : name.toLowerCase() === "hyperdxio/hyperdx" ? "HyperDX" : name.split("/")[1];

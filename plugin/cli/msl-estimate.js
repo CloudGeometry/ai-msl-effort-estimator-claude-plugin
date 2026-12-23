@@ -11,6 +11,7 @@ import { renderChange, renderPeriod } from "../src/render.js";
 import { doctorText, detectTools, platformKey } from "../src/tools.js";
 import { runReport, writeReport } from "../src/commands/report.js";
 import { findBrowser, writePdf } from "../src/pdf.js";
+import { withPdfButton } from "../src/html.js";
 import { mainline, isShallow, SHALLOW_WARNING, excludeFromGit, exclusionNote, repoInfo, staleWarning } from "../src/git.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
@@ -132,7 +133,11 @@ function main(argv) {
     if (!o["no-pdf"]) {
       const browser = findBrowser();
       const pdf = browser ? writePdf(path.join(outDir, "report.html"), path.join(outDir, "report.pdf"), browser) : null;
-      if (pdf) written.push(pdf);
+      if (pdf) {
+        written.push(pdf);
+        const htmlFile = path.join(outDir, "report.html");
+        fs.writeFileSync(htmlFile, withPdfButton(fs.readFileSync(htmlFile, "utf8")));
+      }
       else log(browser ? `report.pdf not written: ${browser} did not print the page` : "report.pdf not written: no Chrome, Edge or Chromium found (optional)");
     }
     const excluded = o["no-exclude"] ? null : excludeFromGit(outDir);

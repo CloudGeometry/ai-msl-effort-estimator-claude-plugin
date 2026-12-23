@@ -9,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { runReport, writeReport } from "../plugin/src/commands/report.js";
 import { loadCoefficients } from "../plugin/src/estimate.js";
-import { webUrl, renderTemplate, reportHtml, templatePage } from "../plugin/src/html.js";
+import { webUrl, renderTemplate, reportHtml, templatePage, withPdfButton } from "../plugin/src/html.js";
 import { baseEnv } from "./git-env.js";
 
 let tmp, repo;
@@ -103,4 +103,20 @@ test("the template lays out a report without code health (the website) and leave
   for (const s of ["Analysis confidence", "Where the risk sits", "code-health adjustment", "<th>Debt</th>", "Scores 1 to 10"]) assert.ok(!page.includes(s), s);
   const withHealth = renderTemplate(templatePage(md, "x", []));
   for (const s of ["Analysis confidence", "code-health adjustment", "<th>Debt</th>"]) assert.ok(withHealth.includes(s), s);
+});
+
+test("report.pdf button: shown only on a page marked as having report.pdf next to it", () => {
+  const { md } = run();
+  const page = templatePage(md, "x", []);
+  assert.match(page, /<button id=pdfButton hidden onclick="pdf\(\)">report\.pdf<\/button>/);
+  assert.ok(!JSON.parse(page.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]).pdf);
+  const marked = withPdfButton(page);
+  const data = JSON.parse(marked.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(data.pdf, true);
+  assert.equal(data.md, md, "the report itself is unchanged");
+  assert.doesNotMatch(marked, /[^\x00-\x7f]/);
+  assert.equal(renderTemplate(marked), renderTemplate(page), "same report laid out");
+  // A saved copy has no report.pdf next to it: save() keeps only the report and the entered costs.
+  assert.match(marked, /function save\(\)\{[^\n]*JSON\.stringify\(\{md:state\.md,footer:state\.footer,warnings:state\.warnings,actual:/);
+  assert.equal(withPdfButton("<html>plain</html>"), "<html>plain</html>");
 });
