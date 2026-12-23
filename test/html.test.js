@@ -67,7 +67,8 @@ test("the report template lays out the embedded report.md", () => {
   const page = renderTemplate(html);
   assert.ok(page, "the template renders");
   assert.ok(html.includes(JSON.stringify(md).slice(1, 40)), "report.md is embedded");
-  for (const s of ["Project scores", "Business case", "Calendar time with MSL supervisors", "What the team shipped", "Evidence appendix"]) assert.ok(page.includes(s), s);
+  for (const s of ["Project scores", "Business Case", "Calendar time with AI-MSL supervisors", "What the team shipped", "Evidence appendix", "Calculate savings", "widgets: Delivery Estimates with AI-MSL"]) assert.ok(page.includes(s), s);
+  assert.ok(html.includes("<title>widgets: Delivery Estimates with AI-MSL</title>"), "page title");
   assert.doesNotMatch(page + md, /an hour|\$40\b/);
 });
 
