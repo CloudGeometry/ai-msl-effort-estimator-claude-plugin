@@ -8,6 +8,17 @@ There is no AI model in the scoring. Sizes come from git, estimates come from ca
 
 Security reviewers: see [SECURITY.md](SECURITY.md) for exactly what the tool reads, writes and runs.
 
+## CloudGeometry's own offers in the report
+
+The estimator is made by CloudGeometry, and its report promotes CloudGeometry's AI-MSL service. Besides the estimate, report.html and report.pdf include:
+
+- the cost at AI-MSL Pro Plan pricing;
+- an offer of a complimentary Optimization and Roadmap Assessment, and a link to schedule a meeting with CloudGeometry;
+- short descriptions of AI-MSL services, with links to cloudgeometry.com;
+- Free Sign Up and Contact Us links.
+
+report.md ends with a section on what AI-MSL targets, and the summary the plugin gives in Claude Code can mention these offers. The links open only when you click them: the report loads nothing from the network and sends nothing.
+
 ## Install
 
 Requirements: Node.js 20 or newer and git. Optional, for higher confidence: [scc](https://github.com/boyter/scc), [lizard](https://github.com/terryyin/lizard) and [jscpd](https://github.com/kucherenko/jscpd). Optional, for report.pdf: Chrome, Edge or Chromium.
